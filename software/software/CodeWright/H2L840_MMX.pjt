@@ -1,0 +1,217 @@
+;Codewright Project File (do not remove or modify this line)
+[ProjInit]
+ConfigSetExtMode=2
+ProjSetConfigFlags=0x0c110940
+
+[State]
+SysSetCwd='C:\Program Files\Borland\CodeWright'
+SrchSetFlags=0x0612680a
+SrchSetAgainFlags=0x00026002,0
+SrchSetAgainFlags=0x06136008,1
+SrchSetAttrElements=
+SrchSetAgainAttrElements=
+FileSortMode=0x0
+_StateView='D:\Proyecto\Teka\MMX_HPL840\software\software\control.c',300,300,1222,607,-1,-1,2122,26,2107,1,2,'',0x00100008,0,80,0,0,'',0,1
+_StateView='D:\Proyecto\Teka\MMX_HPL840\software\software\touch.C',100,100,1318,607,-1,-1,202,21,199,1,1,'',0x00100018,0,80,0,0,'',0,2
+_StateView='D:\Proyecto\Teka\MMX_HPL840\software\software\compiler.h',50,50,1222,607,-1,-1,44,22,13,1,3,'',0x00100008,0,80,0,0,'',0,3
+_StateView='D:\Proyecto\Teka\MMX_HPL840\software\software\stm8s_it.c',50,50,1302,607,-1,-1,94,30,94,1,4,'',0x00100008,0,80,0,0,'',0,4
+_StateView='D:\Proyecto\Teka\MMX_HPL840\software\software\micro.c',75,75,1302,607,-1,-1,413,15,393,1,5,'',0x00100008,0,80,0,0,'',0,5
+_StateView='D:\Proyecto\Teka\MMX_HPL840\software\software\temperat.C',0,0,1222,607,-1,-1,179,45,154,1,6,'',0x00100008,0,80,0,0,'',0,6
+_StateBuffer='D:\Proyecto\Teka\MMX_HPL840\software\software\control.c',0x0c00048e,2122,26,25,'5 9','',0x0,'',1,72,0,0,'',''
+_StateBuffer='D:\Proyecto\Teka\MMX_HPL840\software\software\touch.C',0x0400048e,202,21,25,'5 9','',0x0,'',1,72,1,0,'',''
+_StateBuffer='D:\Proyecto\Teka\MMX_HPL840\software\software\compiler.h',0x0400048e,44,22,25,'5 9','',0x0,'',1,72,0,0,'',''
+_StateBuffer='D:\Proyecto\Teka\MMX_HPL840\software\software\stm8s_it.c',0x0c00048e,94,30,25,'5 9','',0x0,'',1,72,0,0,'',''
+_StateBuffer='D:\Proyecto\Teka\MMX_HPL840\software\software\micro.c',0x0400048e,413,15,25,'5 9','',0x0,'',1,72,0,0,'',''
+_StateBuffer='D:\Proyecto\Teka\MMX_HPL840\software\software\temperat.C',0x0400048e,179,45,25,'5 9','',0x0,'',1,72,0,0,'',''
+_StateHistory=FILELIST,'C:\I+D+i\Teka Industrial\PR145N035 MMX HPL840\software\software\iodefine.h','C:\I+D+i\Teka Industrial\PR145N035 MMX HPL840\software\software\control.h','C:\I+D+i\Teka Industrial\PR145N035 MMX HPL840\software\software\beep.h','D:\Proyecto\Teka\MMX_HPL840\software\software\control.c','D:\Proyecto\Teka\MMX_HPL840\software\software\temperat.C','D:\Proyecto\Teka\MMX_HPL840\software\software\compiler.h','D:\Proyecto\Teka\MMX_HPL840\software\software\stm8s_it.c','D:\Proyecto\Teka\MMX_HPL840\software\software\micro.c','D:\Proyecto\Teka\MMX_HPL840\software\software\touch.C'
+_StateHistory=SEARCH,'COMPILAR_','EstadoReloj_AVISADOR','EstadoReloj_ESPERA_DESBLOQUEO','ResetDesbloqueoPuerta','EstadoReloj_PIROLISIS','TimerDesbloqueoPuerta','BloqueoPuerta=2','DESBLOQUEAR_PUERTA','ControlTemperatura','ControlTemperaturaX'
+_StateHistory=XSYMBOL,'TimeOutBloqueoPuerta','TimerEsperaLecturaTemperatura','f_ErrorBloqueoPuerta','NuevoEstadoEntradas','EstadoTouch','DisplayDigito7Segmentos','TimerEntradaModoTest','f_PuertaCerrada','IniBeepAviso','DESBLOQUEAR_PUERTA'
+_StateHistory=EDITFILE,'D:\Proyecto\Teka\MMX_HPL840\test\software\iomicro.h','D:\Proyecto\Teka\MMX_HPL840\test\software\main.C','D:\Proyecto\Teka\MMX_HPL840\test\software\main.h','D:\Proyecto\Teka\MMX_HPL840\test\software\mat.C','D:\Proyecto\Teka\MMX_HPL840\test\software\mat.h','D:\Proyecto\Teka\MMX_HPL840\test\software\mc9s08aw16.h','D:\Proyecto\Teka\MMX_HPL840\test\software\micro.C','D:\Proyecto\Teka\MMX_HPL840\test\software\micro.h','D:\Proyecto\Teka\MMX_HPL840\test\software\SCI.C','C:\I+D+i\Teka Industrial\PR145N034 MMX TFT 3,97\'\'\software\software\CodeWright\MMX_870'
+_StateHistory=FGREP,'COMPILAR_PIRO','COMPILAR_','EstadoReloj_AVISADOR','EstadoReloj_ESPERA_DESBLOQUEO','ResetDesbloqueoPuerta','EstadoReloj_PIROLISIS','TimerDesbloqueoPuerta','BloqueoPuerta=2','DESBLOQUEAR_PUERTA','ControlTemperatura'
+_StateHistory=GREPSCOPE,'*.*',''
+_StateHistory=FGREPDIR,'D:\Proyecto\Teka\MMX_HPL840\software\CodeWright','D:\Proyecto\Teka','D:\Proyecto\Teka\MMX_HPL840\test\software\Codewright','C:\Program Files\Borland\CodeWright'
+_StateHistory=DOCUMENTVISIT,'80          1           D:\Proyecto\Teka\MMX_HPL840\software\software\temperat.C','2169        1           D:\Proyecto\Teka\MMX_HPL840\software\software\control.c','179         45          D:\Proyecto\Teka\MMX_HPL840\software\software\temperat.C','2350        55          D:\Proyecto\Teka\MMX_HPL840\software\software\control.c','13          51          D:\Proyecto\Teka\MMX_HPL840\software\software\compiler.h','2350        55          D:\Proyecto\Teka\MMX_HPL840\software\software\control.c','44          22          D:\Proyecto\Teka\MMX_HPL840\software\software\compiler.h','94          30          D:\Proyecto\Teka\MMX_HPL840\software\software\stm8s_it.c','413         15          D:\Proyecto\Teka\MMX_HPL840\software\software\micro.c','2122        26          D:\Proyecto\Teka\MMX_HPL840\software\software\control.c'
+_StateDocumentVisit=10
+
+[Files]
+..\touch.h
+..\ad.c
+..\ad.h
+..\avisador.C
+..\avisador.h
+..\beep.C
+..\beep.h
+..\Cocinado.C
+..\cocinado.h
+..\compiler.h
+..\control.c
+..\control.h
+..\display.c
+..\display.h
+..\hora.c
+..\hora.h
+..\IO.C
+..\io.h
+..\iodefine.h
+..\keyb.c
+..\keyb.h
+..\main.c
+..\main.h
+..\mat.C
+..\mat.h
+..\micro.c
+..\micro.h
+..\SCI.c
+..\SCI.h
+..\stm8s_conf.h
+..\stm8s_it.c
+..\stm8s_it.h
+..\temperat.C
+..\temperat.h
+..\test.c
+..\test.h
+..\touch.C
+
+
+
+[Editor]
+_RestoreSysFlags=0x43097fca, 0xfffffffc, 0
+VCSProject=''
+VCSProjectPath=''
+VCSProjectLocalPath=''
+ScrapSetCount=1
+ClipboardSetCount=1
+ClipboardEnableSepStr=1
+ClipboardSetSepStr='\r\n',0
+ClipboardEnableTermStr=1
+ClipboardSetTermStr='\r\n',0
+
+[Tools]
+ToolDeleteList 
+
+[Compiler]
+TagSetCmd='"${HOME}${WTAGS}" -oc -d -t"${TAGFILE}.tag" -p"${TAGFILE}.ptg"',0x8000060
+BrowseSetFile='C:\Program Files\Borland\CodeWright\tagfile.ptg'
+TagSetFile='C:\Program Files\Borland\CodeWright\tagfile.tag'
+CompilerAddCmdEx='Debug|$_cw_proj_hash_$','',1073741904,'',80,'${FTEE} nmake',176,'${FTEE} nmake',176,'${FTEE} nmake',176,'${FTEE} nmake',176,'',0,'',0,'_ErrorInfoDefault','','','proj.err','%x'
+CompilerAddResponse='Debug|$_cw_proj_hash_$',
+CompilerAddCmdEx='Release|$_cw_proj_hash_$','',1073741904,'',80,'${FTEE} nmake',176,'${FTEE} nmake',176,'${FTEE} nmake',176,'${FTEE} nmake',176,'',0,'',0,'_ErrorInfoDefault','','','proj.err','%x'
+CompilerAddResponse='Release|$_cw_proj_hash_$',
+CompilerNewExt=.v
+CompilerNewExt=.htm
+CompilerNewExt=Release|.java
+CompilerNewExt=Release|.asp
+CompilerNewExt=Debug|.rul
+CompilerNewExt=Debug|.rc
+CompilerNewExt=Release|.nrx
+CompilerNewExt=.bas
+CompilerNewExt=.awk
+CompilerNewExt=Debug|.awk
+CompilerNewExt=.mac
+CompilerNewExt=Release|.txt
+CompilerNewExt=Release|.tk
+CompilerNewExt=Debug|.php
+CompilerNewExt=Release|.php
+CompilerNewExt=.jsp
+CompilerNewExt=.cfml
+CompilerNewExt=Release|.bat
+CompilerNewExt=.adb
+CompilerNewExt=.c
+CompilerNewExt=.vhd
+CompilerNewExt=.pl
+CompilerNewExt=Release|.awk
+CompilerNewExt=Debug|.jav
+CompilerNewExt=Debug|.java
+CompilerNewExt=Release|.rc
+CompilerNewExt=Release|.cfml
+CompilerNewExt=Release|.bas
+CompilerNewExt=Release|.adb
+CompilerNewExt=Release|.xml
+CompilerNewExt=.pas
+CompilerNewExt=.h
+CompilerNewExt=.tk
+CompilerNewExt=Release|.tcl
+CompilerNewExt=Debug|.bas
+CompilerNewExt=Debug|.txt
+CompilerNewExt=Debug|.tk
+CompilerNewExt=Debug|.tcl
+CompilerNewExt=.rul
+CompilerNewExt=Debug|.html
+CompilerNewExt=Release|.htm
+CompilerNewExt=Release|.jav
+CompilerNewExt=Release|.cs
+CompilerNewExt=.asp
+CompilerNewExt=Release|.pas
+CompilerNewExt=Release|.pl
+CompilerNewExt=Debug|.cob
+CompilerNewExt=Debug|.pas
+CompilerNewExt=Release|.v
+CompilerNewExt=Debug|.nrx
+CompilerNewExt=.js
+CompilerNewExt=Debug|.js
+CompilerNewExt=.cob
+CompilerNewExt=Release|.ini
+CompilerNewExt=.tcl
+CompilerNewExt=Debug|.sqlj
+CompilerNewExt=.rc
+CompilerNewExt=.php
+CompilerNewExt=Debug|.jsp
+CompilerNewExt=Release|.js
+CompilerNewExt=Release|.html
+CompilerNewExt=Release|.sqlj
+CompilerNewExt=Debug|.htm
+CompilerNewExt=.ini
+CompilerNewExt=Release|.vhd
+CompilerNewExt=Debug|.v
+CompilerNewExt=Debug|.pl
+CompilerNewExt=Release|.jsp
+CompilerNewExt=.html
+CompilerNewExt=Release|.cob
+CompilerNewExt=.bat
+CompilerNewExt=.cs
+CompilerNewExt=Debug|.cs
+CompilerNewExt=Debug|.vhd
+CompilerNewExt=Debug|.bat
+CompilerNewExt=.cpp
+CompilerNewExt=.*
+CompilerNewExt=Debug|.adb
+CompilerNewExt=Debug|.asp
+CompilerNewExt=Debug|.ini
+CompilerNewExt=.cxx
+CompilerNewExt=.txt
+CompilerNewExt=.asm
+CompilerNewExt=.hpp
+CompilerNewExt=.nrx
+CompilerNewExt=.sqlj
+CompilerNewExt=Release|.rul
+CompilerNewExt=Debug|.cfml
+CompilerNewExt=.jav
+CompilerNewExt=.java
+CompilerNewExt=.xml
+CompilerNewExt=Debug|.xml
+CFGSetActive='Release'
+
+[VersionControl:PVCS]
+VCSSetCmd=VCS_CHECKIN_ID,'put -n -T@"%Q" -M@"%Q" "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKINLOCK_ID,'put -n -T@"%Q" -M@"%Q" -l "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKOUT_ID,'get -y "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKOUTLOCK_ID,'get -y -l "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKLOCK_ID,'vcs -y -l "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKUNLOCK_ID,'vcs -y -u "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKLABEL_ID,'vcs -y -v"${VCSLABEL}" "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKLOG_ID,'vlog "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKPROP_ID,'vlog -b "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKDIFF_ID,'vdiff -r "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKMENU_ID,'pvcsvmwn',0x8000000
+VCSSetCmd=VCS_ADD_ID,'vcs -i -t@"%Q" "%b%e"',0x8000040
+VCSSetCmd=VCS_REMOVE_ID,'del /f "%b%{??v|___}e"',0x8000040
+
+[Project]
+ConfigSetUserMakefile=''
+ConfigSetUserMakefileParser=''
+ConfigSetUserMakefileTimeStamp=0
+ConfigSetUserMakefileAutoSync=0
+ConfigSetSymbolDBFilename='C:\I+D+i\Teka Industrial\PR145N035 MMX HPL840\software\software\CodeWright\H2L840_MMX.sbl'
+ConfigSetLinkDBFilename='C:\Program Files\Borland\CodeWright\cwright.ldb'
+ConfigSetMarkDBFilename='C:\Program Files\Borland\CodeWright\cwright.mrk'
+EditSetPath=''

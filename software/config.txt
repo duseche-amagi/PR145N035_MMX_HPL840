@@ -1,0 +1,73 @@
+//Archivo de configuracion del bootloader de Kepar Electronica                  
+//Este archivo es generado por un programa, pero debe ser modificado manualmente
+//Aqui se definen las caracteristicas de la memoria flash interna del micro     
+//y de la memoria flash externa que puede tener conectada en la placa.          
+//También se definen las claves que se usan para cifrar ambas memorias.         
+//                                                                              
+//El programa que usa este archivo de configuracion, lee el archivo generado por
+//el compilador, que puede tener el software del micro y ademas el contenido de 
+//la memoria externa. Como ambas memorias se direccionan a partir de 0, pero en 
+//el codigo fuente se pone el contenido de la memoria externa a continuacion de 
+//la memoria interna del micro, es necesario desdoblar el espacio de memoria del
+//codigo fuente en 2 que empiezan en la direccion 0. Para ello se definen los   
+//parametros ORIGEN_FLASH_xxTERNA y DESTINO_FLASH_xxTERNA                       
+//Tambien se define el tamaño del espacio de memoria de cada dispositivo con los
+//parametros SIZE_FLASH_INTERNA y SIZE_FLASH_EXTERNA                            
+//                                                                              
+//Por ejemplo, tenemos un micro con 32KB de flash y una memoria externa de 128KB
+//Mapa de memoria software:     Mapa de memoria hardware:   Descripcion:        
+//00000h-0007Fh                 00000h-0007Fh               Registros del micro 
+//00080h-00860h                 00080h-00860h               RAM del micro       
+//08000h-0FFFFh                 08000h-0FFFFh               Flash del micro     
+//10000h-2FFFFh                 00000h-1FFFFh               Flash externa       
+//Los parametros a definir serian:                                              
+// ORIGEN_FLASH_INTERNA=0        ORIGEN_FLASH_EXTERNA=10000                     
+//DESTINO_FLASH_INTERNA=0       DESTINO_FLASH_EXTERNA=0                         
+//   SIZE_FLASH_INTERNA=10000      SIZE_FLASH_EXTERNA=20000                     
+//                                                                              
+//Si el contenido de la memoria flash externa esta en un espacio de memoria     
+//diferente del micro, el compilador genera 2 archivos separados solapados.     
+//Por ejemplo, tenemos un micro con 16KB de flash y una memoria externa de 64KB 
+//Mapa de memoria software:     Mapa de memoria hardware:   Descripcion:        
+//00000h-0007Fh                 00000h-0007Fh               Registros del micro 
+//00080h-00860h                 00080h-00860h               RAM del micro       
+//0C000h-0FFFFh                 0C000h-0FFFFh               Flash del micro     
+//00000h-0FFFFh                 00000h-0FFFFh               Flash externa       
+//Los parametros a definir serian:                                              
+// ORIGEN_FLASH_INTERNA=0        ORIGEN_FLASH_EXTERNA=0                         
+//DESTINO_FLASH_INTERNA=0       DESTINO_FLASH_EXTERNA=0                         
+//   SIZE_FLASH_INTERNA=4000       SIZE_FLASH_EXTERNA=10000                     
+//                                                                              
+//Las memorias flash normalmente se pueden leer byte a byte, se pueden grabar   
+//por paginas de varios bytes, y se pueden borrar por sectores de varias paginas
+//Estas caracteristicas se definen para ambas memorias con estos parametros:    
+//  SIZE_PAGE_FLASH_INTERNA,   SIZE_PAGE_FLASH_EXTERNA                          
+//SIZE_SECTOR_FLASH_INTERNA, SIZE_SECTOR_FLASH_EXTERNA                          
+//Por ejemplo en un KEPAR200 la memoria se define asi:                          
+//SIZE_PAGE_FLASH_INTERNA=512,  SIZE_SECTOR_FLASH_INTERNA=512                   
+//Por ejemplo en un KEPAR3000 la memoria se define asi:                         
+//SIZE_PAGE_FLASH_INTERNA=1024, SIZE_SECTOR_FLASH_INTERNA=1024                  
+//Por ejemplo en una M25P10 la memoria se define asi:                           
+//SIZE_PAGE_FLASH_INTERNA=256,  SIZE_SECTOR_FLASH_INTERNA=32768                 
+//                                                                              
+//MEMORIA INTERNA DEL MICRO                                                     
+//Poner ORIGEN y DESTINO en hexadecimal, SIZE en decimal                        
+     ORIGEN_FLASH_INTERNA = 0000000                                            
+    DESTINO_FLASH_INTERNA = 0000000                                            
+       SIZE_FLASH_INTERNA = 65536                                               
+  SIZE_PAGE_FLASH_INTERNA = 128                                                
+SIZE_SECTOR_FLASH_INTERNA = 128                                                
+                                                                                
+//MEMORIA EXTERNA CONECTADA AL MICRO                                            
+     ORIGEN_FLASH_EXTERNA = 00020000                                            
+    DESTINO_FLASH_EXTERNA = 00000000                                            
+  SIZE_PAGE_FLASH_EXTERNA = 256                                                 
+SIZE_SECTOR_FLASH_EXTERNA = 32768                                               
+       SIZE_FLASH_EXTERNA = 131072                                              
+//                                                                              
+//CLAVES DE CIFRADO                                                             
+KEY1           = 03DDCBD5993FAFEA3B0FAE5E58EDDE57B0F1
+KEY2           = 4576D28CEE8C5C8A19
+KEY3           = 50E2E3062080F4E689
+INITIAL_VECTOR = 4FBBC088986286447ABAC1051C606C6D
+SIGNATURE      = ED151561

@@ -1,0 +1,105 @@
+;Codewright Project File (do not remove or modify this line)
+[ProjInit]
+ConfigSetExtMode=2
+ProjSetConfigFlags=0x04110940
+
+[State]
+SysSetCwd='D:\Proyecto\Teka\GamaHS\software\bootloader\CodeWright'
+SrchSetFlags=0x0612680a
+SrchSetAgainFlags=0x00026002,0
+SrchSetAgainFlags=0x06136008,1
+FileSortMode=0x0
+_StateView='D:\Proyecto\Teka\GamaHS\software\bootloader\stm8s_conf.h',0,0,935,521,-1,-1,50,43,20,1,2,'',0x00100008,0,80,0,0,''
+_StateView='D:\Proyecto\Teka\GamaHS\software\bootloader\loader.c',22,22,935,521,-1,-1,18,52,1,1,1,'',0x00100018,0,80,0,0,''
+_StateBuffer='D:\Proyecto\Teka\GamaHS\software\bootloader\stm8s_conf.h',0x0c00048e,50,43,25,'5 9','',0x0,'',1,72,0,0
+_StateBuffer='D:\Proyecto\Teka\GamaHS\software\bootloader\loader.c',0x0c00048e,18,52,25,'5 9','',0x0,'',1,72,1,0
+_StateHistory=FILELIST,'D:\Proyecto\Teka\GamaHS\software\bootloader\stm8l15x_conf.h','D:\Proyecto\Teka\GamaHS\software\bootloader\stm8l15x_flash.h','D:\Proyecto\Teka\GamaHS\software\bootloader\stm8s_conf.h','D:\Proyecto\Teka\GamaHS\software\bootloader\loader.c'
+_StateHistory=SEARCH,'STM8S105'
+_StateHistory=EDITFILE,'D:\Proyecto\Teka\GamaHS\software\bootloader\stm8s.h','D:\Proyecto\Teka\GamaHS\software\bootloader\stm8s_conf.h','D:\Proyecto\Teka\GamaHS\software\bootloader\stm8s_flash.h'
+_StateHistory=FGREP,'STM8S105'
+_StateHistory=GREPSCOPE,'*.*'
+_StateHistory=FGREPDIR,'D:\Proyecto\Teka\GamaHS\software\bootloader\CodeWright'
+_StateHistory=DOCUMENTVISIT,'50          29          D:\Proyecto\Teka\GamaHS\software\bootloader\stm8l15x_conf.h','1           1           D:\Proyecto\Teka\GamaHS\software\bootloader\stm8l15x_flash.h','36          42          D:\Proyecto\Teka\GamaHS\software\bootloader\stm8l15x_conf.h','1           1           D:\Proyecto\Teka\GamaHS\software\bootloader\stm8l15x_flash.h','50          43          D:\Proyecto\Teka\GamaHS\software\bootloader\stm8s_conf.h'
+_StateDocumentVisit=5
+
+
+
+[Editor]
+VCSProject=''
+VCSProjectPath=''
+VCSProjectLocalPath=''
+ScrapSetCount=1
+ClipboardSetCount=1
+ClipboardEnableSepStr=1
+ClipboardSetSepStr='\r\n',0
+ClipboardEnableTermStr=1
+ClipboardSetTermStr='\r\n',0
+
+[Tools]
+ToolDeleteList 
+ToolAddCmd='$_custom_tool_$_1','API Database Editor',1342177312,'cwtedit.exe'
+ToolAddCmd='$_custom_tool_$_2','Paint',1342177312,'pbrush.exe'
+
+[Compiler]
+TagSetFile=''
+BrowseSetFile=''
+CompilerNewExt=.v
+CompilerNewExt=.htm
+CompilerNewExt=.bas
+CompilerNewExt=.awk
+CompilerNewExt=.jsp
+CompilerNewExt=.cfml
+CompilerNewExt=.adb
+CompilerNewExt=.vhd
+CompilerNewExt=.pl
+CompilerNewExt=.pas
+CompilerNewExt=.tk
+CompilerNewExt=.rul
+CompilerNewExt=.asp
+CompilerNewExt=.js
+CompilerNewExt=.cob
+CompilerNewExt=.tcl
+CompilerNewExt=.rc
+CompilerNewExt=.php
+CompilerNewExt=.ini
+CompilerNewExt=.html
+CompilerNewExt=.bat
+CompilerNewExt=.cs
+CompilerNewExt=.txt
+CompilerNewExt=.nrx
+CompilerNewExt=.xml
+CompilerNewExt=.sqlj
+CompilerNewExt=.java
+TagSetCmd='"${HOME}${WTAGS}" -oc -d -t"${TAGFILE}.tag" -p"${TAGFILE}.ptg"',0x8000060
+
+[VersionControl:PVCS]
+VCSSetCmd=VCS_CHECKIN_ID,'put -n -T@"%Q" -M@"%Q" "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKINLOCK_ID,'put -n -T@"%Q" -M@"%Q" -l "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKOUT_ID,'get -y "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKOUTLOCK_ID,'get -y -l "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKLOCK_ID,'vcs -y -l "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKUNLOCK_ID,'vcs -y -u "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKLABEL_ID,'vcs -y -v"${VCSLABEL}" "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKLOG_ID,'vlog "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKPROP_ID,'vlog -b "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKDIFF_ID,'vdiff -r "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKMENU_ID,'pvcsvmwn',0x8000000
+VCSSetCmd=VCS_ADD_ID,'vcs -i -t@"%Q" "%b%e"',0x8000040
+VCSSetCmd=VCS_REMOVE_ID,'del /f "%b%{??v|___}e"',0x8000040
+
+[Files]
+..\aes.c
+..\aes.h
+..\AESKeys_GamaHS.c
+..\AESkeys_GamaHS.h
+..\compiler.h
+..\flash.c
+..\flash.h
+..\loader.c
+..\loader.h
+..\main.h
+..\micro.h
+..\stm8s.h
+..\stm8s_conf.h
+..\stm8s_flash.h
+

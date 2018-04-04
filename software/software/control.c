@@ -1,0 +1,2886 @@
+///////////////////////control.c////////////////////////////
+#include "compiler.h"
+#include "iodefine.h"
+#include "main.h"
+#include "mat.h"
+#include "display.h"
+#include "control.h"
+#include "keyb.h"
+#include "avisador.h"
+#include "cocinado.h"
+#include "hora.h"
+#include "beep.h"
+#include "SCI.h"
+#include "touch.h"
+#include "test.h"
+#ifdef COMPILAR_PIROLISIS
+	#include "temperat.h"
+#else
+  #include "io.h"
+#endif 
+
+
+#define EstadoReloj_RESET					0
+#define EstadoReloj_CAMBIO_HORA				1
+#define EstadoReloj_CAMBIO_MINUTOS			2
+#define EstadoReloj_AVISADOR				3
+#define EstadoReloj_PROGRAMACION_DURACION	4
+#define EstadoReloj_PROGRAMACION_FIN		5
+#define	EstadoReloj_NORMAL					6
+#define	EstadoReloj_PIROLISIS				7
+#define	EstadoReloj_HYDROCLEAN				8
+#define EstadoReloj_SELECCION_FUNCION		9
+#define EstadoReloj_TEST_OCULTO				10
+#define EstadoReloj_ESPERA_DESBLOQUEO		11
+
+
+#define EstadoPirolisis_ESPERA_PROGRAMA		0
+#define EstadoPirolisis_PIROLISIS_ON		1
+#define EstadoPirolisis_ESPERA_DESBLOQUEO	2
+#define EstadoPirolisis_ESPERA_RESET_PIRO	3
+
+#define EstadoTestOculto_TECLADO 				0
+#define EstadoTestOculto_ACTIVACION 			1 //numero de horas con señal en J9
+#define EstadoTestOculto_CALOR					2 //numero de horas que el horno ha estado dando calor
+#define EstadoTestOculto_PIROLISIS				3 //numero de pirólisis completas realizadas
+#define	EstadoTestOculto_HYDROCLEAN				4 //numero de hydroclean completas realizadas
+#define EstadoTestOculto_ON						5 //horas conectado a la red eléctrica
+#define EstadoTestOculto_RED					6 //frecuencia de red leida
+#define EstadoTestOculto_REFRIG					7 //horas que el rele de refrigeracion ha estado conectado
+#define EstadoTestOculto_RESET					8 //resetear los valores anteriones	
+
+#define FUNCION_AVISADOR		0		
+#define FUNCION_DURACION		1
+#define FUNCION_HORA_FIN		2
+#define FUNCION_CAMBIO_HORA		3
+#define FUNCION_BLOQUEO			4
+
+#define TIMEOUT_INTERMITENCIA				(500/BASE_TIEMPOS)
+#define TIMEOUT_FUNCION						(5000/BASE_TIEMPOS)
+#define TIMEOUT_VISUALIZACION_SHO 			(2000/BASE_TIEMPOS)
+#define TIMEOUT_VISUALIZACION_DEMO 			(2000/BASE_TIEMPOS)
+#define TIMEOUT_VISUALIZACION_VERSION 		(1000/BASE_TIEMPOS)
+#define TIMEOUT_VISUALIZACION_RETARDO		(2000/BASE_TIEMPOS)
+#define TIMEOUT_VISUALIZACION_TEMPERATURA 	(3000/BASE_TIEMPOS)
+#define TIMEOUT_VISUALIZACION_ECO		 	(2000/BASE_TIEMPOS)
+
+#define RETARDO_DESCONEXION_CALENTAMIENTO   (20000/BASE_TIEMPOS) 
+
+#define TIEMPO_RETARDO_REFRIGERACION	(5*60) //5min * 60s
+#define TIEMPO_MINIMO_HORNO_OFF			3600//1hora = 3600s
+
+#define CURVA_TEMPERATURA_ESTATICO_H600 0
+#define CURVA_TEMPERATURA_ESTATICO_HK	1
+#define CURVA_TEMPERATURA_TURBO_H600 	2
+#define CURVA_TEMPERATURA_TURBO_HK		3
+
+//En este horno de momento solo se va a usar el ECO1, en las dos cavidades.
+#define NIVEL_ECO1_HK 	0
+#define NIVEL_ECO2_HK 	1
+#define NIVEL_ECO1_H600 2
+#define NIVEL_ECO2_H600 3
+
+#define TIEMPO_EXTRA_CALENTAMIENTO_TURBO (120000/BASE_TIEMPOS)
+
+byte8bits f_Visualizaciones;
+#ifdef COMPILAR_PIROLISIS
+byte8bits ControlCalentamiento;
+#endif
+byte8bits ControlPausaTouch;
+uint8_t EstadoReloj;
+uint8_t NuevoEstadoReloj;
+uint8_t TimeoutIntermitencia;
+uint8_t TimerVisualizacion; //Timer para la visualización de "Sho" al seleccionar el modo demo.
+uint8_t TimerMuestraDemo;
+uint16_t TimerFunciones;
+uint16_t TimerReloj;
+uint16_t TimerContadorTiempoON;
+uint16_t TimerRetardoRefrigeracion;//cuenta en segundos
+uint16_t TimerRefrigeracion;
+uint16_t TimerTestRefrigeracion;
+uint16_t TimerHornoOFF;
+uint8_t FuncionReloj;
+uint8_t EstadoEntradas;
+#ifdef COMPILAR_PIROLISIS
+	uint16_t TemperaturaConsignaHorno;
+	uint16_t TemperaturaConsignaHornoAnterior;
+uint8_t SupresionPicoInicial;
+#endif
+
+uint8_t TimerEncendidoLedCalentamiento;
+#ifdef COMPILAR_PIROLISIS
+	uint16_t TimerEsperaLecturaTemperatura;
+#else
+	uint8_t TimerEsperaLecturaTemperatura;
+#endif
+////////////TEST OCULTO//////////////
+uint8_t EstadoTestOculto;
+uint8_t TeclaActual;
+uint16_t TimerHorasCalor;
+uint16_t TimerConexionRed;
+uint16_t TimerTestOcultoRefrigeracion;
+uint16_t TimerHorasActivacion;
+uint8_t TimeResetMem;
+////////////TEST COMPROBADOR//////////////
+uint8_t TimerEntradaModoTest;
+uint8_t TimerPuertaCerradaReset;
+////////////DATOS EEPROM PARA TEST OCULTO//////////////
+#define HORAS_ACTIVACION 				0x4000
+#define HORAS_CALOR		 				0x4002
+#define CICLOS_PIROLISIS 				0x4004
+#define CICLOS_HYDROCLEAN 				0x4006
+#define TIEMPO_CONEXION_RED				0x4008
+#define DESBORDAMIENTO_CONEXION_RED 	0x400A
+#define TIEMPO_REFRIGERACION		 	0x400C
+
+#ifdef COMPILAR_PIROLISIS
+	//PIROLISIS
+	uint8_t EstadoPirolisis;
+	uint16_t TimerPirolisis;
+	uint8_t ProgramaPiro;
+	uint8_t TimerBloqueoPuertaON;
+	uint8_t TimerBloqueoPuertaOFF;
+	uint16_t TimeOutBloqueoPuerta;
+	uint16_t TimerVisualizacionPirolisis;		
+	uint16_t TimerDesbloqueoPuerta=0;
+	_Bool f_PirolisisON;
+	_Bool f_FinPirolisis;
+	uint8_t ReintentosBloqueo;
+	uint8_t TimerEsperaRepeticionBloqueo;
+	uint8_t BloqueoPuerta;
+	_Bool f_PuertaBloqueada;
+	uint16_t RetardoDesconexionCalentamiento;
+#ifdef COMPILAR_HLB820
+	uint16_t TemperaturaPromedioHorno=0;
+#endif
+	uint8_t NumeroSumasTemperatura=0;
+	#define BLOQUEAR_PUERTA 	BloqueoPuerta=1
+	#define DESBLOQUEAR_PUERTA 	BloqueoPuerta=2
+	_Bool f_DesbloqueoPuertaReset;
+	_Bool f_ErrorBloqueoPuerta;
+	_Bool f_RefrigeracionPiroON;
+//_Bool f_NuevaTemperaturaSuperior;
+//_Bool f_NuevaTemperaturaInferior;
+//_Bool f_CambioFuncion;
+	_Bool f_PirolisisCancelada;
+	_Bool f_PrimerCicloECOTerminado;
+	_Bool f_EsperaPasoPorOFF;
+#endif
+//HYDROCLEAN
+uint16_t TimerONHydroclean;//cuenta en segundos
+uint16_t TimerOFFHydroclean;//cuenta en segundos
+uint8_t TimerHydrocleanEstadoOFF;
+_Bool f_HydrocleanON;
+_Bool f_FinHydroClean;
+_Bool f_Hydro_OFF;
+_Bool f_PrimerBeep;
+uint8_t TimerSeguridadNinos;
+//ECO
+uint16_t TimerModoEco;
+uint16_t TiempoECO_ON;
+uint16_t TiempoECO_OFF;		
+uint8_t NivelECO;
+uint8_t TimerTermicoOFF;
+uint8_t TimerConmutadorOFF;
+_Bool f_ModoECO_ON;
+_Bool f_ECO_OFF;
+
+uint8_t NuevoEstadoEntradas;
+_Bool f_Punto;
+_Bool f_PuntoIntermitente;
+_Bool f_TimerReloj;
+_Bool f_ShowRoom;
+_Bool f_RetardoRefrigeracion;
+_Bool f_BloqueoTeclado;
+_Bool f_EventoApagarHorno;
+_Bool f_AbrirReleBloqueoTeclado;
+_Bool f_Calentando;
+_Bool f_PrimerCorte;
+_Bool f_VisualizacionTiempoON;
+
+uint8_t TimerSeleccionFuncion;
+#ifdef COMPILAR_PIROLISIS
+uint16_t TiempoCalentado=60;
+uint16_t TiempoEsperaCalentando=5;
+_Bool 	 f_SeleccionON=0;
+uint8_t TiempoConmutacion;
+#endif
+//ECO
+void ResetFuncionECO(void)
+{
+	TimerModoEco=0;		
+	TiempoECO_ON=0; 
+	TiempoECO_OFF=0;
+	f_ModoECO_ON=0;
+	TimerTermicoOFF=0;
+	TimerConmutadorOFF=0;
+	NivelECO=0;
+}
+void IniEco(uint8_t modoeco)
+{
+	f_ModoECO_ON=1;
+	NivelECO=modoeco;
+	TimerVisualizacion=TIMEOUT_VISUALIZACION_ECO;
+	f_VisualizacionECO=1;
+	TimerModoEco=0;
+	NuevoEstadoReloj=EstadoReloj=EstadoReloj_NORMAL;
+	if(!f_Aviso && !f_Avisando)CancelarEdicionAvisador();
+	else f_EditandoAviso=0;
+#ifdef COMPILAR_PIROLISIS
+	f_CambioFuncion=1;
+	f_PrimerCicloECOTerminado=0;
+	#ifdef COMPILAR_HLB820
+		if		(TemperaturaConsignaHorno<150)									{TiempoECO_ON=35*60;TiempoECO_OFF=6*60;}
+		else if((TemperaturaConsignaHorno>=150)&&(TemperaturaConsignaHorno<165)){TiempoECO_ON=40*60;TiempoECO_OFF=19*60;}
+		else if((TemperaturaConsignaHorno>=165)&&(TemperaturaConsignaHorno<185)){TiempoECO_ON=35*60;TiempoECO_OFF=19*60;}
+		else if((TemperaturaConsignaHorno>=185)&&(TemperaturaConsignaHorno<210)){TiempoECO_ON=35*60;TiempoECO_OFF=15*60;}
+		else if (TemperaturaConsignaHorno>=210)									{TiempoECO_ON=35*60;TiempoECO_OFF=10*60;}
+	#else
+		if		(TemperaturaConsignaHorno<150)									{TiempoECO_ON=35*60;TiempoECO_OFF=6*60;}
+		else if((TemperaturaConsignaHorno>=150)&&(TemperaturaConsignaHorno<165)){TiempoECO_ON=40*60;TiempoECO_OFF=25*60;}
+		else if((TemperaturaConsignaHorno>=165)&&(TemperaturaConsignaHorno<185)){TiempoECO_ON=35*60;TiempoECO_OFF=25*60;}
+		else if((TemperaturaConsignaHorno>=185)&&(TemperaturaConsignaHorno<210)){TiempoECO_ON=30*60;TiempoECO_OFF=25*60;}
+		else if (TemperaturaConsignaHorno>=210)									{TiempoECO_ON=35*60;TiempoECO_OFF=10*60;}
+	#endif
+#endif
+
+	ResetHydroclean();
+	ResetBeepX();
+}
+//PIRO
+#ifdef COMPILAR_PIROLISIS
+	void ResetPiro(void)
+	{
+		f_PirolisisON=0;
+		f_FinPirolisis=0;
+		f_PirolisisCancelada=0;
+		EstadoPirolisis=EstadoPirolisis_ESPERA_PROGRAMA;
+		TimerPirolisis=0;
+		ProgramaPiro=2;
+		TimerPirolisis=0;
+		EstadoReloj=EstadoReloj_NORMAL;	
+	}
+#endif
+void CambioFuncion(void)
+{
+#ifdef COMPILAR_PIROLISIS
+  if((f_PirolisisON) && (EstadoPirolisis==EstadoPirolisis_PIROLISIS_ON))
+	{
+		EstadoPirolisis=EstadoPirolisis_ESPERA_DESBLOQUEO;
+	    TimerPirolisis=0;
+		f_FinPirolisis=1;
+		f_PirolisisON=0;
+		f_PirolisisCancelada=1;
+	}
+	else
+	{
+#endif
+		f_PrimerCorte=0;
+#ifdef COMPILAR_PIROLISIS
+		f_PirolisisON=0;
+		f_RefrigeracionPiroON=0;
+#endif
+		//f_NuevaTemperaturaConsigna=1;
+		ResetHydroclean();
+#ifdef COMPILAR_PIROLISIS      
+		ResetPiro();
+		TemperaturaConsignaHornoAnterior=TemperaturaConsignaHorno=LeeTemperaturaConsigna();
+#endif
+		EstadoReloj=NuevoEstadoReloj=EstadoReloj_NORMAL;
+		f_VisualizacionTiempoON=1;
+#ifdef COMPILAR_PIROLISIS      
+		f_CambioFuncion=1;
+	}
+#endif
+}
+void ResetHydroclean(void)
+{
+	TimerONHydroclean=0;
+	TimerOFFHydroclean=0;
+	f_HydrocleanON=0;
+	f_FinHydroClean=0;
+	f_Hydro_OFF=0;
+	FinBeepAviso();
+}
+
+void ResetControlX(void)
+{
+	f_HoraNoValida=1;
+	f_TimerReloj=0;
+	f_Punto=0;
+	f_PuntoIntermitente=0;
+	f_ShowRoom=0;
+	f_RetardoRefrigeracion=0;
+
+	f_BloqueoTeclado=0;
+	
+	//HYDROCLEAN
+	f_HydrocleanON=0;
+	f_FinHydroClean=0;
+	f_PrimerBeep=0;
+
+	TimeoutIntermitencia=0;
+	TimerFunciones=0;
+	TimerVisualizacion=0;
+	TimerContadorTiempoON=0;
+	TimerMuestraDemo=0;
+	TimerTestRefrigeracion=0;
+	TimerHornoOFF=4000;//por poner cualquier valor mayor de una hora (3600s)
+	TimerEncendidoLedCalentamiento=0;
+	TimerSeleccionFuncion=0;
+	FuncionReloj=FUNCION_AVISADOR;
+	EstadoTestOculto=EstadoTestOculto_TECLADO;
+	f_VisualizacionTiempoON=1;
+	//ECO
+	ResetFuncionECO();
+#ifdef COMPILAR_PIROLISIS
+	//PIRO
+	ResetPiro();
+	TimeOutBloqueoPuerta=0;
+	ReintentosBloqueo=0;
+	TimerEsperaRepeticionBloqueo=0;
+	TimerEsperaLecturaTemperatura=(7000/BASE_TIEMPOS);
+	f_DesbloqueoPuertaReset=1;
+	//f_NuevaTemperaturaConsigna=1;
+	f_ErrorBloqueoPuerta=0;
+	f_RefrigeracionPiroON=0;
+	f_CambioFuncion=1;
+	f_IncrementoTemperaturaCO2=0;
+	f_EsperaPasoPorOFF=1;
+    TiempoConmutacion=0;
+#endif
+        NuevoEstadoReloj=EstadoReloj=EstadoReloj_RESET;
+		TimerEntradaModoTest=(2000/BASE_TIEMPOS);
+}
+void GrabarDatoEEPROM(uint32_t direccion,word2bytes dato)
+{
+	FLASH_Unlock(FLASH_MEMTYPE_DATA);
+	FLASH_ProgramByte(direccion,dato.UINT8.L);
+	FLASH_ProgramByte(direccion+1,dato.UINT8.H);
+	FLASH_Lock(FLASH_MEMTYPE_DATA);
+}
+void IncrementoDatoEEPROM(uint32_t direccion)
+{
+	word2bytes c;
+	c.UINT8.L=FLASH_ReadByte(direccion);
+	c.UINT8.H=FLASH_ReadByte(direccion+1);
+	c.UINT16+=1;
+	GrabarDatoEEPROM(direccion,c);
+}
+uint16_t LeerDatoEEPROM(uint32_t direccion)
+{
+	word2bytes c;
+	c.UINT8.L=FLASH_ReadByte(direccion);
+	c.UINT8.H=FLASH_ReadByte(direccion+1);
+	return c.UINT16;
+}
+
+void ResetPinesUART(void)
+{
+    UART2_DeInit();
+	f_EnComprobador=0;
+	GPIO_Init(GPIOD,GPIO_PIN_5,GPIO_MODE_IN_PU_NO_IT);
+}
+
+#ifdef COMPILAR_PIROLISIS
+	void ResetDesbloqueoPuerta(void)
+	{
+		BloqueoPuerta=0;
+		RELE_BLOQUEO_PUERTA_OFF;
+		f_PausaTouchBloqueo=0;
+		f_PuertaBloqueada=0;
+		TimerEsperaRepeticionBloqueo=0;
+		NuevoEstadoReloj=EstadoReloj_RESET;
+		TimerRefrigeracion=0;
+		TimeOutBloqueoPuerta=0;
+	    if((NuevoEstadoEntradas==HORNO_OFF_HK)||(NuevoEstadoEntradas==HORNO_OFF_H600)){f_EsperaPasoPorOFF=0;}
+	}
+#endif
+
+void ControlX(void)
+{
+	uint8_t Teclado;
+	uint8_t c;
+	word2bytes w;
+        	
+#ifdef COMPILAR_DEPURAR
+	//	if(EstadoTouch & 0x01)SetLED(LED_DURACION);
+	//	if(EstadoTouch & 0x02)SetLED(LED_CALENTAMIENTO);
+	//	if(EstadoTouch & 0x04)SetLED(LED_BLOQUEO);
+	//	if(EstadoTouch & 0x08)SetLED(LED_AVISADOR);
+	//	if(EstadoTouch & 0x10)SetLED(LED_HORA_FIN);
+	//#ifdef COMPILAR_5_TECLAS
+	//	if(Depurar==0)SetLED(LED_DURACION);
+	//	if(Depurar==1)SetLED(LED_CALENTAMIENTO);
+	//	if(Depurar==2)SetLED(LED_BLOQUEO);
+	//	if(Depurar==3)SetLED(LED_AVISADOR);
+	//	if(Depurar==4)SetLED(LED_HORA_FIN);
+	//
+	//	int2BCD(ValorInstantaneo[Depurar]);
+	//	DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,miles);
+	//	DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,centenas);
+	//	DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,decenas);
+	//	DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,unidades);
+	//#endif
+	//#ifdef COMPILAR_3_TECLAS
+	//	if(Depurar==0)SetLED(LED_CALENTAMIENTO);
+	//	if(Depurar==1)SetLED(LED_BLOQUEO);
+	//	if(Depurar==2)SetLED(LED_AVISADOR);
+        //
+	//	int2BCD(ValorInstantaneo[Depurar]);
+	//	DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,miles);
+	//	DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,centenas);
+	//	DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,decenas);
+	//	DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,unidades);
+	//#endif
+#else
+	
+	w.UINT16=0;
+#ifdef COMPILAR_PIROLISIS
+	TemperaturaConsignaHorno=LeeTemperaturaConsigna();
+	if(f_PuertaCerrada){ResetPinesUART();}
+#endif
+	Teclado=LeeTeclado();
+	if(TimerEntradaModoTest)
+	{
+      TimerEntradaModoTest--;
+      if(TimerEntradaModoTest==0){ResetPinesUART();}
+    }
+#ifdef COMPILAR_PIROLISIS
+////////////// BLOQUEO DE LA PUERTA ////////////////
+	if(TimerEsperaRepeticionBloqueo)
+	{
+		TimerEsperaRepeticionBloqueo--;
+	}
+	else if(BloqueoPuerta==1)//bloquear la puerta
+	{
+		RELE_BLOQUEO_PUERTA_ON;
+		f_PausaTouchBloqueo=1;	
+		if(f_PuertaCerrada)
+		{
+			if(--TimerBloqueoPuertaON==0){BloqueoPuerta=0;RELE_BLOQUEO_PUERTA_OFF;f_PausaTouchBloqueo=0;f_PuertaBloqueada=1;}
+		}
+		if(++TimeOutBloqueoPuerta>(10000/BASE_TIEMPOS)&&(++ReintentosBloqueo<3))
+		{
+			TimerEsperaRepeticionBloqueo=(5000/BASE_TIEMPOS);
+			TimeOutBloqueoPuerta=0;
+			RELE_BLOQUEO_PUERTA_OFF;
+			f_PausaTouchBloqueo=0;
+		}
+		else if(ReintentosBloqueo>2)
+		{
+			BloqueoPuerta=0;RELE_BLOQUEO_PUERTA_OFF;f_PausaTouchBloqueo=0;
+			f_ErrorBloqueoPuerta=1;
+			IniBeepAviso();
+		}
+	}
+	else if(BloqueoPuerta==2)//desbloquear la puerta
+	{
+		RELE_BLOQUEO_PUERTA_ON;
+		f_PausaTouchBloqueo=1;	
+		if(!f_PuertaCerrada)
+		{
+			if(--TimerBloqueoPuertaOFF==0){BloqueoPuerta=0;RELE_BLOQUEO_PUERTA_OFF;f_PausaTouchBloqueo=0;f_PuertaBloqueada=0;}
+		}
+		if(++TimeOutBloqueoPuerta>(10000/BASE_TIEMPOS)){BloqueoPuerta=0;RELE_BLOQUEO_PUERTA_OFF;f_PausaTouchBloqueo=0;}
+	}
+	else
+	{
+		TimerBloqueoPuertaOFF=(1500/BASE_TIEMPOS);
+                TimerBloqueoPuertaON=(600/BASE_TIEMPOS);
+		TimeOutBloqueoPuerta=0;
+		ReintentosBloqueo=0;
+		TimerEsperaRepeticionBloqueo=0;
+	}
+
+
+	if(f_PirolisisON)		{TemperaturaConsignaHorno=485-50;					}
+	else if(f_HydrocleanON)	{TemperaturaConsignaHorno=250;						}
+	else					{TemperaturaConsignaHorno=LeeTemperaturaConsigna();	}
+
+	
+	if((TemperaturaConsignaHorno!=TemperaturaConsignaHornoAnterior) && !f_HoraNoValida)
+	{
+		if(TemperaturaConsignaHorno>TemperaturaConsignaHornoAnterior){c=TemperaturaConsignaHorno-TemperaturaConsignaHornoAnterior;}
+		else if(TemperaturaConsignaHornoAnterior>TemperaturaConsignaHorno){c=TemperaturaConsignaHornoAnterior-TemperaturaConsignaHorno;}
+		if(c>5) 
+		{    
+			f_NuevaTemperaturaSuperior=1;
+			f_NuevaTemperaturaInferior=1;
+			if(((FuncionCocinado==TURBO_H600)||(FuncionCocinado==ECO2_H600)||(FuncionCocinado==ECO1_H600))
+			&&(TimerContadorTiempoON<(17*60))&&(TemperaturaConsignaHorno>130))
+				RetardoDesconexionCalentamiento=170*(1000/BASE_TIEMPOS);
+			else
+				RetardoDesconexionCalentamiento=0;
+				
+			if(!f_PirolisisON && !f_FinPirolisis && !f_HydrocleanON &&(TemperaturaConsignaHorno>=50)&&(FuncionCocinado!=DEFROST_H600)&&(FuncionCocinado!=DEFROST_HK))
+			{
+				f_VisualizacionTemperatura=1;TimerVisualizacion=TIMEOUT_VISUALIZACION_TEMPERATURA;
+				//f_NuevaTemperaturaConsigna=1;
+			}
+			else{f_VisualizacionTemperatura=0;TimerVisualizacion=0;}
+			//if((TemperaturaConsignaHorno>=50)&&(FuncionCocinado!=DEFROST_H600)&&(FuncionCocinado!=DEFROST_HK)){f_NuevaTemperaturaConsigna=1;}
+			TemperaturaConsignaHornoAnterior=TemperaturaConsignaHorno;
+			if(f_ModoECO_ON)
+			{
+#ifdef COMPILAR_HLB820				
+			  	if		(TemperaturaConsignaHorno<150)									{if(!f_PrimerCicloECOTerminado){TiempoECO_ON=35*60;}TiempoECO_OFF=6*60;}
+				else if((TemperaturaConsignaHorno>=150)&&(TemperaturaConsignaHorno<165)){if(!f_PrimerCicloECOTerminado){TiempoECO_ON=40*60;}TiempoECO_OFF=19*60;}
+				else if((TemperaturaConsignaHorno>=165)&&(TemperaturaConsignaHorno<185)){if(!f_PrimerCicloECOTerminado){TiempoECO_ON=35*60;}TiempoECO_OFF=19*60;}
+				else if((TemperaturaConsignaHorno>=185)&&(TemperaturaConsignaHorno<210)){if(!f_PrimerCicloECOTerminado){TiempoECO_ON=35*60;}TiempoECO_OFF=15*60;}
+				else if (TemperaturaConsignaHorno>=210)									{if(!f_PrimerCicloECOTerminado){TiempoECO_ON=35*60;}TiempoECO_OFF=10*60;}
+#else
+			  	if		(TemperaturaConsignaHorno<150)									{if(!f_PrimerCicloECOTerminado){TiempoECO_ON=35*60;}TiempoECO_OFF=6*60;}
+				else if((TemperaturaConsignaHorno>=150)&&(TemperaturaConsignaHorno<165)){if(!f_PrimerCicloECOTerminado){TiempoECO_ON=40*60;}TiempoECO_OFF=25*60;}
+				else if((TemperaturaConsignaHorno>=165)&&(TemperaturaConsignaHorno<185)){if(!f_PrimerCicloECOTerminado){TiempoECO_ON=35*60;}TiempoECO_OFF=25*60;}
+				else if((TemperaturaConsignaHorno>=185)&&(TemperaturaConsignaHorno<210)){if(!f_PrimerCicloECOTerminado){TiempoECO_ON=30*60;}TiempoECO_OFF=25*60;}
+				else if (TemperaturaConsignaHorno>=210)									{if(!f_PrimerCicloECOTerminado){TiempoECO_ON=35*60;}TiempoECO_OFF=10*60;}
+#endif
+			}
+		}
+	}
+	else if(f_HoraNoValida){TemperaturaConsignaHornoAnterior=TemperaturaConsignaHorno;}
+	
+	if(f_CambioFuncion)
+	{
+		f_CambioFuncion=0;
+		f_NuevaTemperaturaSuperior=1;
+		f_NuevaTemperaturaInferior=1;
+		if(((FuncionCocinado==TURBO_H600)||(FuncionCocinado==ECO2_H600)||(FuncionCocinado==ECO1_H600))
+		&&(TimerContadorTiempoON<(17*60))&&(TemperaturaConsignaHorno>130))
+			RetardoDesconexionCalentamiento=170*(1000/BASE_TIEMPOS);
+		else
+			RetardoDesconexionCalentamiento=0;
+		//if(TemperaturaConsignaHorno>TemperaturaHorno)//U224
+		//	f_AumentarRetardoDesconexion=1;			   //U224
+
+		//if(TemperaturaConsignaHorno>=50)f_NuevaTemperaturaConsigna=1;
+		////////////////////QUITAMOS ESTO EN VERSION P005/////////////////////////
+		//if(TemperaturaConsignaHorno>TemperaturaHorno)
+		//{
+		//	if((FuncionCocinado!=ESTATICO_HK)&&(FuncionCocinado!=HYDROCLEAN_HK)&&(FuncionCocinado!=PIRO_HK)&&(FuncionCocinado!=PIRO_H600)){RetardoDesconexionCalentamiento=RETARDO_DESCONEXION_CALENTAMIENTO;}
+		//	else																														  {RetardoDesconexionCalentamiento=0;}
+		//	//f_NuevaTemperaturaSuperior=1;
+		//	//f_NuevaTemperaturaInferior=0;
+		//}
+		//else
+		//{
+		//	RetardoDesconexionCalentamiento=0;
+		//	//f_NuevaTemperaturaInferior=1;	
+		//	//f_NuevaTemperaturaSuperior=0;
+		//}
+	}
+	//En las funciones estáticas, para pasar la prueba de CO2, nos piden que cuando el horno lleve dos horas cocinando a 250ºC suba la temperatura a 280ºC.
+	//Así, sin más.
+	if((TemperaturaConsignaHorno==250)&&(TimerContadorTiempoON>=(60*60))&&(FuncionCocinado==ESTATICO_H600))
+	{
+		if(!f_IncrementoTemperaturaCO2)
+		{
+			f_IncrementoTemperaturaCO2=1;
+			f_NuevaTemperaturaSuperior=1;
+			f_NuevaTemperaturaInferior=1;	
+		}
+		TemperaturaConsignaHorno=280;		
+	}																	 
+#endif	
+	
+	f_TimerReloj=0;
+
+	//EstadoReloj=NuevoEstadoReloj;
+	NuevoEstadoEntradas=(PUERTO_D & B01101100);
+#ifndef COMPILAR_PIROLISIS
+	if(ENTRADA_SELECCION_CAVIDAD){NuevoEstadoEntradas+=B10000000;}	//si está CON puente la entrada es cero y la cavidad es HK.
+																	//si esta SIN puente la entrada es uno y la cavidad es H600.
+	//Cuando está seleccionada alguna función de cocinado, excepto Hydroclean, la señal PIN2-SEL3-PD6 se pone a cero. Si está en función hydroclean o apagado
+	//se pone a uno. Lo que hacemos aqui es ver si el horno está apagado y se cambia el estado de las entradas para indicar al resto de las funciones que el 
+	//horno está apagado
+	if((SEL3==1)&&(NuevoEstadoEntradas!=HYDROCLEAN_H600)&&(NuevoEstadoEntradas!=HYDROCLEAN_HK))
+	{
+		if(ENTRADA_SELECCION_CAVIDAD)NuevoEstadoEntradas=HORNO_OFF_H600;
+		else						 NuevoEstadoEntradas=HORNO_OFF_HK;
+	}
+	if(f_HoraNoValida)
+	{
+		if(ENTRADA_SELECCION_CAVIDAD)EstadoEntradas=NuevoEstadoEntradas=HORNO_OFF_H600;
+		else						 EstadoEntradas=NuevoEstadoEntradas=HORNO_OFF_HK;
+	}
+#endif	
+	c=(HoraActual/60);
+	if(c<6)f_BajarLuminosidad=1;
+	else f_BajarLuminosidad=0;	
+
+	if(TimeoutIntermitencia)
+		TimeoutIntermitencia--;
+	if(TimerReloj)
+	{
+		TimerReloj--;
+		if(TimerReloj==0)
+			f_TimerReloj=1;
+	}
+
+	if(TimerFunciones)TimerFunciones--;
+	if(TimerTestRefrigeracion)TimerTestRefrigeracion--;
+	if(TimerVisualizacion)TimerVisualizacion--;
+
+#ifndef COMPILAR_PIROLISIS
+	if(EstadoReloj!=NuevoEstadoReloj)
+		EstadoReloj=NuevoEstadoReloj;
+#endif
+	if(Teclado==TECLA_SEGURIDAD)
+	{
+		f_BloqueoTeclado=!f_BloqueoTeclado;
+		IniBeepBloqueo();
+		if(f_BloqueoTeclado)
+		{
+			//si cuando se bloquea el teclado no hay ninguna función seleccionada se abre el rele de calentamiento hasta que se desbloquea el teclado
+			if((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK))	{f_AbrirReleBloqueoTeclado=1;}
+			else							{TimerSeguridadNinos=(2000/BASE_TIEMPOS);}
+		}
+		else
+		{
+			f_AbrirReleBloqueoTeclado=0;
+			TimerSeguridadNinos=0;			
+		}
+	}
+	if(f_BloqueoTeclado)
+		SetLED(LED_SEGURIDAD);
+	//HYDROCLEAN
+#ifdef COMPILAR_PIROLISIS
+	if(f_BloqueoTeclado && !f_AbrirReleBloqueoTeclado && !f_HydrocleanON && !f_PirolisisON)
+#else
+	if(f_BloqueoTeclado && !f_AbrirReleBloqueoTeclado && !f_HydrocleanON)
+#endif
+	{
+		if((TimerSeguridadNinos>0)&&((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK)))
+		{
+			TimerSeguridadNinos--;
+			if(TimerSeguridadNinos==0)
+				f_AbrirReleBloqueoTeclado=1;
+		}
+		else if((FuncionCocinado!=HORNO_OFF_H600)||(FuncionCocinado!=HORNO_OFF_HK))
+			TimerSeguridadNinos=(2000/BASE_TIEMPOS);
+	}	
+
+	if(Teclado!=TECLA_LIBRE)
+	{
+		if(f_BloqueoTeclado){Teclado=TECLA_LIBRE;}
+		if(f_Avisando)
+		{
+			FinBeepAviso();
+			ResetAvisadorX();
+#ifdef COMPILAR_PIROLISIS
+			if(f_PirolisisON)EstadoReloj=EstadoReloj_PIROLISIS;
+#endif
+			if(f_HydrocleanON)EstadoReloj=EstadoReloj_HYDROCLEAN;
+			Teclado=TECLA_LIBRE;
+		}
+		if(f_FinProgramacionDuracion || f_FinProgramacionFin)
+		{
+			FinBeepAviso();
+			ResetProgramacionX();
+			ResetFuncionECO();
+			Teclado=TECLA_LIBRE;
+		}
+#ifdef COMPILAR_PIROLISIS
+		if(f_FinPirolisis && f_PirolisisON)
+		{
+			//EstadoPirolisis=EstadoPirolisis_ESPERA_DESBLOQUEO;
+			f_PirolisisON=0;
+			FinBeepAviso();
+			Teclado=TECLA_LIBRE;
+		}
+#endif
+		if(f_FinHydroClean)
+		{
+			//TimerONHydroclean=TimerOFFHydroclean=0;
+			//NuevoEstadoReloj=EstadoReloj=EstadoReloj_NORMAL;
+			//f_FinHydroClean=0;
+			//f_HydrocleanON=0;
+			FinBeepAviso();
+			Teclado=TECLA_LIBRE;
+		}
+		if(f_ShowRoom)
+			TimerMuestraDemo=60;
+#ifdef COMPILAR_PIROLISIS                
+		if(f_ErrorBloqueoPuerta)
+		{
+			f_ErrorBloqueoPuerta=0;
+			FinBeepAviso();
+		}
+#endif
+	}
+#ifdef COMPILAR_PIROLISIS
+    if((EstadoEntradas!=NuevoEstadoEntradas) && (!f_HoraNoValida) && !f_AbrirReleBloqueoTeclado && (EstadoPirolisis!=EstadoPirolisis_ESPERA_DESBLOQUEO))
+#else
+	if((EstadoEntradas!=NuevoEstadoEntradas) && (!f_HoraNoValida) && !f_AbrirReleBloqueoTeclado)
+#endif
+	{
+		////////////////////////////////
+		//0000 -- NC
+		//0001 -- LIBRE
+		//0010 -- ESTATICO H600
+		//0011 -- TURBO H600
+		//0100 -- HYDROCLEAN H600
+		//0101 -- ECO1 H600
+		//0110 -- ECO2 H600 
+		//0111 -- PIRO H600
+		//1000 -- LIBRE 
+		//1001 -- LIBRE
+		//1010 -- ESTATICO HK
+		//1011 -- TURBO HK
+		//1100 -- HYDROCLEAN HK
+		//1101 -- ECO1 HK
+		//1110 -- ECO2 HK
+		//1111 -- PIRO HK
+		 if(++TimerSeleccionFuncion>(200/BASE_TIEMPOS))
+		 {
+			//hay que apagar el pitido para que el mando haga caso
+			if(!f_FinProgramacionDuracion && !f_FinProgramacionFin)
+			{
+				if(NuevoEstadoEntradas==HYDROCLEAN_HK)//HYDROCLEAN HK
+				{
+#ifdef COMPILAR_PIROLISIS
+					if((f_PirolisisON) && (EstadoPirolisis==EstadoPirolisis_PIROLISIS_ON))
+					{
+						EstadoPirolisis=EstadoPirolisis_ESPERA_DESBLOQUEO;
+					    TimerPirolisis=0;
+						f_FinPirolisis=1;
+						f_PirolisisON=0;
+						f_PirolisisCancelada=1;
+					}
+					else
+#endif
+					{
+						f_PrimerCorte=0;
+#ifndef COMPILAR_PIROLISIS 
+						EstadoEntradas=NuevoEstadoEntradas;
+						TimerSeleccionFuncion=0;						
+#endif
+						EstadoReloj=NuevoEstadoReloj=EstadoReloj_NORMAL;		
+						f_VisualizacionTiempoON=1;
+						///////////////////////////////////////////
+						TimerONHydroclean=(3*60)+30;
+						TimerOFFHydroclean=(20*60);
+						NuevoEstadoReloj=EstadoReloj_HYDROCLEAN;
+						f_HydrocleanON=1;
+#ifdef COMPILAR_PIROLISIS
+						ResetPiro();
+#endif
+						IniBeepHydro();
+						ResetFuncionECO();
+					}
+					if(!f_Aviso && !f_Avisando)CancelarEdicionAvisador();
+					else f_EditandoAviso=0;
+				}
+				else if(NuevoEstadoEntradas==HYDROCLEAN_H600)//HYDROCLEAN H600
+				{
+#ifdef COMPILAR_PIROLISIS
+					if((f_PirolisisON) && (EstadoPirolisis==EstadoPirolisis_PIROLISIS_ON))
+					{
+						EstadoPirolisis=EstadoPirolisis_ESPERA_DESBLOQUEO;
+					    TimerPirolisis=0;
+						f_FinPirolisis=1;
+						f_PirolisisON=0;
+						f_PirolisisCancelada=1;
+					}
+					else
+#endif
+					{
+#ifndef COMPILAR_PIROLISIS 
+						EstadoEntradas=NuevoEstadoEntradas;
+						TimerSeleccionFuncion=0;						
+#endif
+						f_PrimerCorte=0;
+						EstadoReloj=NuevoEstadoReloj=EstadoReloj_NORMAL;		
+						f_VisualizacionTiempoON=1;
+						///////////////////////////////////////////
+						TimerONHydroclean=(4*60);
+						TimerOFFHydroclean=(20*60);
+						NuevoEstadoReloj=EstadoReloj_HYDROCLEAN;
+						f_HydrocleanON=1;
+#ifdef COMPILAR_PIROLISIS
+						ResetPiro();
+#endif
+						IniBeepHydro();
+						ResetFuncionECO();
+					}
+					if(!f_Aviso && !f_Avisando)CancelarEdicionAvisador();
+					else f_EditandoAviso=0;
+				}
+	//			else if(NuevoEstadoEntradas==HYDROCLEAN_H900)//HYDROCLEAN H900
+	//			{
+	//				TimerONHydroclean=(4*60);
+	//				TimerOFFHydroclean=(20*60);
+	//				NuevoEstadoReloj=EstadoReloj_HYDROCLEAN;
+	//				f_HydrocleanON=1;
+	//				IniBeepHydro();
+	//			}
+#ifdef COMPILAR_PIROLISIS					
+				else if(NuevoEstadoEntradas==ESTATICO_HK)//ESTATICO HK
+				{
+					ResetFuncionECO();
+					CambioFuncion();
+				}
+				else if(NuevoEstadoEntradas==ESTATICO_H600)//ESTATICO H600
+				{			
+					ResetFuncionECO();
+					CambioFuncion();					
+				}
+				else if((NuevoEstadoEntradas==TURBO_HK)||(NuevoEstadoEntradas==DEFROST_HK))//TURBO HK
+				{					
+					ResetFuncionECO();
+					CambioFuncion();
+					if(!f_Aviso && !f_Avisando)CancelarEdicionAvisador();
+					else f_EditandoAviso=0;
+				}
+				else if((NuevoEstadoEntradas==TURBO_H600)||(NuevoEstadoEntradas==DEFROST_H600))//TURBO H600
+				{					
+					ResetFuncionECO();
+					CambioFuncion();
+					if(!f_Aviso && !f_Avisando)CancelarEdicionAvisador();
+					else f_EditandoAviso=0;
+				}
+#endif
+				else if(NuevoEstadoEntradas==ECO1_HK)//ECO1 HK
+				{
+#ifndef COMPILAR_PIROLISIS					
+					if(f_TermicoON)
+					{
+#endif
+					IniEco(NIVEL_ECO1_HK);
+#ifndef COMPILAR_PIROLISIS					
+					EstadoEntradas=NuevoEstadoEntradas;
+					TimerSeleccionFuncion=0;
+					}
+#endif
+				}
+				else if(NuevoEstadoEntradas==ECO2_HK)//ECO2 HK
+				{
+#ifndef COMPILAR_PIROLISIS					
+					if(f_TermicoON)
+					{
+#endif				
+					IniEco(NIVEL_ECO2_HK);
+#ifndef COMPILAR_PIROLISIS					
+					EstadoEntradas=NuevoEstadoEntradas;
+					TimerSeleccionFuncion=0;
+					}
+#endif
+				} 
+				else if(NuevoEstadoEntradas==ECO1_H600)//ECO1 H600 HS
+				{
+#ifndef COMPILAR_PIROLISIS					
+					if(f_TermicoON)
+					{
+#endif
+					IniEco(NIVEL_ECO1_H600);
+#ifndef COMPILAR_PIROLISIS					
+					EstadoEntradas=NuevoEstadoEntradas;
+					TimerSeleccionFuncion=0;
+					}
+#endif
+				}
+				else if(NuevoEstadoEntradas==ECO2_H600)//ECO2 H600 HS
+				{
+#ifndef COMPILAR_PIROLISIS					
+					if(f_TermicoON)
+					{
+#endif
+					IniEco(NIVEL_ECO2_H600);
+#ifndef COMPILAR_PIROLISIS					
+					EstadoEntradas=NuevoEstadoEntradas;
+					TimerSeleccionFuncion=0;
+					}
+#endif
+				}
+#ifdef COMPILAR_PIROLISIS
+				else if(NuevoEstadoEntradas==PIRO_HK)//PIRO HK
+				{
+					NuevoEstadoReloj=EstadoReloj_PIROLISIS;
+					f_PirolisisON=1;
+					IniBeepPiro();
+					ResetProgramacionX();
+					ResetFuncionECO();
+					ResetHydroclean();
+					if(!f_Aviso && !f_Avisando)CancelarEdicionAvisador();
+					else f_EditandoAviso=0;
+				}
+				else if(NuevoEstadoEntradas==PIRO_H600)//PIRO H600
+				{
+					NuevoEstadoReloj=EstadoReloj_PIROLISIS;
+					f_PirolisisON=1;
+					FuncionCocinado=FUNCION_PIRO_H600;
+					IniBeepPiro();
+					ResetProgramacionX();
+					ResetFuncionECO();
+					ResetHydroclean();
+					if(!f_Aviso && !f_Avisando)CancelarEdicionAvisador();
+					else f_EditandoAviso=0;
+				}
+#endif
+				else
+				{
+					CambioFuncion();
+					if(!f_Aviso && !f_Avisando)CancelarEdicionAvisador();
+					else f_EditandoAviso=0;
+#ifndef COMPILAR_PIROLISIS
+					ResetFuncionECO();
+                    EstadoEntradas=NuevoEstadoEntradas;
+					TimerSeleccionFuncion=0;
+#endif                                        
+				}
+#ifdef COMPILAR_PIROLISIS                                
+				EstadoEntradas=NuevoEstadoEntradas;
+				TimerSeleccionFuncion=0;
+#endif
+			}
+			else if((NuevoEstadoEntradas==HORNO_OFF_H600)||(NuevoEstadoEntradas==HORNO_OFF_HK))
+			{
+						
+			}
+		}		
+	}
+#ifdef COMPILAR_ETNA
+		if((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)&&(!f_ProgramacionDuracion || !f_ProgramacionFin))
+		{SetLED(ARO_DRCH_1);SetLED(ARO_DRCH_2);SetLED(ARO_IZD_1);SetLED(ARO_IZD_2);SetLED(LED_ETNA);}
+#endif
+	if((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)&&(!f_ProgramacionDuracion || !f_ProgramacionFin)){SetLED(ARO_DRCH_1);SetLED(ARO_DRCH_2);SetLED(ARO_IZD_1);SetLED(ARO_IZD_2);}
+	if(((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK)) && (f_ModoECO_ON))
+	{
+		if(++TimerConmutadorOFF>(2000/BASE_TIEMPOS))		
+			ResetFuncionECO();
+	}
+	else
+		TimerConmutadorOFF=0;
+#ifdef COMPILAR_PIROLISIS
+if(EstadoReloj!=NuevoEstadoReloj)
+		EstadoReloj=NuevoEstadoReloj;
+#endif
+#ifndef COMPILAR_PIROLISIS	
+		//MODO_ECO
+	if(!f_TermicoON)//ha habido un corte de temperatura
+	{
+		if(f_ModoECO_ON)
+		{ 
+			
+			if(TimerModoEco<(5*60))
+			{
+				if(++TimerTermicoOFF>(5000/BASE_TIEMPOS))
+				ResetFuncionECO();
+			}
+			else if((TiempoECO_ON==0) && (TiempoECO_OFF==0))//se produce el primer corte del térmico de la funcion Eco.
+			{
+//			   if(NivelECO==0)
+//			   {
+//					if(TimerModoEco<(14*60))				{TiempoECO_ON=(26*60);TiempoECO_OFF=(20*60);}
+//					else if((TimerModoEco>=(14*60))&&(TimerModoEco<(18*60))){TiempoECO_ON=(16*60);TiempoECO_OFF=(18*60);}
+//					else if((TimerModoEco>=(18*60))&&(TimerModoEco<(25*60))){TiempoECO_ON=(10*60);TiempoECO_OFF=(16*60);}
+//					else if(TimerModoEco>=(25*60))				{TiempoECO_ON=(16*60);TiempoECO_OFF=(10*60);}
+//			   }
+//			   else if(NivelECO==1)
+//			   {
+//					if(TimerModoEco<(13*60))				{TiempoECO_ON=(22*60);TiempoECO_OFF=(20*60);}
+//					else if((TimerModoEco>=(13*60))&&(TimerModoEco<(15*60))){TiempoECO_ON=(20*60);TiempoECO_OFF=(20*60);}
+//					else if((TimerModoEco>=(15*60))&&(TimerModoEco<(17*60))){TiempoECO_ON=(14*60);TiempoECO_OFF=(20*60);}
+//					else if((TimerModoEco>=(17*60))&&(TimerModoEco<(19*60))){TiempoECO_ON=(11*60);TiempoECO_OFF=(20*60);}
+//					else if((TimerModoEco>=(19*60))&&(TimerModoEco<(21*60))){TiempoECO_ON=(9*60) ;TiempoECO_OFF=(18*60);}
+//					else if((TimerModoEco>=(21*60))&&(TimerModoEco<(25*60))){TiempoECO_ON=(8*60) ;TiempoECO_OFF=(18*60);}
+//					else if(TimerModoEco>=(25*60))				{TiempoECO_ON=(18*60);TiempoECO_OFF=(10*60);}	
+//			   }
+				if((NivelECO==NIVEL_ECO1_H600)||(NivelECO==NIVEL_ECO2_H600))
+				{
+					if(TimerModoEco<(35*60)){TiempoECO_ON=(35*60)-TimerModoEco;}	
+					else					{TiempoECO_ON=0;		 			  }
+					if(TimerModoEco<(9*60))								{TiempoECO_OFF=(10*60);}
+					else if((TimerModoEco>=(9*60))&&(TimerModoEco<(12*60))){TiempoECO_OFF=(20*60);}
+					else if((TimerModoEco>=(12*60))&&(TimerModoEco<(15*60))){TiempoECO_OFF=(16*60);}
+					else if((TimerModoEco>=(15*60))&&(TimerModoEco<(21*60))){TiempoECO_OFF=(12*60);}
+					else if(TimerModoEco>=(21*60))							{TiempoECO_OFF=(8*60);}
+
+				}
+				else if((NivelECO==NIVEL_ECO1_HK)||(NivelECO==NIVEL_ECO2_HK))
+				{
+					if(TimerModoEco<(35*60)){TiempoECO_ON=(35*60)-TimerModoEco;	}	
+					else					{TiempoECO_ON=0;						}
+					if(TimerModoEco<(6*60))									{TiempoECO_OFF=(10*60);}
+					else if((TimerModoEco>=( 6*60))&&(TimerModoEco<( 9*60))){TiempoECO_OFF=(20*60);}
+					else if((TimerModoEco>=( 9*60))&&(TimerModoEco<(12*60))){TiempoECO_OFF=(15*60);}
+					else if((TimerModoEco>=(12*60))&&(TimerModoEco<(15*60))){TiempoECO_OFF=(10*60);}
+					else if(TimerModoEco>=(15*60))							{TiempoECO_OFF=(8*60);}
+				}
+			}
+		}
+	}
+	else
+		TimerTermicoOFF=0;
+#endif
+	switch(EstadoReloj)
+	{
+//////////////////////////////////////////////////////////////////////////////////////////////////////
+		//RESET:En este estado con el reloj se pueden hacer 4 cosas
+		//	-Poner en hora el reloj (pulsaciones tecla MAS o MENOS)
+		//	-Activar la funcion demo (pulsacion simultánea durante mas de 1s de la TECLA_DEMO)
+		//	-Activar la funcion de retardo de calentamiento (pulsación durante más de TECLA_RETARDO_REFRIGERACION)
+		//	-Ver la versión de software (pulsacion simultánea durante 3s de la TECLA_VERSION).
+		case EstadoReloj_RESET:
+#ifdef COMPILAR_PIROLISIS
+			if(f_PuertaCerrada && f_EsperaPasoPorOFF)//lo primero de todo miramos si la puerta está bloqueada. Podemos tener señal de puerta bloqueada si se ha bloqueado
+            // la puerta de verdad o si hay una funcion que no sea OFF ni Piro seleccionada
+			{
+				//Se va a desbloquear la puerta si el mando está en modo OFF o Pirolisis
+				if((NuevoEstadoEntradas==HORNO_OFF_HK)||(NuevoEstadoEntradas==HORNO_OFF_H600)||(NuevoEstadoEntradas==PIRO_HK)||(NuevoEstadoEntradas==PIRO_H600))//horno apagado o pirolisis
+				{
+					if(TimerPuertaCerradaReset<(200/BASE_TIEMPOS)){TimerPuertaCerradaReset++;}
+					else
+					{
+						NuevoEstadoReloj=EstadoReloj_ESPERA_DESBLOQUEO;
+						break;
+					}
+				}
+				else
+					TimerPuertaCerradaReset=0;
+			}
+            else if((NuevoEstadoEntradas==HORNO_OFF_HK)||(NuevoEstadoEntradas==HORNO_OFF_H600))//estamos en modo OFF o modo Piro y la puerta está desbloqueada
+            {
+                f_EsperaPasoPorOFF=0;
+            }
+			if(!f_EsperaPasoPorOFF)
+            {
+#endif
+			if(Teclado==(TECLA_DEMO+TECLA_LARGA))//se activa/desactiva la funcion demo.
+			{
+				TimerVisualizacion=TIMEOUT_VISUALIZACION_SHO;
+				f_VisualizacionDemo=1;
+				f_ShowRoom=!f_ShowRoom;
+			}
+			//if(Teclado==(TECLA_RETARDO_REFRIGERACION+TECLA_LARGA))//activamos desactivamos la funcion de retardo
+			//{													//de la refrigeracion. Se muestra rON/rOFF
+			//	f_RetardoRefrigeracion=!f_RetardoRefrigeracion;
+			//	TimerVisualizacion=TIMEOUT_VISUALIZACION_RETARDO;
+			//	f_VisualizacionRefrigeracion=1;
+			//	IniBeepOK();							
+			//}
+			if(Teclado==TECLA_VERSION)//se muestra la versión de software
+			{
+				TimerVisualizacion=TIMEOUT_VISUALIZACION_VERSION;
+				f_VisualizacionVersion=1;							
+			}
+			if(Teclado==TECLA_TEST_OCULTO+TECLA_LARGA){NuevoEstadoReloj=EstadoReloj_TEST_OCULTO;TimerReloj=(10000/BASE_TIEMPOS);TimeResetMem=0;IniBeepTestOculto();}
+#ifdef COMPILAR_PIROLISIS
+			}
+			else
+            {
+                SetLED(DISPLAY_MILES_G);
+                SetLED(DISPLAY_CENTENAS_G);
+                SetLED(DISPLAY_DECENAS_G);
+                SetLED(DISPLAY_UNIDADES_G);
+                SetLED(LED_dp1);
+                SetLED(LED_dp2);
+            }
+			if((Teclado==TECLA_OK) && f_HoraNoValida){TimerTestRefrigeracion=(5000/BASE_TIEMPOS);}
+#endif
+//			if(TimerEntradaModoTest)
+//			{
+//				TimerEntradaModoTest--;
+//				if(TimerEntradaModoTest==0)
+//				{
+//				  UART2_DeInit();
+//				  f_EnComprobador=0;
+//				  GPIO_Init(GPIOD,GPIO_PIN_5,GPIO_MODE_IN_PU_NO_IT);
+//				}
+//			}
+			//no falta break
+//////////////////////////////////////////////////////////////////////////////////////////////////////
+		case EstadoReloj_CAMBIO_HORA:
+#ifdef COMPILAR_PIROLISIS
+		 if(!f_EsperaPasoPorOFF)
+         {
+#endif
+			if (Teclado==TECLA_MAS)
+			{
+				IncTiempoReloj(1);
+				NuevoEstadoReloj=EstadoReloj_CAMBIO_HORA;
+				TimerReloj=2000/BASE_TIEMPOS;
+				TimeoutIntermitencia=(500/BASE_TIEMPOS);
+				ResetPinesUART();
+			}
+			else if (Teclado==TECLA_MENOS)
+			{
+				DecTiempoReloj(1);
+				NuevoEstadoReloj=EstadoReloj_CAMBIO_HORA;
+				TimerReloj=2000/BASE_TIEMPOS;
+				TimeoutIntermitencia=(500/BASE_TIEMPOS);
+				ResetPinesUART();
+			}
+			else if (f_TimerReloj)
+			{
+				NuevoEstadoReloj=EstadoReloj_CAMBIO_MINUTOS;
+				TimerReloj=0;
+			}
+			f_Punto=1;
+			f_PuntoIntermitente=1;
+			//if(f_DisplayIntermitente500ms && (TimeoutIntermitencia==0))
+			if(TimeoutIntermitencia==0)
+				DisplayHHMM(HoraActual,HORAS_INTERMITENTES);
+			else if(TimeoutIntermitencia>0)
+				DisplayHHMM(HoraActual,HORA_FIJA);
+
+			//if((Teclado==TECLA_OK) && !f_HoraNoValida)
+#ifdef COMPILAR_PIROLISIS
+			if((Teclado==TECLA_OK)&&(EstadoReloj==EstadoReloj_CAMBIO_HORA))
+#else
+			if(Teclado==TECLA_OK)
+#endif
+			{
+				NuevoEstadoReloj=EstadoReloj_CAMBIO_MINUTOS;
+				TimerReloj=4000/BASE_TIEMPOS;
+			}
+						   
+			if ((EstadoReloj!=NuevoEstadoReloj)&&(NuevoEstadoReloj!=EstadoReloj_CAMBIO_HORA)&&(NuevoEstadoReloj!=EstadoReloj_TEST_OCULTO))
+			{
+				//f_HoraNoValida=0;
+				IniBeepOK();
+			}
+#ifdef COMPILAR_PIROLISIS
+			}
+#endif
+			break;
+//////////////////////////////////////////////////////////////////////////////////////////////////////
+	case EstadoReloj_CAMBIO_MINUTOS:
+			if (Teclado==TECLA_MAS)
+			{
+				IncTiempoReloj(0);
+				//NuevoEstadoReloj=EstadoReloj_CAMBIO_HORA;
+				TimerReloj=2000/BASE_TIEMPOS;
+				TimeoutIntermitencia=(500/BASE_TIEMPOS);
+			}
+			else if (Teclado==TECLA_MENOS)
+			{
+				DecTiempoReloj(0);
+				//NuevoEstadoReloj=EstadoReloj_CAMBIO_HORA;
+				TimerReloj=2000/BASE_TIEMPOS;
+				TimeoutIntermitencia=(500/BASE_TIEMPOS);
+			}
+			else if (f_TimerReloj)
+			{
+				NuevoEstadoReloj=EstadoReloj_NORMAL;
+				TimerReloj=0;
+			}
+			f_Punto=1;
+			f_PuntoIntermitente=1;
+			//if(f_DisplayIntermitente500ms && (TimeoutIntermitencia==0))
+			if(TimeoutIntermitencia==0)
+				DisplayHHMM(HoraActual,MINUTOS_INTERMITENTES);
+			else if(TimeoutIntermitencia>0)
+				DisplayHHMM(HoraActual,HORA_FIJA);
+
+			//if((Teclado==TECLA_OK) && !f_HoraNoValida)
+			if(Teclado==TECLA_OK)
+				NuevoEstadoReloj=EstadoReloj_NORMAL;
+
+									   
+			if ((EstadoReloj!=NuevoEstadoReloj)&&(NuevoEstadoReloj!=EstadoReloj_CAMBIO_HORA)&&(NuevoEstadoReloj!=EstadoReloj_TEST_OCULTO))
+			{
+				//RELE_PRINCIPAL_ON;
+				f_HoraNoValida=0;
+				IniBeepOK();
+			}
+			break;
+///////////////////////////////////////////////////////////////////////////////////////////////////////////
+		case EstadoReloj_NORMAL://Horno en reposo mostrando la hora
+			if(f_Aviso)//si hay tiempo de aviso se muestra siempre el aviso	restante
+			{
+				if (TiempoAviso<10)
+				{
+					char2BCD(SegundosAviso);
+					DisplayDigito7Segmentos(DISPLAY_UNIDADES,unidades);
+					DisplayDigito7Segmentos(DISPLAY_DECENAS ,decenas);
+					char2BCD(TiempoAviso);
+					DisplayDigito7Segmentos(DISPLAY_CENTENAS,CARACTER_GUION_BAJO);
+					DisplayDigito7Segmentos(DISPLAY_MILES,unidades);				
+					f_Punto=0;
+				}
+				else
+				{
+					f_PuntoIntermitente=1;
+					DisplayHHMM(TiempoAviso,HORA_FIJA);
+					f_PuntoIntermitente=0;
+				}
+
+				if(f_DisplayIntermitente1s)
+					SetLED(LED_AVISADOR);
+				if(f_ProgramacionDuracion)
+					SetLED(LED_DURACION);
+				if(f_ProgramacionFin)	
+					SetLED(LED_HORA_FIN);
+			}
+			else if(f_ProgramacionDuracion || f_ProgramacionFin)//si no hay aviso y hay duracion se muestra la duracion restante
+			{
+				if(f_ProgramacionFin && f_ProgramacionDuracion && ((MinutosRetardoCocinado>0) || (SegundosRetardoCocinado>0)))//si hay hora fin seleccionada se muestra la hora hasta que empiece el cocinado
+				{					 																						//una vez empezado el cocinado se muestra la duracion restante
+					 DisplayHHMM(HoraActual,HORA_FIJA);
+					 SetLED(LED_DURACION);
+					 SetLED(LED_HORA_FIN);
+				}
+				else if(f_ProgramacionDuracion)
+				{
+					if (MinutosTotalCocinado<10)
+						DisplayH_MM(MinutosTotalCocinado,SegundosTotalCocinado);
+					else
+						DisplayHHMM(MinutosTotalCocinado,HORA_FIJA);
+					if(f_DisplayIntermitente1s)
+						SetLED(LED_DURACION);	
+				}
+				else if(f_ProgramacionFin)
+				{
+					f_Punto=1;
+					f_PuntoIntermitente=1;
+					DisplayHHMM(HoraActual,HORA_FIJA);
+					if(f_DisplayIntermitente1s)
+						SetLED(LED_HORA_FIN);	
+				}
+			}
+			else
+			{
+				f_Punto=1;
+				f_PuntoIntermitente=1;
+#ifdef COMPILAR_PIROLISIS
+				if(((FuncionCocinado==ESTATICO_HK)||(FuncionCocinado==ESTATICO_H600)||(FuncionCocinado==TURBO_HK)||
+				(FuncionCocinado==DEFROST_HK)||(FuncionCocinado==TURBO_H600)||(FuncionCocinado==DEFROST_H600)||
+				(FuncionCocinado==ECO1_H600)||(FuncionCocinado==ECO1_HK)||(FuncionCocinado==ECO2_H600)||(FuncionCocinado==ECO2_HK)) && f_VisualizacionTiempoON)
+#else
+                if((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)&&(FuncionCocinado!=HYDROCLEAN_H600)&&(FuncionCocinado!=HYDROCLEAN_HK)&& f_VisualizacionTiempoON && !f_FinProgramacionDuracion && !f_FinProgramacionFin)
+#endif
+				{
+					if((TimerContadorTiempoON/60)<10){DisplayH_MM(TimerContadorTiempoON/60,TimerContadorTiempoON%60);}
+					else{DisplayHHMM(TimerContadorTiempoON/60,HORA_FIJA);}
+				}
+				else
+					DisplayHHMM(HoraActual,HORA_FIJA);
+#ifndef COMPILAR_PIROLISIS
+				if(Teclado==TECLA_OK)
+					TimerTestRefrigeracion=(5000/BASE_TIEMPOS);
+#endif
+			}
+
+			if(f_FinProgramacionDuracion)
+			{
+				if(f_DisplayIntermitente500ms)
+					SetLED(LED_DURACION);
+			}
+			if(f_FinProgramacionFin)
+			{
+				if(f_DisplayIntermitente500ms)
+					SetLED(LED_HORA_FIN);
+			}
+			if(f_Avisando)
+			{
+				if(f_DisplayIntermitente500ms)
+					SetLED(LED_AVISADOR);
+			}
+			if((Teclado==TECLA_MAS) || (Teclado==TECLA_MENOS))
+			{
+				NuevoEstadoReloj=EstadoReloj_SELECCION_FUNCION;
+				TimerReloj=(4000/BASE_TIEMPOS);
+				IniBeepCorto();
+			}
+#ifdef COMPILAR_PIROLISIS
+			if((Teclado==TECLA_OK)&&(TemperaturaConsignaHorno>=50)&&(FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)&&
+			(FuncionCocinado!=DEFROST_H600)&&(FuncionCocinado!=DEFROST_HK))
+			{
+				f_VisualizacionTemperatura=1;TimerVisualizacion=TIMEOUT_VISUALIZACION_TEMPERATURA;
+				IniBeepCorto();	
+			}
+#endif
+
+#ifndef COMPILAR_PIROLISIS			
+			if(Teclado==TECLA_OK)
+			{
+				f_VisualizacionTiempoON=!f_VisualizacionTiempoON;
+				IniBeepCorto();
+			}
+#endif
+	break;
+///////////////////////////////////////////////////////////////////////////////////////////////////////////
+	case EstadoReloj_SELECCION_FUNCION:
+#ifdef COMPILAR_PIROLISIS				
+		//Esto se pone porque la función 4 del reloj, que es la de bloqueo de puerta manual solo debe estar activa cuando el mando de funciones
+			//esta en la posición de off. De esta manera si se deja seleccionada la función 4 del reloj y el mando de cocinados está en otra función 
+			//se pasa a la función 0 para evitar que el bloqueo de puerta esté activo en funciones de cocinado.
+			if((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)&&(FuncionReloj==4)){FuncionReloj=0;}
+#endif
+			if(Teclado==TECLA_MAS)
+			{	
+#ifdef COMPILAR_PIROLISIS				
+				if(f_HydrocleanON || f_FinHydroClean || f_PirolisisON || f_FinPirolisis){FuncionReloj=FUNCION_AVISADOR;}
+#else
+				if(f_HydrocleanON || f_FinHydroClean){FuncionReloj=FUNCION_AVISADOR;}
+#endif
+				else
+				{
+#ifdef COMPILAR_PIROLISIS
+					if((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK))
+					{
+						if(FuncionReloj<4)FuncionReloj++;
+						else			  FuncionReloj=0;
+					}
+					else
+					{
+						if(FuncionReloj<3)FuncionReloj++;
+						else			  FuncionReloj=0;
+					}
+#else
+					if(FuncionReloj<3)
+						FuncionReloj++;
+					else
+						FuncionReloj=0;
+#endif
+				}
+				TimerReloj=(4000/BASE_TIEMPOS);
+				IniBeepCorto();
+			}
+			if(Teclado==TECLA_MENOS)
+			{
+#ifdef COMPILAR_PIROLISIS				
+				if(f_HydrocleanON || f_FinHydroClean || f_PirolisisON || f_FinPirolisis){FuncionReloj=FUNCION_AVISADOR;}
+#else
+				if(f_HydrocleanON || f_FinHydroClean){FuncionReloj=FUNCION_AVISADOR;}
+#endif
+				else
+				{
+#ifdef COMPILAR_PIROLISIS
+					if((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK))
+					{
+						if(FuncionReloj>0)FuncionReloj--;
+						else			  FuncionReloj=4;
+					}
+					else
+					{
+						if(FuncionReloj>0)FuncionReloj--;
+						else			  FuncionReloj=3;	
+					}
+#else
+					if(FuncionReloj>0)
+						FuncionReloj--;
+					else	
+						FuncionReloj=3;
+#endif
+				}
+				TimerReloj=(4000/BASE_TIEMPOS);
+				IniBeepCorto();
+			}
+#ifdef COMPILAR_PIROLISIS
+			//PIROLISIS
+			if(f_PirolisisON)//cuando esta seleccionada la pirolisis solo se puede elegir la funcion avisador
+			{
+				FuncionReloj=0;
+				SetLED(LED_PIROLISIS);
+			}
+#endif
+			if(Teclado==TECLA_OK)
+			{
+				TimerReloj=(4000/BASE_TIEMPOS);
+				if (FuncionReloj==FUNCION_AVISADOR)		NuevoEstadoReloj=EstadoReloj_AVISADOR;
+				if (FuncionReloj==FUNCION_DURACION)		NuevoEstadoReloj=EstadoReloj_PROGRAMACION_DURACION;
+				if (FuncionReloj==FUNCION_HORA_FIN)		NuevoEstadoReloj=EstadoReloj_PROGRAMACION_FIN;
+				if (FuncionReloj==FUNCION_CAMBIO_HORA)	NuevoEstadoReloj=EstadoReloj_CAMBIO_HORA;
+#ifdef COMPILAR_PIROLISIS
+				if (FuncionReloj==FUNCION_BLOQUEO)
+				{
+					if(f_PuertaBloqueada){BloqueoPuerta=2;}//desbloquear puerta
+					else				 {BloqueoPuerta=1;}//bloquear puerta	
+				}
+#endif
+				IniBeepCorto();
+			}
+			if(f_DisplayIntermitente500ms)
+			{
+				if (FuncionReloj==FUNCION_AVISADOR)	SetLED(LED_AVISADOR);		
+				if (FuncionReloj==FUNCION_DURACION)	SetLED(LED_DURACION);		
+				if (FuncionReloj==FUNCION_HORA_FIN)	SetLED(LED_HORA_FIN);		
+			}
+#ifdef COMPILAR_PIROLISIS
+			if(FuncionReloj==FUNCION_BLOQUEO)
+			{
+				DisplayDigito7Segmentos(DISPLAY_MILES,CARACTER_ESPACIO);
+				DisplayDigito7Segmentos(DISPLAY_CENTENAS,CARACTER_o);
+				if(!f_PuertaBloqueada)
+				{
+                                        if(f_DisplayIntermitente500ms){SetLED(LED_BLOQUEO);}
+					DisplayDigito7Segmentos(DISPLAY_UNIDADES,CARACTER_F);
+					DisplayDigito7Segmentos(DISPLAY_DECENAS ,CARACTER_F);
+				}
+				else
+				{
+					SetLED(LED_BLOQUEO);
+					DisplayDigito7Segmentos(DISPLAY_UNIDADES,CARACTER_ESPACIO);
+					DisplayDigito7Segmentos(DISPLAY_DECENAS ,CARACTER_n);
+				}
+			}
+                        else
+#endif
+			if (FuncionReloj==FUNCION_CAMBIO_HORA)
+
+			
+			{
+				if(f_DisplayIntermitente500ms)
+				//if(FuncionCocinado==HORNO_OFF)
+					DisplayHHMM(HoraActual,HORA_FIJA);
+				//else
+				//	DisplayHHMM(TimerContadorTiempoON/60,HORA_FIJA);	
+			}
+			else
+			{
+				f_Punto=1;
+#ifdef COMPILAR_PIROLISIS
+				if(f_PirolisisON==1)
+					DisplayHHMM(TimerPirolisis/60,HORA_FIJA);	
+				else
+#endif
+					DisplayHHMM(HoraActual,HORA_FIJA);
+			}
+
+			if(f_TimerReloj)
+			{
+				if(f_HydrocleanON || f_FinHydroClean)
+					NuevoEstadoReloj=EstadoReloj_HYDROCLEAN;
+#ifdef COMPILAR_PIROLISIS
+				else if(f_PirolisisON || f_FinPirolisis)
+					NuevoEstadoReloj=EstadoReloj_PIROLISIS;
+#endif
+				else
+	  				NuevoEstadoReloj=EstadoReloj_NORMAL;
+			}
+
+	break;	
+///////////////////////////////////////////////////////////////////////////////////////////////////////////
+		case EstadoReloj_PROGRAMACION_DURACION:
+			DisplayDuracion();
+			if(f_DisplayIntermitente500ms)
+				SetLED(LED_DURACION);
+			if (TimerReloj>0)
+			{
+				if (Teclado==TECLA_MAS)
+				{
+					IncProgramacionDuracion();
+					TimerReloj=2000/BASE_TIEMPOS;
+				}
+				else if (Teclado==TECLA_MENOS)
+				{
+					DecProgramacionDuracion();
+					TimerReloj=2000/BASE_TIEMPOS;
+		        }
+				else if(Teclado==TECLA_OK)
+				{
+					NuevoEstadoReloj=EstadoReloj_NORMAL;
+					TimerReloj=0;
+				}
+			}
+			else
+					NuevoEstadoReloj=EstadoReloj_NORMAL;
+
+			if(f_Aviso)
+				SetLED(LED_AVISADOR);
+			if(f_ProgramacionFin)
+				SetLED(LED_HORA_FIN);
+
+			if ((f_TimerReloj)||(EstadoReloj!=NuevoEstadoReloj))
+			{
+				if (f_EditandoProgramacion)
+				{
+					FinEdicionProgramacionDuracion();
+					IniBeepOK();
+				}
+				if(f_TimerReloj)
+					EstadoReloj=EstadoReloj_NORMAL;
+			}
+			break;
+///////////////////////////////////////////////////////////////////////////////////////////////////////////
+		case EstadoReloj_PROGRAMACION_FIN:
+
+			f_PuntoIntermitente=0;
+			if (TimerReloj>0)
+			{
+				if (Teclado==TECLA_MAS)
+				{
+					IncProgramacionFin();
+					TimerReloj=2000/BASE_TIEMPOS;
+				}
+				else if (Teclado==TECLA_MENOS)
+				{
+					DecProgramacionFin();
+					TimerReloj=2000/BASE_TIEMPOS;
+		        }
+				else if (Teclado==TECLA_OK)
+				{
+					NuevoEstadoReloj=EstadoReloj_NORMAL;
+					TimerReloj=0;				
+				}
+				
+			}
+			else
+				NuevoEstadoReloj=EstadoReloj_NORMAL;
+
+			DisplayProgramacionFin();
+			if(f_DisplayIntermitente500ms)
+				SetLED(LED_HORA_FIN);
+			if(f_Aviso)
+				SetLED(LED_AVISADOR);	
+
+			if ((f_TimerReloj) || (EstadoReloj!=NuevoEstadoReloj))
+			{
+			    if (f_EditandoProgramacion)
+					FinEdicionProgramacionFin();
+				if(f_TimerReloj)
+					EstadoReloj=EstadoReloj_NORMAL;
+			}
+	  	break;
+///////////////////////////////////////////////////////////////////////////////////////////////////////////
+		case EstadoReloj_AVISADOR:
+			f_PuntoIntermitente=0;
+			f_Punto=1;			
+			DisplayAviso(TiempoAviso);
+
+			if (TimerReloj>0)
+			{
+				if (Teclado==TECLA_MAS)
+				{
+					IncTiempoAviso();
+					TimerReloj=2000/BASE_TIEMPOS;
+				}
+				else if (Teclado==TECLA_MENOS)
+				{
+					DecTiempoAviso();
+					TimerReloj=2000/BASE_TIEMPOS;
+		        }
+				else if (Teclado==TECLA_OK)
+				{
+#ifdef COMPILAR_PIROLISIS					
+					//PIROLISIS					
+					if(f_PirolisisON || f_FinPirolisis)
+						NuevoEstadoReloj=EstadoReloj_PIROLISIS;
+#endif
+					//HYDROCLEAN
+					if(f_HydrocleanON || f_FinHydroClean)
+						NuevoEstadoReloj=EstadoReloj_HYDROCLEAN;
+					else
+						NuevoEstadoReloj=EstadoReloj_NORMAL;				
+					TimerReloj=0;
+					IniBeepCorto();
+				}
+			}
+			else
+			{
+#ifdef COMPILAR_PIROLISIS				
+				//PIROLISIS					
+			    if(f_PirolisisON || f_FinPirolisis)
+#endif
+				//HYDROCLEAN
+			   	if(f_HydrocleanON || f_FinHydroClean)
+			   		NuevoEstadoReloj=EstadoReloj_HYDROCLEAN;
+				else
+
+						NuevoEstadoReloj=EstadoReloj_NORMAL;
+			}
+		
+			if(f_DisplayIntermitente500ms)
+				SetLED(LED_AVISADOR);
+#ifdef COMPILAR_PIROLISIS
+			//PIROLISIS					
+			if(f_PirolisisON)
+				SetLED(LED_PIROLISIS);
+#endif
+			if(f_ProgramacionDuracion)
+				SetLED(LED_DURACION);
+			if(f_ProgramacionFin)
+				SetLED(LED_HORA_FIN);
+
+			if ((f_TimerReloj)||(EstadoReloj!=NuevoEstadoReloj))
+			{
+				if (f_EditandoAviso)
+				{
+					f_EditandoAviso=0;
+					if (TiempoAviso>0)
+					{
+						f_Aviso=1;
+						IniBeepOK();
+					}
+					else
+					{
+						ResetAvisadorX();
+					}
+				}
+				//if(f_TimerReloj)
+				{
+#ifdef COMPILAR_PIROLISIS					
+					//PIROLISIS					
+					if(f_PirolisisON)
+						NuevoEstadoReloj=EstadoReloj_PIROLISIS;
+ 					else if(f_HydrocleanON || f_FinHydroClean)
+                                              NuevoEstadoReloj=EstadoReloj_HYDROCLEAN;
+					else
+						NuevoEstadoReloj=EstadoReloj_NORMAL;
+#else
+					if(f_HydrocleanON || f_FinHydroClean)
+                        NuevoEstadoReloj=EstadoReloj_HYDROCLEAN;
+					else
+					  	NuevoEstadoReloj=EstadoReloj_NORMAL;
+#endif
+						
+				}
+			}
+		break;
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////
+#ifdef COMPILAR_PIROLISIS
+		//PIROLISIS					
+		case EstadoReloj_PIROLISIS:
+			switch(EstadoPirolisis)
+			{
+				//se muestra la duración del programa P2 y están intermitentes los leds de piro y P2
+				case EstadoPirolisis_ESPERA_PROGRAMA:
+					if(f_DisplayIntermitente500ms || f_Aviso || f_Avisando){SetLED(LED_PIROLISIS);}
+					if(++TimerVisualizacionPirolisis>(6000/BASE_TIEMPOS))TimerVisualizacionPirolisis=0;
+					if(TimerVisualizacionPirolisis<(3000/BASE_TIEMPOS))
+					{
+						if(f_DisplayIntermitente500ms)
+						{
+							DisplayDigito7Segmentos(DISPLAY_MILES,CARACTER_ESPACIO);
+							DisplayDigito7Segmentos(DISPLAY_CENTENAS,CARACTER_P);
+							if(ProgramaPiro==1){DisplayDigito7Segmentos(DISPLAY_DECENAS,CARACTER_1);}
+							if(ProgramaPiro==2){DisplayDigito7Segmentos(DISPLAY_DECENAS,CARACTER_2);}
+							if(ProgramaPiro==3){DisplayDigito7Segmentos(DISPLAY_DECENAS,CARACTER_3);}
+							DisplayDigito7Segmentos(DISPLAY_UNIDADES,CARACTER_ESPACIO);	
+						}
+					}
+					else
+					{
+						f_Punto=1;
+						f_PuntoIntermitente=0;
+						if(f_DisplayIntermitente500ms)
+						{
+							if(ProgramaPiro==1)DisplayHHMM(60,HORA_FIJA);
+							if(ProgramaPiro==2)DisplayHHMM(90,HORA_FIJA);
+							if(ProgramaPiro==3)DisplayHHMM(120,HORA_FIJA);
+						}
+					}
+					if(Teclado==TECLA_MAS)
+					{
+						TimerVisualizacionPirolisis=0;
+						if(ProgramaPiro<3)ProgramaPiro++;	
+						else ProgramaPiro=1;
+					}
+					if(Teclado==TECLA_MENOS)
+					{
+						TimerVisualizacionPirolisis=0;
+						if(ProgramaPiro>1)ProgramaPiro--;
+						else ProgramaPiro=3;
+					}
+					if(Teclado==TECLA_OK)
+					{
+						IniBeepOK();
+						if(ProgramaPiro==1)TimerPirolisis=60*60;
+						if(ProgramaPiro==2)TimerPirolisis=90*60;
+						if(ProgramaPiro==3)TimerPirolisis=120*60;
+						//f_ProgramacionDuracion=1;	
+						EstadoPirolisis=EstadoPirolisis_PIROLISIS_ON;
+						BLOQUEAR_PUERTA;
+					}
+				if(f_Aviso)
+					SetLED(LED_AVISADOR);
+				if(f_Avisando)
+				{
+					if(f_DisplayIntermitente500ms)
+						SetLED(LED_AVISADOR);
+				}
+				//if(!f_PuertaCerrada)BLOQUEAR_PUERTA;
+				break;
+				case EstadoPirolisis_PIROLISIS_ON:
+					//if(!f_PuertaCerrada)BLOQUEAR_PUERTA;
+					SetLED(LED_PIROLISIS);
+					
+					if((Teclado==TECLA_MAS)||(Teclado==TECLA_MENOS)){IniBeepCorto();TimerReloj=4000/BASE_TIEMPOS;NuevoEstadoReloj=EstadoReloj_SELECCION_FUNCION;}
+					if(f_Aviso)
+					{
+						if (TiempoAviso<10)
+						{
+							char2BCD(SegundosAviso);
+							DisplayDigito7Segmentos(DISPLAY_UNIDADES,unidades);
+							DisplayDigito7Segmentos(DISPLAY_DECENAS ,decenas);
+							char2BCD(TiempoAviso);
+							DisplayDigito7Segmentos(DISPLAY_CENTENAS,CARACTER_GUION_BAJO);
+							DisplayDigito7Segmentos(DISPLAY_MILES,unidades);				
+							f_Punto=0;
+						}
+						else
+						{
+							f_PuntoIntermitente=1;
+							DisplayHHMM(TiempoAviso,HORA_FIJA);
+							f_PuntoIntermitente=0;
+						}
+						if(f_DisplayIntermitente1s || !f_PuertaBloqueada)
+							SetLED(LED_AVISADOR);
+					}
+					else{Display_HMM_Piro(TimerPirolisis);}
+
+					if(f_Avisando)
+					{
+						if(f_DisplayIntermitente500ms)
+							SetLED(LED_AVISADOR);
+					}	 
+				break;
+				case EstadoPirolisis_ESPERA_DESBLOQUEO:
+					//se muestra la hora cuando ha terminado una pirólisis por tiempo, ha sonado el pitido de fin y el usuario a pulsado alguna tecla.
+				  	f_Punto=1;
+					if(!f_PirolisisON && !f_PirolisisCancelada)DisplayHHMM(HoraActual,HORA_FIJA);
+					else 			  						   Display_HMM_Piro(0);
+					SetLED(LED_PIROLISIS);
+					if((TemperaturaHorno<250)&&((((NuevoEstadoEntradas==HORNO_OFF_H600)||(NuevoEstadoEntradas==HORNO_OFF_HK)||(NuevoEstadoEntradas==PIRO_H600)||(NuevoEstadoEntradas==PIRO_HK))&&!f_PirolisisCancelada)||
+					(((NuevoEstadoEntradas==HORNO_OFF_H600)||(NuevoEstadoEntradas==HORNO_OFF_HK))&&f_PirolisisCancelada)))
+					{
+						if(TimerDesbloqueoPuerta==0)
+						{
+							DESBLOQUEAR_PUERTA;
+							TimerDesbloqueoPuerta=(5*60);
+						}	
+						if(!f_PuertaBloqueada)
+						{
+							EstadoPirolisis=EstadoPirolisis_ESPERA_RESET_PIRO;
+							TimerDesbloqueoPuerta=0;
+							//ResetPiro();
+							//EstadoReloj=NuevoEstadoReloj=EstadoReloj_NORMAL;
+							//TemperaturaConsignaHornoAnterior=TemperaturaConsignaHorno=LeeTemperaturaConsigna();
+						}
+					}
+					if((f_Aviso && f_DisplayIntermitente1s) || (f_Avisando && f_DisplayIntermitente500ms))SetLED(LED_AVISADOR);
+				break;
+				case EstadoPirolisis_ESPERA_RESET_PIRO:
+					if(!f_PirolisisCancelada)
+					{
+						DisplayHHMM(HoraActual,HORA_FIJA);
+						SetLED(LED_PIROLISIS);
+						if(f_Aviso || (f_Avisando && f_DisplayIntermitente500ms))SetLED(LED_AVISADOR);
+					}
+					else					 {ResetPiro();NuevoEstadoReloj=EstadoReloj_NORMAL;}
+				break;
+			}
+		break;
+#endif
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		//HYDROCLEAN
+		case EstadoReloj_HYDROCLEAN:
+			f_Punto=1;
+		  	//cuando ha terminado el beep del hydroclean y hay un aviso puesto se pasa a mostrar el tiempo restante de aviso
+		  	if(!f_BeepHydro && f_Aviso)
+			{
+			  if (TiempoAviso<10)
+				{
+					char2BCD(SegundosAviso);
+					DisplayDigito7Segmentos(DISPLAY_UNIDADES,unidades);
+					DisplayDigito7Segmentos(DISPLAY_DECENAS ,decenas);
+					char2BCD(TiempoAviso);
+					DisplayDigito7Segmentos(DISPLAY_CENTENAS,CARACTER_GUION_BAJO);
+					DisplayDigito7Segmentos(DISPLAY_MILES,unidades);				
+					f_Punto=0;
+				}
+				else
+				{
+					f_PuntoIntermitente=1;
+					DisplayHHMM(TiempoAviso,HORA_FIJA);
+					f_PuntoIntermitente=0;
+				}
+				
+			}
+		  	else if((TimerONHydroclean+TimerOFFHydroclean)>9)
+				DisplayHHMM(TimerONHydroclean+TimerOFFHydroclean,HORA_FIJA);
+			else if((TimerONHydroclean+TimerOFFHydroclean)>0)
+				DisplayH_MM(((TimerONHydroclean+TimerOFFHydroclean)/60),((TimerONHydroclean+TimerOFFHydroclean)%60));
+
+			if((TimerONHydroclean==0)&&(TimerOFFHydroclean>0))f_Hydro_OFF=1;
+			
+			if((TimerOFFHydroclean==0) && (!f_FinHydroClean))
+			{
+				f_Hydro_OFF=0;
+				f_FinHydroClean=1;
+				IniBeepAviso();
+				if(LeerDatoEEPROM(CICLOS_HYDROCLEAN)<999)IncrementoDatoEEPROM(CICLOS_HYDROCLEAN);
+			}
+
+			if((f_Aviso && f_BeepHydro)||(f_Aviso && f_DisplayIntermitente1s))
+				SetLED(LED_AVISADOR);
+			if(f_Avisando)
+			{
+				if(f_DisplayIntermitente500ms)
+					SetLED(LED_AVISADOR);
+			}
+					
+			if((Teclado==TECLA_MAS)||(Teclado==TECLA_MENOS))
+			{
+				NuevoEstadoReloj=EstadoReloj_AVISADOR;
+				TimerReloj=(4000/BASE_TIEMPOS);
+				IniBeepCorto();
+			}
+			if(!f_FinHydroClean)
+			{
+				if(f_Aviso)
+				{
+				  if(!f_BeepHydro)			 {SetLED(LED_HYDROCLEAN);}
+				  else if(f_DisplayIntermitente1s){SetLED(LED_HYDROCLEAN);}
+				}  
+				else
+				{
+			  		if(f_DisplayIntermitente1s)
+						SetLED(LED_HYDROCLEAN);
+				}
+				  
+			}
+			else
+			{
+				if(f_DisplayIntermitente500ms)
+				{
+					SetLED(LED_HYDROCLEAN);
+					if(!f_Aviso)
+						DisplayHHMM(TimerONHydroclean+TimerOFFHydroclean,HORA_FIJA);
+				}
+			}
+		break;
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////TEST OCULTO/////
+		case EstadoReloj_TEST_OCULTO:
+			switch(EstadoTestOculto)
+			{
+				case EstadoTestOculto_TECLADO:
+					if(Teclado==TECLA_OK+TECLA_MENOS)EstadoTestOculto=EstadoTestOculto_RED;
+					if(Teclado==TECLA_OK+TECLA_MAS)EstadoTestOculto=EstadoTestOculto_REFRIG;
+					if(Teclado==TECLA_MENOS+TECLA_MAS)
+					{
+						if(++TeclaActual>2)TeclaActual=0;
+					}
+					if(f_DisplayIntermitente500ms)DisplayDigito7Segmentos(DISPLAY_MILES,TeclaActual);
+					int2BCD(VariacionTouch[TeclaActual]);
+					DisplayDigito7Segmentos(DISPLAY_CENTENAS,centenas);
+					DisplayDigito7Segmentos(DISPLAY_DECENAS,decenas);
+					DisplayDigito7Segmentos(DISPLAY_UNIDADES,unidades);
+
+				break;
+				case EstadoTestOculto_ACTIVACION:
+					if(Teclado==TECLA_MAS)	EstadoTestOculto=EstadoTestOculto_REFRIG;
+					if(Teclado==TECLA_MENOS)EstadoTestOculto=EstadoTestOculto_CALOR;
+					DisplayNumeroHEX(LeerDatoEEPROM(HORAS_ACTIVACION));
+					if(f_DisplayIntermitente500ms)DisplayDigito7Segmentos(DISPLAY_MILES,CARACTER_A);
+					else DisplayDigito7Segmentos(DISPLAY_MILES,CARACTER_ESPACIO); 
+					
+
+				break;
+				case EstadoTestOculto_CALOR:
+					if(Teclado==TECLA_MAS)	EstadoTestOculto=EstadoTestOculto_ACTIVACION;
+					if(Teclado==TECLA_MENOS)EstadoTestOculto=EstadoTestOculto_PIROLISIS;
+					DisplayNumeroHEX(LeerDatoEEPROM(HORAS_CALOR));
+					if(f_DisplayIntermitente500ms){DisplayDigito7Segmentos(DISPLAY_MILES,CARACTER_C);}
+					else{DisplayDigito7Segmentos(DISPLAY_MILES,CARACTER_ESPACIO);}
+				break;
+				case EstadoTestOculto_PIROLISIS:
+					if(Teclado==TECLA_MAS)	EstadoTestOculto=EstadoTestOculto_CALOR;
+					if(Teclado==TECLA_MENOS)EstadoTestOculto=EstadoTestOculto_HYDROCLEAN;
+					if(f_DisplayIntermitente500ms)DisplayDigito7Segmentos(DISPLAY_MILES,CARACTER_P);
+					int2BCD(LeerDatoEEPROM(CICLOS_PIROLISIS));
+					DisplayDigito7Segmentos(DISPLAY_CENTENAS,centenas);
+					DisplayDigito7Segmentos(DISPLAY_DECENAS,decenas);
+					DisplayDigito7Segmentos(DISPLAY_UNIDADES,unidades);
+				break;
+				case EstadoTestOculto_HYDROCLEAN:
+					if(Teclado==TECLA_MAS)	EstadoTestOculto=EstadoTestOculto_PIROLISIS;
+					if(Teclado==TECLA_MENOS)EstadoTestOculto=EstadoTestOculto_ON;
+					if(f_DisplayIntermitente500ms)DisplayDigito7Segmentos(DISPLAY_MILES,CARACTER_H);
+					int2BCD(LeerDatoEEPROM(CICLOS_HYDROCLEAN));
+					DisplayDigito7Segmentos(DISPLAY_CENTENAS,centenas);
+					DisplayDigito7Segmentos(DISPLAY_DECENAS,decenas);
+					DisplayDigito7Segmentos(DISPLAY_UNIDADES,unidades);
+				break;
+				case EstadoTestOculto_ON:
+					if(Teclado==TECLA_MAS)	EstadoTestOculto=EstadoTestOculto_HYDROCLEAN;
+					if(Teclado==TECLA_MENOS)EstadoTestOculto=EstadoTestOculto_RED;
+					DisplayNumeroHEX(LeerDatoEEPROM(TIEMPO_CONEXION_RED));
+					if(LeerDatoEEPROM(DESBORDAMIENTO_CONEXION_RED)>0)SetLED(DISPLAY_HORAS_DP1);
+					if(LeerDatoEEPROM(DESBORDAMIENTO_CONEXION_RED)>1)SetLED(DISPLAY_HORAS_DP2);
+				break;
+				case EstadoTestOculto_RED:
+					if(Teclado==TECLA_MAS)	EstadoTestOculto=EstadoTestOculto_ON;
+					if(Teclado==TECLA_MENOS)EstadoTestOculto=EstadoTestOculto_TECLADO;
+					if(f_DisplayIntermitente500ms)DisplayDigito7Segmentos(DISPLAY_MILES,CARACTER_F);
+					DisplayDigito7Segmentos(DISPLAY_CENTENAS,CARACTER_GUION_BAJO);
+					if(f_60Hz){DisplayDigito7Segmentos(DISPLAY_DECENAS,CARACTER_6);}
+					else	  {DisplayDigito7Segmentos(DISPLAY_DECENAS,CARACTER_5);}	
+					DisplayDigito7Segmentos(DISPLAY_UNIDADES,0);
+
+				break;
+				case EstadoTestOculto_REFRIG:
+					if(Teclado==TECLA_MAS)	EstadoTestOculto=EstadoTestOculto_TECLADO;
+					if(Teclado==TECLA_MENOS)EstadoTestOculto=EstadoTestOculto_ACTIVACION;
+					DisplayNumeroHEX(LeerDatoEEPROM(TIEMPO_REFRIGERACION));
+					if(f_DisplayIntermitente500ms){DisplayDigito7Segmentos(DISPLAY_MILES,CARACTER_r);}
+					else{DisplayDigito7Segmentos(DISPLAY_MILES,CARACTER_ESPACIO);}
+				break;
+				case EstadoTestOculto_RESET:
+				break;
+			}
+			if(Teclado!=TECLA_LIBRE){TimerReloj=(10000/BASE_TIEMPOS);}	
+			if((Teclado==TECLA_TEST_OCULTO+TECLA_LARGA)||f_TimerReloj){EstadoTestOculto=EstadoTestOculto_TECLADO;NuevoEstadoReloj=EstadoReloj_RESET;}
+			if(Teclado==TECLA_MAS)
+			{	
+				if(++TimeResetMem>10)
+				{
+					TimeResetMem=0;
+					IniBeepTestOculto();
+					GrabarDatoEEPROM(HORAS_ACTIVACION,w);
+					GrabarDatoEEPROM(HORAS_CALOR,w);	
+					GrabarDatoEEPROM(CICLOS_PIROLISIS,w);
+					GrabarDatoEEPROM(CICLOS_HYDROCLEAN,w);
+					GrabarDatoEEPROM(TIEMPO_CONEXION_RED,w);	
+					GrabarDatoEEPROM(DESBORDAMIENTO_CONEXION_RED,w);
+					GrabarDatoEEPROM(TIEMPO_REFRIGERACION,w);
+				}
+			}
+		break;
+#ifdef COMPILAR_PIROLISIS
+		case EstadoReloj_ESPERA_DESBLOQUEO:
+//			if(f_DisplayIntermitente1s)SetLED(LED_BLOQUEO);
+//			if(TimerEsperaLecturaTemperatura)
+//			{
+//				TimerEsperaLecturaTemperatura--;
+//				if(TimerEsperaLecturaTemperatura==0)f_DesbloqueoPuertaReset=0;
+//			}
+//			else
+//			{
+//				if(TemperaturaHorno<200)
+//				{
+//					if(!f_DesbloqueoPuertaReset)
+//					{
+//						DESBLOQUEAR_PUERTA;
+//						f_DesbloqueoPuertaReset=1;
+//					}
+//					else if(!f_PuertaCerrada){NuevoEstadoReloj=EstadoReloj_RESET;TimerRefrigeracion=0;}
+//				}
+//			}
+			if(f_DisplayIntermitente1s)SetLED(LED_BLOQUEO);
+            if(f_EsperaPasoPorOFF)
+            {
+				SetLED(DISPLAY_MILES_G);
+				SetLED(DISPLAY_CENTENAS_G);
+				SetLED(DISPLAY_DECENAS_G);
+				SetLED(DISPLAY_UNIDADES_G);
+				SetLED(LED_dp1);
+				SetLED(LED_dp2);
+            }
+			if(TimerEsperaLecturaTemperatura)
+			{
+				TimerEsperaLecturaTemperatura--;
+				if(TimerEsperaLecturaTemperatura==0)f_DesbloqueoPuertaReset=0;
+			}
+			else
+			{
+			  	TimerEsperaRepeticionBloqueo=200;//esto se pone solo para que la funcion de bloqueo de puerta no haga nada y lo podamos controlar
+												 //desde aquí.
+			  	//Cuando se detecta que la temperatura es menor de 200 grados se deja conmutado el rele de bloqueo de puerta. Se deja así hasta que se detecta que se ha desbloqueado
+				//la puerta. Si se detecta que la temperatura es menor de 90ºC se hacen 3 intentos de desbloquear la puerta y si no se desbloquea se indica el error de bloqueo.
+			  	if(TemperaturaHorno<200)
+				{
+					
+					if(!f_DesbloqueoPuertaReset)
+					{
+						RELE_BLOQUEO_PUERTA_ON;//activamos el rele de bloqueo de puerta;
+						f_PausaTouchBloqueo=1;
+						TimeOutBloqueoPuerta=(10000/BASE_TIEMPOS);
+						f_DesbloqueoPuertaReset=1;
+					}
+					else if(!f_PuertaCerrada)//detectamos que la puerta se ha desbloqueado.
+					{
+						if(++TimerBloqueoPuertaOFF==(1500/BASE_TIEMPOS)){ResetDesbloqueoPuerta();}
+					}
+					if(TemperaturaHorno<90)
+					{	
+						if(TimeOutBloqueoPuerta)
+						{
+					  		TimeOutBloqueoPuerta--;
+							if(TimeOutBloqueoPuerta==0)
+							{  
+						  		if(++ReintentosBloqueo>2){f_ErrorBloqueoPuerta=1;IniBeepAviso();}
+								else{TimeOutBloqueoPuerta=(10000/BASE_TIEMPOS);}
+							}
+						}
+					}
+				}
+			}
+		break;
+#endif
+	}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+#ifdef COMPILAR_PIROLISIS
+ 	if((f_ErrorBloqueoPuerta && f_DisplayIntermitente500ms)||f_PuertaBloqueada)
+		SetLED(LED_BLOQUEO);	
+	if(f_VisualizacionTemperatura)
+	{
+		if(TemperaturaConsignaHorno>250){int2BCD(250);						}
+		else							{int2BCD(TemperaturaConsignaHorno);	}
+		if(centenas==0){miles=CARACTER_ESPACIO;}
+		else{miles=centenas;}
+		centenas=decenas;
+		decenas=unidades;
+		unidades=CARACTER_GRADO;
+	}
+	else
+#endif
+	if(f_VisualizacionDemo)
+
+	{
+		miles=CARACTER_S;
+		centenas=CARACTER_h;
+		decenas=CARACTER_o;
+		unidades=CARACTER_ESPACIO;
+	}
+	else if(f_VisualizacionRefrigeracion)
+	{
+		miles=CARACTER_r;
+		centenas=CARACTER_o;
+		if(f_RetardoRefrigeracion)
+		{
+			decenas=CARACTER_n;
+			unidades=CARACTER_ESPACIO;
+		}
+		else
+		{
+			decenas=CARACTER_F;
+			unidades=CARACTER_F;
+		}
+		
+	}
+	else if(f_VisualizacionVersion)
+	{
+		miles=VERSION_SOFTWARE_MILES;
+		centenas=VERSION_SOFTWARE_CENTENAS;
+		decenas=VERSION_SOFTWARE_DECENAS;
+		unidades=VERSION_SOFTWARE_UNIDADES;
+	}
+	else if(f_VisualizacionECO)
+	{
+		miles=CARACTER_E;
+		centenas=CARACTER_C;
+		decenas=CARACTER_0;
+		//unidades=CARACTER_ESPACIO;
+		if((NivelECO==NIVEL_ECO1_HK)||(NivelECO==NIVEL_ECO1_H600)	){unidades=GUION_ECO1;}
+		else if((NivelECO==NIVEL_ECO2_HK)||(NivelECO==NIVEL_ECO2_H600)  ){unidades=GUION_ECO2;}
+	}
+	if(TimerVisualizacion)
+	{
+		ClrLED(DISPLAY_HORAS_DP1);
+		ClrLED(DISPLAY_HORAS_DP2);
+		DisplayDigito7Segmentos(DISPLAY_MILES,miles);
+		DisplayDigito7Segmentos(DISPLAY_CENTENAS,centenas);
+		DisplayDigito7Segmentos(DISPLAY_DECENAS,decenas);
+		DisplayDigito7Segmentos(DISPLAY_UNIDADES,unidades);	
+	}
+	else{f_Visualizaciones.UINT8=0;}
+#ifndef COMPILAR_PIROLISIS
+    if(!f_HydrocleanON && f_TermicoON && !f_HoraNoValida && !f_ShowRoom &&(!f_ProgramacionDuracion||!f_ProgramacionFin)&&(FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)
+       && !f_FinProgramacionDuracion && !f_FinProgramacionFin){SetLED(LED_CALENTAMIENTO);}
+    if(((f_ReleRefrigeracionON || (TimerTestRefrigeracion>0))&& !f_ShowRoom && !f_AbrirReleBloqueoTeclado)||(TimerRefrigeracion>0)){RELE_VENTILADOR_ON;f_PausaTouchRefrigeracion=1;}
+    else {RELE_VENTILADOR_OFF;f_PausaTouchRefrigeracion=0;}
+	if(f_ReleON && !f_ShowRoom && !f_ECO_OFF){RELE_PRINCIPAL_ON;f_PausaTouchPrincipal=1;}
+	else{RELE_PRINCIPAL_OFF;f_PausaTouchPrincipal=0;}
+#endif
+#ifdef COMPILAR_PIROLISIS
+	if((f_PausaTouchPrincipal!=f_PausaTouchPrincipalAnterior)||
+       (f_PausaTouchCalor!=f_PausaTouchCalorAnterior)||
+       (f_PausaTouchBloqueo!=f_PausaTouchBloqueoAnterior)|| 
+       (f_PausaTouchRefrigeracion!=f_PausaTouchRefrigeracionAnterior))
+	   {
+			PausaTouch=(500/BASE_TIEMPOS);
+			f_PausaTouchPrincipalAnterior=f_PausaTouchPrincipal;
+			f_PausaTouchCalorAnterior=f_PausaTouchCalor;
+			f_PausaTouchBloqueoAnterior=f_PausaTouchBloqueo;
+			f_PausaTouchRefrigeracionAnterior=f_PausaTouchRefrigeracion;
+		}
+
+#else
+	if((f_PausaTouchPrincipal!=f_PausaTouchPrincipalAnterior)|| 
+       (f_PausaTouchRefrigeracion!=f_PausaTouchRefrigeracionAnterior))
+	   {
+			PausaTouch=(500/BASE_TIEMPOS);
+			f_PausaTouchPrincipalAnterior=f_PausaTouchPrincipal;
+			f_PausaTouchRefrigeracionAnterior=f_PausaTouchRefrigeracion;
+		}
+#endif    
+#endif
+}
+
+//**************************************************************************************//
+#ifdef COMPILAR_PIROLISIS
+	// Hace el control de la temperatura y la histeresis
+	#define HISTERESIS	(3*8)
+	static uint8_t Histeresis;//histéreis del control de temperatura en grados*8, se reduce 1ºC cada 8 segundos
+	static uint16_t TimerInercia;//Para tener en cuenta lo que van a calentar las resistencias después de ser apagadas
+	static uint16_t TimerVariacionTemperatura;
+#ifdef COMPILAR_HLB820
+	static uint16_t TemperaturaHornoAnterior[2];
+#endif
+	static uint16_t TemperaturaHornoInercia;
+	static int16_t InerciaCalentamiento;
+//	static int16_t VariacionTemperatura;
+	static uint16_t TimerSupresionPicoInicial;//U221-U222-U223-U224
+	const uint16_t TiempoCompensacionPicoInicial[]={477,500,523,546,569,592,615,638,661,684,707,730,753,776,799,822};//U223-U224
+	//const uint16_t CompensacionMaximaPicoInicial[]={0  ,1  ,2  ,3  ,4  ,5  ,6  ,7  ,8  ,9  ,10 ,11 ,12 ,13 ,14 ,15	};
+#endif
+void ECOX(void)//ejecutar cada 1s
+{
+	if(f_ModoECO_ON)
+	{
+		
+#ifdef COMPILAR_PIROLISIS
+		if(TimerContadorTiempoON<(TiempoECO_ON)){f_ECO_OFF=0;}//periodo de calentamiento 
+		else if(TimerContadorTiempoON<(TiempoECO_ON+TiempoECO_OFF)){f_ECO_OFF=1;}//periodo de OFF
+		else//se ha terminado el ciclo de ECO y comienza otro
+		{
+			f_PrimerCicloECOTerminado=1;
+			TiempoECO_ON=TimerContadorTiempoON+(60*60);
+			f_ECO_OFF=0;f_CambioFuncion=1;
+		}	   
+#else
+		if(TiempoECO_ON)		TiempoECO_ON--;
+		else if(TiempoECO_OFF)
+		{
+			TiempoECO_OFF--;f_ECO_OFF=1;
+			if(TiempoECO_OFF==0){ResetFuncionECO();}
+		}
+		else {f_ECO_OFF=0;}
+#endif
+	}
+	else
+#ifdef COMPILAR_PIROLISIS
+		TiempoECO_ON=TiempoECO_OFF=f_ECO_OFF=f_PrimerCicloECOTerminado=0;
+#else
+		TiempoECO_ON=TiempoECO_OFF=f_ECO_OFF=0;	
+#endif
+
+}
+#ifdef COMPILAR_PIROLISIS
+	void ResetControlTemperaturaX(void)
+	{
+		Histeresis=0;
+		TimerInercia=0;
+		TimerVariacionTemperatura=0;
+		TimerSupresionPicoInicial=0;////U221-U222-U223-U224
+#ifdef COMPILAR_HLB820
+		TemperaturaHornoAnterior[0]=TemperaturaHorno;
+		TemperaturaHornoAnterior[1]=TemperaturaHorno;
+#endif
+		InerciaCalentamiento=0;
+		VariacionTemperatura=0;
+	}
+
+#ifdef COMPILAR_HLB820
+	#define TIEMPO_INCREMENTO_ESTATICO_HK	(4000/BASE_TIEMPOS)//B007
+	#define MAXIMA_SUPRESION_ESTATICO_HK	35				   //B007
+
+	#define MAXIMA_SUPRESION_CO2_HK	25
+
+	#define MAXIMA_SUPRESION_ECO_HK 15
+
+	#define TIEMPO_INCREMENTO_TURBO_HK	(16000/BASE_TIEMPOS)//B004
+	#define MAXIMA_SUPRESION_TURBO_HK	13				   //B004
+
+	#define TIEMPO_INCREMENTO_ESTATICO_H600	(13000/BASE_TIEMPOS)//U224
+	#define MAXIMA_SUPRESION_ESTATICO_H600	35 //U224
+
+	#define TIEMPO_INCREMENTO_ECO_H600	(42000/BASE_TIEMPOS)
+	#define MAXIMA_SUPRESION_ECO_H600	14
+#else
+	#define TIEMPO_INCREMENTO_ESTATICO_HK	(6000/BASE_TIEMPOS)
+	#define MAXIMA_SUPRESION_ESTATICO_HK	42
+
+	#define TIEMPO_INCREMENTO_ESTATICO_H600	(13000/BASE_TIEMPOS)//U224
+	#define MAXIMA_SUPRESION_ESTATICO_H600	35 //U224
+
+	#define TIEMPO_INCREMENTO_ECO_H600		(10000/BASE_TIEMPOS)
+	#define MAXIMA_SUPRESION_ECO_H600		33
+#endif
+
+	#define TIEMPO_CALENTANDO				(60000/BASE_TIEMPOS)
+	#define TIEMPO_ESPERA_CALENTANDO 		(20000/BASE_TIEMPOS)
+	
+	uint16_t TimerRetardoCalentamiento;
+
+	void ControlTemperaturaX(void) 
+	{
+		uint8_t c;
+#ifndef COMPILAR_HLB820
+		if (f_ReleON)
+		{
+			if ((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK)||(TemperaturaConsignaHorno<50)){f_Calentando=0;}
+			else //hace la histeresis de la temperatura programada
+			{
+				if (f_Calentando==0)
+				{ // en periodo de OFF, elementos calefactores apagados
+					//if (TemperaturaHorno<TemperaturaConsignaHorno-InerciaCalentamiento-Histeresis/8) 
+					if (((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8)&&f_NuevaTemperaturaInferior)||((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8)&&!f_NuevaTemperaturaInferior&&(TiempoConmutacion==0)))
+					{
+						f_Calentando=1;   // Activa el periodo de ON en la histeresis
+						//si hay una pirolisis en curso se ha de ciclar de manera que salgan picos y valles
+						//pronunciados, ya que es mejor para la temperatura de las puertas y otras partes del horno
+						//Por eso cuando hay una pirolisis en curso no se pone a cero el flag
+						//if(TimerPirolisis==0)
+						if(!f_PirolisisON)
+							f_NuevaTemperaturaInferior=0;
+						TiempoConmutacion=5;//esto se pone para limitar las conmutaciones del rele
+						Histeresis=HISTERESIS;
+					}
+				}
+				else 
+				{	// En periodo de ON. Elementos calefactores conectados
+					//if (TemperaturaHorno>TemperaturaConsignaHorno-InerciaCalentamiento+Histeresis/8)
+					//if (((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento-SupresionPicoInicial))&&f_NuevaTemperaturaSuperior)||
+					//	((VariacionTemperatura>0)&&!f_NuevaTemperaturaSuperior))//U221-U222-U223-U224
+					if (((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento-SupresionPicoInicial))	&& f_NuevaTemperaturaSuperior && (FuncionCocinado!=TURBO_H600)&&(FuncionCocinado!=TURBO_HK)&&(FuncionCocinado!=ECO2_HK)&&(FuncionCocinado!=ECO1_HK)) ||
+						((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento))						&& f_NuevaTemperaturaSuperior &&((FuncionCocinado==TURBO_H600)||(FuncionCocinado==TURBO_HK)||(FuncionCocinado==ECO2_HK)||(FuncionCocinado==ECO1_HK)))||
+						((VariacionTemperatura>1)&&!f_NuevaTemperaturaSuperior&&(TemperaturaConsignaHorno<=170))||
+						((VariacionTemperatura>2)&&!f_NuevaTemperaturaSuperior&&(TemperaturaConsignaHorno>170 )))
+				 	{
+				 		if(RetardoDesconexionCalentamiento){RetardoDesconexionCalentamiento--;}
+						else if(TiempoConmutacion){}//esto se pone para limitar las conmutaciones del rele
+						else
+						{
+				 			f_Calentando=0;   // Activa el periodo de OFF en la histeresis
+							//si hay una pirolisis en curso se ha de ciclar de manera que salgan picos y valles
+							//pronunciados, ya que es mejor para la temperatura de las puertas y otras partes del horno
+							//Por eso cuando hay una pirolisis en curso no se pone a cero el flag
+							//if(TimerPirolisis==0)
+							TemperaturaMinMedida=0xFFFF;
+                            TiempoConmutacion=10;
+							if(!f_PirolisisON)
+								f_NuevaTemperaturaSuperior=0;//ya se ha alcanzado la nueva temperatura de consigna.
+				 			Histeresis=HISTERESIS;
+							if(!f_PrimerCorte)
+							{
+								f_PrimerCorte=1;
+							}
+						}	
+				 	}
+					if((!f_HydrocleanON)&&(!f_PirolisisON)&&(FuncionCocinado!=DEFROST_H600)&&(FuncionCocinado!=DEFROST_HK))SetLED(LED_CALENTAMIENTO);
+				}
+			}
+		}
+
+		if (f_ShowRoom||f_FinProgramacionDuracion||f_FinProgramacionFin||f_HoraNoValida||f_AbrirReleBloqueoTeclado||f_FinHydroClean||f_FinPirolisis||f_ECO_OFF||
+		(SegundosRetardoCocinado>0)||(MinutosRetardoCocinado>0)){RELE_PRINCIPAL_OFF;f_PausaTouchPrincipal=0;}
+		else 												   	{RELE_PRINCIPAL_ON;f_PausaTouchPrincipal=1;}
+
+		//U225
+		//Esto se pone para que el primer calentamiento que se realiza se haga de una forma más pausada y asi no aumente tanto la diferencia entre la temperatura
+		//del centro del horno y la que lee la sonda. Así se pretende evitar los picos que aparecen en los calentamientos iniciales.
+		//if(f_NuevaTemperaturaSuperior && !f_PirolisisON && f_Calentando && (FuncionCocinado!=ECO1_H600) && (FuncionCocinado!=ECO2_H600) && (FuncionCocinado==ECO2_H600))
+		if(f_NuevaTemperaturaSuperior && !f_PirolisisON && f_Calentando && ((FuncionCocinado==TURBO_H600) || (FuncionCocinado==TURBO_HK)))
+		{
+			//TimerRetardoCalentamiento++;
+			if(TimerRetardoCalentamiento>(TiempoCalentado+TiempoEsperaCalentando)){f_RetardoCalentamiento=0;TimerRetardoCalentamiento=0;} 
+			else if(TimerRetardoCalentamiento>TiempoCalentado){f_RetardoCalentamiento=1;}
+		}
+		else{f_RetardoCalentamiento=0;TimerRetardoCalentamiento=0;}
+
+		if ((f_Calentando==0) || f_ShowRoom || !f_ReleON ||(!f_PuertaCerrada && f_PirolisisON)|| f_Hydro_OFF||((ProgramaPiro==3)&&(TimerPirolisis<(15*60))))
+		{RELE_CALOR_OFF;f_PausaTouchCalor=0;}
+		else{RELE_CALOR_ON;f_PausaTouchCalor=1;}
+
+		if((((f_ReleRefrigeracionON || (TimerTestRefrigeracion>0)) && !f_AbrirReleBloqueoTeclado)||(TimerRefrigeracion>0)|| !f_DesbloqueoPuertaReset)&& !f_ShowRoom){RELE_VENTILADOR_ON;f_PausaTouchRefrigeracion=1;}
+		else																											 				 							{RELE_VENTILADOR_OFF;f_PausaTouchRefrigeracion=0;}
+
+
+		//TemperaturaPromedioHorno+=TemperaturaHorno;
+		//NumeroSumasTemperatura++;
+		if(++TimerVariacionTemperatura>(1000/BASE_TIEMPOS))
+		{
+	//		TimerInercia=0;
+	//		if (TimeoutInercia)
+	//			TimeoutInercia--;
+	//		else
+	//		{
+	//			
+	//			InerciaCalentamiento=(TemperaturaHorno>TemperaturaHornoAnterior[1])?(TemperaturaHorno-TemperaturaHornoAnterior[1]-1):0;
+	//			if (InerciaCalentamiento>10)
+	//				InerciaCalentamiento=10;
+	//
+	//			if(f_PrimerCorte){InerciaCalentamiento*=2;TimeoutInercia=10;}
+	//			else			 {TimeoutInercia=30;}
+	//
+	//			TemperaturaHornoAnterior[1]=TemperaturaHornoAnterior[0];
+	//			TemperaturaHornoAnterior[0]=TemperaturaHorno;
+	//			if (Histeresis)
+	//				Histeresis--;
+	//		}
+			//TemperaturaPromedioHorno/=NumeroSumasTemperatura;
+			TimerVariacionTemperatura=0;
+			//VariacionTemperatura=TemperaturaPromedioHorno-TemperaturaHornoAnterior[1];
+			//TemperaturaHornoAnterior[1]=TemperaturaHornoAnterior[0];
+			//TemperaturaHornoAnterior[0]=TemperaturaPromedioHorno;
+
+			//TemperaturaPromedioHorno=0;
+			//NumeroSumasTemperatura=0;
+			if (Histeresis)
+			Histeresis--;
+		}
+
+		if(++TimerInercia>(4000/BASE_TIEMPOS))
+		{
+			TimerInercia=0;
+			if((FuncionCocinado==ESTATICO_HK)||(FuncionCocinado==HYDROCLEAN_HK)||(FuncionCocinado==ESTATICO_H600)||(FuncionCocinado==HYDROCLEAN_H600)||
+			(FuncionCocinado==PIRO_H600)||(FuncionCocinado==PIRO_HK))
+			{
+				InerciaCalentamiento=TemperaturaHorno-TemperaturaHornoInercia;
+				TemperaturaHornoInercia=TemperaturaHorno;
+			}
+			else{InerciaCalentamiento=0;}
+
+		}
+	///////U221-U222-U223-U224
+	//	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//	///////////////////////////////////////////////// TIEMPO EXTRA TURBO H600	/////////////////////////////////////////////////
+	//	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//		if((FuncionCocinado==TURBO_H600)||(FuncionCocinado==DEFROST_H600)||(FuncionCocinado==ECO1_H600)||(FuncionCocinado==ECO2_H600)) 
+//		{																															   
+//			if(++TimerSupresionPicoInicial>(1000/BASE_TIEMPOS))															   		   
+//			{																														   
+//				TimerSupresionPicoInicial=0;																						   
+//				if(f_NuevaTemperaturaSuperior && f_Calentando && f_AumentarRetardoDesconexion)										   
+//				{																													   
+//					//if(RetardoDesconexionCalentamiento<MAXIMO_RETARDO_TURBO_HK)RetardoDesconexionCalentamiento+=INCREMENTO_RETARDO_TURBO_HK;
+//					for(c=0;c<sizeof(TiempoHornoON_TurboH600);c++)
+//					{
+//						if(TimerContadorTiempoON<TiempoHornoON_TurboH600[c])break;
+//					}
+//					RetardoDesconexionCalentamiento=TiempoRetardoDesconexion_TurboH600[c];	   
+//				}
+//			}
+//	//		SupresionPicoInicial=0;																									   
+//		}
+	//	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//	///////////////////////////////////////////////// SUPRESION PICOS ESTATICOS 	/////////////////////////////////////////
+	//	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////																															   
+		else if((FuncionCocinado==ESTATICO_HK)||(FuncionCocinado==HYDROCLEAN_HK)||(FuncionCocinado==PIRO_HK)||(FuncionCocinado==ECO2_HK)||(FuncionCocinado==ECO1_HK))
+		{
+			//f_AumentarRetardoDesconexion=0;
+			if(++TimerSupresionPicoInicial>TIEMPO_INCREMENTO_ESTATICO_HK)
+			{
+				TimerSupresionPicoInicial=0;
+				if(f_NuevaTemperaturaSuperior && f_Calentando && !f_PirolisisON)
+				{
+					if(SupresionPicoInicial<MAXIMA_SUPRESION_ESTATICO_HK){SupresionPicoInicial++;}
+				}
+				else{SupresionPicoInicial=0;}		
+			}
+		}
+		else if((FuncionCocinado==ECO2_H600)||(FuncionCocinado==ECO1_H600))
+		{
+			if(++TimerSupresionPicoInicial>TIEMPO_INCREMENTO_ECO_H600)
+			{
+				TimerSupresionPicoInicial=0;
+				if(f_NuevaTemperaturaSuperior && f_Calentando && !f_PirolisisON)
+				{
+					if(TemperaturaConsignaHorno<=155)
+					{
+						if(SupresionPicoInicial<35)SupresionPicoInicial++;	
+					}
+					else if((TemperaturaConsignaHorno>155)&&(TemperaturaConsignaHorno<=175))
+					{
+						if(SupresionPicoInicial<20)SupresionPicoInicial++;	
+					}
+					else if(TemperaturaConsignaHorno>175)
+					{
+						if(SupresionPicoInicial<13)SupresionPicoInicial++;	
+					}
+				}
+				else{SupresionPicoInicial=0;}
+			}
+					
+		}
+		else if((FuncionCocinado==ESTATICO_H600)||(FuncionCocinado==HYDROCLEAN_H600)||(FuncionCocinado==PIRO_H600))																														   
+		{
+			//f_AumentarRetardoDesconexion=0;
+			if(++TimerSupresionPicoInicial>TIEMPO_INCREMENTO_ESTATICO_H600)
+			{
+				TimerSupresionPicoInicial=0;
+				if(f_NuevaTemperaturaSuperior && f_Calentando && !f_PirolisisON)
+				{
+					//if(SupresionPicoInicial<MAXIMA_SUPRESION_ESTATICO_H600){SupresionPicoInicial++;}//U222
+					for(c=0;c<sizeof(TiempoCompensacionPicoInicial);c++)
+					{
+						if(TimerContadorTiempoON<=TiempoCompensacionPicoInicial[c])break;
+					}
+					if(SupresionPicoInicial<(MAXIMA_SUPRESION_ESTATICO_H600-c)){SupresionPicoInicial++;}
+	                else{SupresionPicoInicial=(MAXIMA_SUPRESION_ESTATICO_H600-c);}
+				}
+				else{SupresionPicoInicial=0;}		
+			}
+		}
+//		else if((FuncionCocinado==ECO2_H600)||(FuncionCocinado==ECO1_H600))
+//		{
+//			if(++TimerSupresionPicoInicial>TIEMPO_INCREMENTO_ECO_H600)
+//			{
+//				TimerSupresionPicoInicial=0;
+//				if(f_NuevaTemperaturaSuperior && f_Calentando && !f_PirolisisON)
+//				{
+//					if(TimerContadorTiempoON>650)
+//					{
+//						if(SupresionPicoInicial>7){SupresionPicoInicial-=2;}
+//					}
+//					else if(SupresionPicoInicial<MAXIMA_SUPRESION_ECO_H600){SupresionPicoInicial++;}
+//				}
+//				else{SupresionPicoInicial=0;}		
+//			}		
+//		}
+	    else{SupresionPicoInicial=0;}
+	#else
+		if (f_ReleON)
+		{
+			if ((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK)||(TemperaturaConsignaHorno<50)){f_Calentando=0;}
+			else //hace la histeresis de la temperatura programada
+			{
+				if (f_Calentando==0)
+				{ // en periodo de OFF, elementos calefactores apagados
+					//if (TemperaturaHorno<TemperaturaConsignaHorno-InerciaCalentamiento-Histeresis/8) 
+					if((FuncionCocinado==ESTATICO_HK)||(FuncionCocinado==HYDROCLEAN_HK)||(FuncionCocinado==PIRO_HK)||(FuncionCocinado==ECO2_HK))
+					{
+						if (((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8-SupresionPicoInicial)&&f_NuevaTemperaturaInferior)||((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8-SupresionPicoInicial)&&(VariacionTemperatura<0)&&!f_NuevaTemperaturaInferior))
+						{
+							f_Calentando=1;   // Activa el periodo de ON en la histeresis
+							//si hay una pirolisis en curso se ha de ciclar de manera que salgan picos y valles
+							//pronunciados, ya que es mejor para la temperatura de las puertas y otras partes del horno
+							//Por eso cuando hay una pirolisis en curso no se pone a cero el flag
+							//if(TimerPirolisis==0)
+							if(!f_PirolisisON)
+								f_NuevaTemperaturaInferior=0;
+							Histeresis=HISTERESIS;
+						}
+					}
+					else
+					{
+						if (((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8)&&f_NuevaTemperaturaInferior)||((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8)&&(VariacionTemperatura<0)&&!f_NuevaTemperaturaInferior))
+						{
+							f_Calentando=1;   // Activa el periodo de ON en la histeresis
+							//si hay una pirolisis en curso se ha de ciclar de manera que salgan picos y valles
+							//pronunciados, ya que es mejor para la temperatura de las puertas y otras partes del horno
+							//Por eso cuando hay una pirolisis en curso no se pone a cero el flag
+							//if(TimerPirolisis==0)
+							if(!f_PirolisisON)
+								f_NuevaTemperaturaInferior=0;
+							Histeresis=HISTERESIS;
+						}
+					}
+				}
+				else 
+				{	// En periodo de ON. Elementos calefactores conectados
+					//if (TemperaturaHorno>TemperaturaConsignaHorno-InerciaCalentamiento+Histeresis/8)
+					//if (((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento-SupresionPicoInicial))&&f_NuevaTemperaturaSuperior)||
+					//	((VariacionTemperatura>0)&&!f_NuevaTemperaturaSuperior))//U221-U222-U223-U224
+					if (((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento-SupresionPicoInicial))	&& f_NuevaTemperaturaSuperior)  ||
+						((VariacionTemperatura>0)&&!f_NuevaTemperaturaSuperior))
+					{
+						//if(RetardoDesconexionCalentamiento){f_AumentarRetardoDesconexion=0;RetardoDesconexionCalentamiento--;}//U221-U222-U223-U224
+						//else
+						{
+							f_Calentando=0;   // Activa el periodo de OFF en la histeresis
+							//si hay una pirolisis en curso se ha de ciclar de manera que salgan picos y valles
+							//pronunciados, ya que es mejor para la temperatura de las puertas y otras partes del horno
+							//Por eso cuando hay una pirolisis en curso no se pone a cero el flag
+							//if(TimerPirolisis==0)
+							if(!f_PirolisisON)
+								f_NuevaTemperaturaSuperior=0;//ya se ha alcanzado la nueva temperatura de consigna.
+							Histeresis=HISTERESIS;
+							if(!f_PrimerCorte)
+							{
+								f_PrimerCorte=1;
+							}
+						}	
+					}
+					//if((!f_HydrocleanON)&&(EstadoReloj!=EstadoReloj_PIROLISIS)&&(FuncionCocinado!=DEFROST_H600)&&(FuncionCocinado!=DEFROST_HK))SetLED(LED_CALENTAMIENTO);
+					if((!f_HydrocleanON)&&(!f_PirolisisON)&&(FuncionCocinado!=DEFROST_H600)&&(FuncionCocinado!=DEFROST_HK))SetLED(LED_CALENTAMIENTO);
+				}
+			}
+		}
+
+		if (f_ShowRoom||f_FinProgramacionDuracion||f_FinProgramacionFin||f_HoraNoValida||f_AbrirReleBloqueoTeclado||f_FinHydroClean||f_FinPirolisis||f_ECO_OFF||
+		(SegundosRetardoCocinado>0)||(MinutosRetardoCocinado>0)){RELE_PRINCIPAL_OFF;f_PausaTouchPrincipal=0;}
+		else 												   	{RELE_PRINCIPAL_ON;f_PausaTouchPrincipal=1;}
+
+	//	//U225
+	//	//Esto se pone para que el primer calentamiento que se realiza se haga de una forma más pausada y asi no aumente tanto la diferencia entre la temperatura
+	//	//del centro del horno y la que lee la sonda. Así se pretende evitar los picos que aparecen en los calentamientos iniciales.
+	//	//if(f_NuevaTemperaturaSuperior && !f_PirolisisON && f_Calentando && (FuncionCocinado!=ECO1_H600) && (FuncionCocinado!=ECO2_H600) && (FuncionCocinado==ECO2_H600))
+	//	if(f_NuevaTemperaturaSuperior && !f_PirolisisON && f_Calentando && ((FuncionCocinado==TURBO_H600) || (FuncionCocinado==TURBO_HK)))
+	//	{
+	//		//TimerRetardoCalentamiento++;
+	//		if(TimerRetardoCalentamiento>(TiempoCalentado+TiempoEsperaCalentando)){f_RetardoCalentamiento=0;TimerRetardoCalentamiento=0;} 
+	//		else if(TimerRetardoCalentamiento>TiempoCalentado){f_RetardoCalentamiento=1;}
+	//	}
+	//	else{f_RetardoCalentamiento=0;TimerRetardoCalentamiento=0;}
+
+		//if ((f_Calentando==0) || f_ShowRoom || !f_ReleON || (!f_PuertaCerrada && f_PirolisisON)|| f_Hydro_OFF || f_RetardoCalentamiento){RELE_CALOR_OFF;}
+		if ((f_Calentando==0) || f_ShowRoom || !f_ReleON ||(!f_PuertaCerrada && f_PirolisisON)|| f_Hydro_OFF||((ProgramaPiro==3)&&(TimerPirolisis<(15*60))))
+		{RELE_CALOR_OFF;f_PausaTouchCalor=0;}
+		else{RELE_CALOR_ON;f_PausaTouchCalor=1;}
+
+		if((((f_ReleRefrigeracionON || (TimerTestRefrigeracion>0)) && !f_AbrirReleBloqueoTeclado)||(TimerRefrigeracion>0)|| !f_DesbloqueoPuertaReset)&& !f_ShowRoom){RELE_VENTILADOR_ON;f_PausaTouchRefrigeracion=1;}
+		else																											 				 							{RELE_VENTILADOR_OFF;f_PausaTouchRefrigeracion=0;}
+
+		TemperaturaPromedioHorno+=TemperaturaHorno;
+		NumeroSumasTemperatura++;
+		if(++TimerVariacionTemperatura>(1000/BASE_TIEMPOS))
+		{
+	//		TimerInercia=0;
+	//		if (TimeoutInercia)
+	//			TimeoutInercia--;
+	//		else
+	//		{
+	//			
+	//			InerciaCalentamiento=(TemperaturaHorno>TemperaturaHornoAnterior[1])?(TemperaturaHorno-TemperaturaHornoAnterior[1]-1):0;
+	//			if (InerciaCalentamiento>10)
+	//				InerciaCalentamiento=10;
+	//
+	//			if(f_PrimerCorte){InerciaCalentamiento*=2;TimeoutInercia=10;}
+	//			else			 {TimeoutInercia=30;}
+	//
+	//			TemperaturaHornoAnterior[1]=TemperaturaHornoAnterior[0];
+	//			TemperaturaHornoAnterior[0]=TemperaturaHorno;
+	//			if (Histeresis)
+	//				Histeresis--;
+	//		}
+			TemperaturaPromedioHorno/=NumeroSumasTemperatura;
+			TimerVariacionTemperatura=0;
+			VariacionTemperatura=TemperaturaPromedioHorno-TemperaturaHornoAnterior[1];
+			TemperaturaHornoAnterior[1]=TemperaturaHornoAnterior[0];
+			TemperaturaHornoAnterior[0]=TemperaturaPromedioHorno;
+
+			TemperaturaPromedioHorno=0;
+			NumeroSumasTemperatura=0;
+			if (Histeresis)
+			Histeresis--;
+		}
+
+		if(++TimerInercia>(4000/BASE_TIEMPOS))
+		{
+			TimerInercia=0;
+			if((FuncionCocinado==ESTATICO_HK)||(FuncionCocinado==HYDROCLEAN_HK)||(FuncionCocinado==ESTATICO_H600)||(FuncionCocinado==HYDROCLEAN_H600)||
+			(FuncionCocinado==PIRO_H600)||(FuncionCocinado==PIRO_HK))
+			{
+				InerciaCalentamiento=TemperaturaHorno-TemperaturaHornoInercia;
+				TemperaturaHornoInercia=TemperaturaHorno;
+			}
+			else{InerciaCalentamiento=0;}
+
+		}
+	///////U221-U222-U223-U224
+	//	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//	///////////////////////////////////////////////// TIEMPO EXTRA TURBO HK	/////////////////////////////////////////////////
+	//	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//	if((FuncionCocinado==TURBO_HK)||(FuncionCocinado==DEFROST_HK)||(FuncionCocinado==ECO1_HK)) 
+	//	{																															   
+	//		if(++TimerSupresionPicoInicial>TIEMPO_INCREMENTO_TURBO_HK)															   		   
+	//		{																														   
+	//			TimerSupresionPicoInicial=0;																						   
+	//			if(f_NuevaTemperaturaSuperior && f_Calentando && f_AumentarRetardoDesconexion)										   
+	//			{																													   
+	//				if(RetardoDesconexionCalentamiento<MAXIMO_RETARDO_TURBO_HK)RetardoDesconexionCalentamiento+=INCREMENTO_RETARDO_TURBO_HK;	   
+	//			}
+	//		}
+	//		SupresionPicoInicial=0;																									   
+	//	}
+	//	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	//	///////////////////////////////////////////////// SUPRESION PICOS ESTATICOS 	/////////////////////////////////////////
+	//	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////																															   
+		if((FuncionCocinado==ESTATICO_HK)||(FuncionCocinado==HYDROCLEAN_HK)||(FuncionCocinado==PIRO_HK))
+		{
+			//f_AumentarRetardoDesconexion=0;
+			if(++TimerSupresionPicoInicial>TIEMPO_INCREMENTO_ESTATICO_HK)
+			{
+				TimerSupresionPicoInicial=0;
+				if(f_NuevaTemperaturaSuperior && f_Calentando && !f_PirolisisON)
+				{
+					if(!f_IncrementoTemperaturaCO2)
+					{
+						if(SupresionPicoInicial<MAXIMA_SUPRESION_ESTATICO_HK){SupresionPicoInicial++;}
+					}
+					else
+					{
+						if(SupresionPicoInicial<MAXIMA_SUPRESION_CO2_HK){SupresionPicoInicial++;}	
+					}
+				}
+				else if(SupresionPicoInicial){SupresionPicoInicial--;}		
+			}
+		}
+		else if((FuncionCocinado==ECO2_HK)||(FuncionCocinado==ECO1_HK))
+		{
+			if(++TimerSupresionPicoInicial>TIEMPO_INCREMENTO_ESTATICO_HK)
+			{
+				TimerSupresionPicoInicial=0;
+				if(f_NuevaTemperaturaSuperior && f_Calentando && !f_PirolisisON)
+				{
+					if(SupresionPicoInicial<MAXIMA_SUPRESION_ECO_HK){SupresionPicoInicial++;}
+				}
+				else if(SupresionPicoInicial){SupresionPicoInicial--;}		
+			}
+		}
+		else if(FuncionCocinado==TURBO_HK)
+		{
+			if(++TimerSupresionPicoInicial>TIEMPO_INCREMENTO_TURBO_HK)
+			{
+				TimerSupresionPicoInicial=0;
+				if(f_NuevaTemperaturaSuperior && f_Calentando && !f_PirolisisON)
+				{
+					if(SupresionPicoInicial<MAXIMA_SUPRESION_TURBO_HK){SupresionPicoInicial++;}
+				}
+				else{SupresionPicoInicial=0;}		
+			}	
+		}
+		else if((FuncionCocinado==ESTATICO_H600)||(FuncionCocinado==HYDROCLEAN_H600)||(FuncionCocinado==PIRO_H600)||(FuncionCocinado==TURBO_H600))																														   
+		{
+			//f_AumentarRetardoDesconexion=0;
+			if(++TimerSupresionPicoInicial>TIEMPO_INCREMENTO_ESTATICO_H600)
+			{
+				TimerSupresionPicoInicial=0;
+				if(f_NuevaTemperaturaSuperior && f_Calentando && !f_PirolisisON)
+				{
+					//if(SupresionPicoInicial<MAXIMA_SUPRESION_ESTATICO_H600){SupresionPicoInicial++;}//U222
+					for(c=0;c<sizeof(TiempoCompensacionPicoInicial);c++)
+					{
+						if(TimerContadorTiempoON<=TiempoCompensacionPicoInicial[c])break;
+					}
+					if(SupresionPicoInicial<(MAXIMA_SUPRESION_ESTATICO_H600-c)){SupresionPicoInicial++;}
+					else{SupresionPicoInicial=(MAXIMA_SUPRESION_ESTATICO_H600-c);}
+				}
+				else{SupresionPicoInicial=0;}		
+			}
+		}
+		else if((FuncionCocinado==ECO2_H600)||(FuncionCocinado==ECO1_H600))
+		{
+			if(++TimerSupresionPicoInicial>TIEMPO_INCREMENTO_ECO_H600)
+			{
+				TimerSupresionPicoInicial=0;
+				if(f_NuevaTemperaturaSuperior && f_Calentando && !f_PirolisisON)
+				{
+					if(TimerContadorTiempoON>650)
+					{
+						if(SupresionPicoInicial>7){SupresionPicoInicial-=2;}
+					}
+					else if(SupresionPicoInicial<MAXIMA_SUPRESION_ECO_H600){SupresionPicoInicial++;}
+				}
+				else{SupresionPicoInicial=0;}		
+			}		
+		}
+		else{SupresionPicoInicial=0;}	
+	#endif
+	}
+#endif
+void Control1sX(void)
+{
+    word2bytes w;
+    w.UINT16=0;
+  //HYDROCLEAN
+#ifdef COMPILAR_PIROLISIS
+	if(TimerDesbloqueoPuerta)TimerDesbloqueoPuerta--;
+    if(TiempoConmutacion)TiempoConmutacion--;
+	//Esto se pone para que si después de haber alcanzado la temperatura de consigna y haberse estabilizado
+	//se abre la puerta y baja mucha la temperatura del horno se empice a calentar de nuevo de manera estandar.
+	if(!f_NuevaTemperaturaSuperior && !f_NuevaTemperaturaInferior && f_PrimerCorte &&
+	((FuncionCocinado==TURBO_H600)||(FuncionCocinado==TURBO_HK)||(FuncionCocinado==ESTATICO_H600)||(FuncionCocinado==ESTATICO_HK)))
+	{
+		if(TemperaturaConsignaHorno>TemperaturaHorno)
+		{
+			if((TemperaturaConsignaHorno-TemperaturaHorno)>30)
+			{
+				f_NuevaTemperaturaSuperior=1;
+				f_NuevaTemperaturaInferior=1;
+			}
+		}
+	}
+
+	if(f_NuevaTemperaturaSuperior && !f_PirolisisON && f_Calentando){TimerRetardoCalentamiento++;}
+#endif
+	if(TimerONHydroclean>0)			TimerONHydroclean--;
+	else if(TimerOFFHydroclean>0)	TimerOFFHydroclean--;
+
+	if(f_ShowRoom)
+	{
+		if(TimerMuestraDemo==0)
+		{
+			TimerMuestraDemo=60;
+			TimerVisualizacion=TIMEOUT_VISUALIZACION_SHO;
+			f_VisualizacionDemo=1;
+		}
+		TimerMuestraDemo--;
+	}
+	else{TimerMuestraDemo=0;}
+
+	////// Control del ventilador de refrigeracion ///////
+	f_ReleRefrigeracionON=0;
+	if(TimerRefrigeracion) //La refrigeración después del cocinado es preponderante a los demas
+	{
+		TimerRefrigeracion--;
+		f_ReleRefrigeracionON=1;
+	}
+
+#ifdef COMPILAR_PIROLISIS	
+	if(((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)) && !f_FinProgramacionDuracion && !f_FinProgramacionFin && !f_HoraNoValida && !f_AbrirReleBloqueoTeclado && !f_HydrocleanON
+		&& (MinutosRetardoCocinado==0) && (SegundosRetardoCocinado==0) && !f_FinPirolisis)
+#else
+		if(((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)) && !f_HoraNoValida && !f_AbrirReleBloqueoTeclado && !f_HydrocleanON
+		&& (MinutosRetardoCocinado==0) && (SegundosRetardoCocinado==0))
+#endif
+	{
+	 	if(f_RetardoRefrigeracion)//el retardo de refrigeración está ACTIVADO
+		{
+			if(TimerHornoOFF<TIEMPO_MINIMO_HORNO_OFF) //si el horno ha estado apagado menos de una hora (3600s) la refirgeraciçon se activa al iniciar el cocinado
+				TimerRetardoRefrigeracion=TIEMPO_RETARDO_REFRIGERACION+1;//se pone TIEMPO_RETARDO_REFRIGERACION+1 para forzar que active la refrigeración
+			if(TimerRetardoRefrigeracion>(TIEMPO_RETARDO_REFRIGERACION))
+				f_ReleRefrigeracionON=1;
+			else
+				TimerRetardoRefrigeracion++; 
+		}
+		else//el retardo de refrigeración está DESACTIVADO y no hay una refrigeración de pirolisis.
+	 		f_ReleRefrigeracionON=1;	
+	}
+	else{TimerRetardoRefrigeracion=0;}
+
+#ifdef COMPILAR_PIROLISIS	
+	if((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK) && !f_FinPirolisis && !f_FinProgramacionDuracion && !f_FinProgramacionFin)//el horno está cocinando.
+#else
+	if((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK))//el horno está cocinando.
+#endif
+	{
+		f_EventoApagarHorno=1;
+		//el tiempo máximo de refrigeración se alcanza con 45 o más minutos de cocinado.
+		//45*60= 2700s. No contamos más de 2700s porque no es necesario
+		if(f_ReleON || f_ECO_OFF)
+		{
+			//if(TimerContadorTiempoON<(45*60))
+			if(TimerContadorTiempoON<0xFFFF)
+				TimerContadorTiempoON++;
+		}
+	}
+	else//se ha parado el cocinado.Tenemos que mirar el tiempo que ha estado cocinando y aplicar un tiempo 
+		//de refrigeración determinado
+		// TIEMPO COCINADO		TIEMPO REFRIGERACION
+		// 	5  - 10  -----------------	 5
+		// 	10 - 20	 -----------------	 10
+		// 	20 - 25	 -----------------	 15
+		// 	25 - 35	 -----------------	 20
+		// 	35 - 45	 -----------------	 25
+		// 	>45		 -----------------	 30
+	{
+		if(f_EventoApagarHorno)
+		{
+			TimerHornoOFF=0;
+			f_EventoApagarHorno=0;
+#ifdef COMPILAR_PIROLISIS
+			if(!f_RefrigeracionPiroON)
+			{
+#endif
+				if((TimerContadorTiempoON>(5*60)) && (TimerContadorTiempoON<(10*60)))		TimerRefrigeracion=(5*60);
+				else if((TimerContadorTiempoON>=(10*60)) && (TimerContadorTiempoON<(20*60)))TimerRefrigeracion=(10*60); 
+				else if((TimerContadorTiempoON>=(20*60)) && (TimerContadorTiempoON<(25*60)))TimerRefrigeracion=(15*60); 
+				else if((TimerContadorTiempoON>=(25*60)) && (TimerContadorTiempoON<(35*60)))TimerRefrigeracion=(20*60);
+				else if((TimerContadorTiempoON>=(35*60)) && (TimerContadorTiempoON<(45*60)))TimerRefrigeracion=(25*60);
+				else if(TimerContadorTiempoON>=(45*60))   					
+				//PIROLISIS					
+				{
+#ifdef COMPILAR_PIROLISIS
+					if(f_PuertaCerrada)
+#endif
+						TimerRefrigeracion=(55*60);	
+#ifdef COMPILAR_PIROLISIS
+					else
+						TimerRefrigeracion=(30*60);
+#endif
+				}
+#ifdef COMPILAR_PIROLISIS
+			}
+			else{f_RefrigeracionPiroON=0;}
+#endif
+		}
+		//Este descuento de tiempo se pone para que si se hacen cocinados muy cortos y muy seguidos entre ellos
+		//el tiempo se sume entre ellos.
+		//if(TimerContadorTiempoON)
+		//	TimerContadorTiempoON--;
+		TimerContadorTiempoON=0;
+#ifdef COMPILAR_PIROLISIS
+		f_IncrementoTemperaturaCO2=0;	
+#endif
+	}
+//}
+	//PIROLISIS	- HYDROCLEAN				
+#ifdef COMPILAR_PIROLISIS
+	if(((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK) || !f_ReleON) && !f_PirolisisON && !f_HydrocleanON)
+#else
+	if(((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK) || !f_ReleON) && !f_HydrocleanON)
+#endif
+	{
+		if(TimerHornoOFF<TIEMPO_MINIMO_HORNO_OFF)
+			TimerHornoOFF++;
+	}
+#ifdef COMPILAR_PIROLISIS
+	//PIROLISIS					
+	//Contador del tiempo de pirolisis
+	if(TimerPirolisis)
+	{
+		TimerPirolisis--;
+		if(TimerPirolisis==0)
+        {  										   
+			f_FinPirolisis=1;
+			EstadoPirolisis=EstadoPirolisis_ESPERA_DESBLOQUEO;
+			TimerRefrigeracion=(55*60);	
+			f_RefrigeracionPiroON=1;
+			IniBeepAviso();
+			if(LeerDatoEEPROM(CICLOS_PIROLISIS)<999)IncrementoDatoEEPROM(CICLOS_PIROLISIS);
+        }
+	}
+#endif
+	//HYDROCLEAN
+	if((f_HydrocleanON==1) && (TimerRefrigeracion==0))
+		f_ReleRefrigeracionON=0;	
+	//ECO
+	if(f_ModoECO_ON && (MinutosRetardoCocinado==0) && (SegundosRetardoCocinado==0))	{TimerModoEco++;}
+	else																			{TimerModoEco=0;}
+////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////
+	if(RELE_VENTILADOR_IS_ON)
+	{
+		if(++TimerTestOcultoRefrigeracion>3600)
+		{
+			TimerTestOcultoRefrigeracion=0;
+			if(LeerDatoEEPROM(TIEMPO_REFRIGERACION)<0xFFF)IncrementoDatoEEPROM(TIEMPO_REFRIGERACION);
+		}
+	}
+	if(RELE_CALOR_IS_ON)
+	{
+		if(++TimerHorasCalor>3600)
+		{
+			TimerHorasCalor=0;
+			if(LeerDatoEEPROM(HORAS_CALOR)<0xFFF)IncrementoDatoEEPROM(HORAS_CALOR);	
+		}		
+	}
+	if(++TimerConexionRed>3600)
+	{
+		TimerConexionRed=0;
+		if(LeerDatoEEPROM(TIEMPO_CONEXION_RED)<0xFFFF)IncrementoDatoEEPROM(TIEMPO_CONEXION_RED);
+		else
+		{
+			GrabarDatoEEPROM(TIEMPO_CONEXION_RED,w);
+			if(LeerDatoEEPROM(DESBORDAMIENTO_CONEXION_RED)<2)IncrementoDatoEEPROM(DESBORDAMIENTO_CONEXION_RED);
+		}
+	}
+	if((EstadoEntradas!=HORNO_OFF_H600)&&(EstadoEntradas!=HORNO_OFF_HK))
+//	if(EstadoEntradas!=HORNO_OFF)
+	{
+		if(++TimerHorasActivacion>3600)
+		{
+			TimerHorasActivacion=0;
+			if(LeerDatoEEPROM(HORAS_ACTIVACION)<0xFFF)IncrementoDatoEEPROM(HORAS_ACTIVACION);
+		}
+	}
+}

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+
+<workspace>
+  <project>
+    <path>$WS_DIR$\GamaHSbootloader.ewp</path>
+  </project>
+  <batchBuild>
+    <batchDefinition>
+      <name>GamaHS+SerieT12+SerieRd12</name>
+      <member>
+        <project>GamaHSbootloader</project>
+        <configuration>GamaHS</configuration>
+      </member>
+      <member>
+        <project>GamaHSbootloader</project>
+        <configuration>SerieRd12</configuration>
+      </member>
+      <member>
+        <project>GamaHSbootloader</project>
+        <configuration>SerieT12</configuration>
+      </member>
+    </batchDefinition>
+  </batchBuild>
+</workspace>
+
+

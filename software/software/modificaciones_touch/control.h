@@ -1,0 +1,138 @@
+//////////////////////control.h////////////////////////
+extern void ResetControlX(void);
+extern void ControlX(void);
+extern void Control1sX(void);
+extern void ResetSCI(void);
+extern void ResetControlTemperaturaX(void);
+extern void ControlTemperaturaX(void);
+extern void ECOX(void);
+
+extern _Bool f_Punto;
+extern _Bool f_PuntoIntermitente;
+extern _Bool f_ShowRoom;
+extern _Bool f_AbrirReleBloqueoTeclado;
+extern uint16_t TimerTestRefrigeracion;
+extern _Bool f_FinPirolisis;
+extern _Bool f_PirolisisON;
+extern _Bool f_Hydro_OFF;
+extern _Bool f_ECO_OFF;
+extern _Bool f_FinHydroClean;
+extern uint16_t TimerRefrigeracion;
+extern uint8_t EstadoEntradas;
+#define FuncionCocinado EstadoEntradas
+
+////////////////////////////////
+//1000 -- PIRO_H600
+//1001 -- LIBRE
+//1010 -- ECO_H600
+//1011 -- HYDROCLEAN_H600
+//1100 -- TURBO_H600
+//1101 -- ESTATICO_H600
+//1110 -- LIBRE
+//1111 -- OFF
+//0000 -- PIRO_HK
+//0001 -- LIBRE
+//0010 -- ECO_HK
+//0011 -- HYDROCLEAN_HK
+//0100 -- TURBO_HK
+//0101 -- ESTATICO_HK
+//0110 -- LIBRE
+//0111 -- OFF
+
+#ifdef COMPILAR_PIROLISIS
+	#define	HORNO_OFF_H600 	B01101100
+	#define	DEFROST_H600	B01101000
+	#define	ESTATICO_H600 	B01100100
+	#define	TURBO_H600 		B01100000
+	#define	HYDROCLEAN_H600	B01001100
+	#define	ECO1_H600		B01001000
+	#define	ECO2_H600		B01000100
+	#define	PIRO_H600 		B01000000
+	#define	HORNO_OFF_HK 	B00101100
+	#define	DEFROST_HK 		B00101000
+	#define	ESTATICO_HK 	B00100100
+	#define	TURBO_HK 		B00100000
+	#define	HYDROCLEAN_HK 	B00001100
+	#define	ECO1_HK			B00001000
+	#define	ECO2_HK			B00000100
+	#define	PIRO_HK 		B00000000
+#else
+	#define	HORNO_OFF_HK	B01101100
+	#define	HYDROCLEAN_HK	B01101000
+	#define	ECO1_HK			B00100000
+	#define	ECO2_HK			B00000000
+	#define	HORNO_OFF_H600	B11101100
+	#define	HYDROCLEAN_H600	B11101000
+	#define	ECO1_H600		B10100000
+	#define	ECO2_H600		B10000000
+#endif
+
+
+////////////////////////////////
+//0000 -- NC
+//0001 -- LIBRE
+//0010 -- ESTATICO H600
+//0011 -- TURBO H600
+//0100 -- HYDROCLEAN H600
+//0101 -- ECO1 H600
+//0110 -- ECO2 H600 
+//0111 -- PIRO H600
+//1000 -- LIBRE 
+//1001 -- LIBRE
+//1010 -- ESTATICO HK
+//1011 -- TURBO HK
+//1100 -- HYDROCLEAN HK
+//1101 -- ECO1 HK
+//1110 -- ECO2 HK
+//1111 -- PIRO HK
+
+#define FUNCION_OFF				0
+#define FUNCION_NORMAL_H600		1
+#define FUNCION_TURBO_H600		2
+#define FUNCION_HYDROCLEAN_H600	3
+#define FUNCION_ECO1_H600		4
+#define FUNCION_ECO2_H600		5
+#define FUNCION_PIRO_H600		6
+#define FUNCION_NORMAL_HK		7
+#define FUNCION_TURBO_HK		8
+#define FUNCION_HYDROCLEAN_HK	9
+#define FUNCION_ECO1_HK			10
+#define FUNCION_ECO2_HK			11
+#define FUNCION_PIRO_HK			12
+
+
+extern byte8bits f_Visualizaciones;
+#define f_VisualizacionDemo 			f_Visualizaciones.BIT.BIT0
+#define f_VisualizacionTemperatura 		f_Visualizaciones.BIT.BIT1
+#define f_VisualizacionPirolisis		f_Visualizaciones.BIT.BIT2
+#define f_VisualizacionVersion			f_Visualizaciones.BIT.BIT3
+#define f_VisualizacionRefrigeracion 	f_Visualizaciones.BIT.BIT4
+#define f_VisualizacionECO			 	f_Visualizaciones.BIT.BIT5
+#define f_PuertaCerrada					!DOOR
+	
+
+//ECO
+extern _Bool f_ModoECO_ON;
+extern void ResetFuncionECO(void);
+extern void ResetHydroclean(void);
+#ifdef COMPILAR_PIROLISIS
+extern byte8bits ControlCalentamiento;
+#define f_NuevaTemperaturaSuperior		ControlCalentamiento.BIT.BIT0
+#define f_NuevaTemperaturaInferior		ControlCalentamiento.BIT.BIT1
+#define f_CambioFuncion					ControlCalentamiento.BIT.BIT2
+//#define f_AumentarRetardoDesconexion	ControlCalentamiento.BIT.BIT3 //U224
+#define f_RetardoCalentamiento			ControlCalentamiento.BIT.BIT3 //U225
+#define f_IncrementoTemperaturaCO2		ControlCalentamiento.BIT.BIT4
+#endif
+
+extern byte8bits ControlPausaTouch;
+#define f_PausaTouchPrincipal               ControlPausaTouch.BIT.BIT0
+#define f_PausaTouchPrincipalAnterior       ControlPausaTouch.BIT.BIT1
+#define f_PausaTouchCalor                   ControlPausaTouch.BIT.BIT2
+#define f_PausaTouchCalorAnterior           ControlPausaTouch.BIT.BIT3
+#define f_PausaTouchBloqueo                 ControlPausaTouch.BIT.BIT4
+#define f_PausaTouchBloqueoAnterior         ControlPausaTouch.BIT.BIT5
+#define f_PausaTouchRefrigeracion           ControlPausaTouch.BIT.BIT6
+#define f_PausaTouchRefrigeracionAnterior   ControlPausaTouch.BIT.BIT7
+
+

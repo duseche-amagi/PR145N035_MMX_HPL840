@@ -1,0 +1,115 @@
+;Codewright Project File (do not remove or modify this line)
+[ProjInit]
+ConfigSetExtMode=2
+ProjSetConfigFlags=0x0c110940
+
+[State]
+SysSetCwd='D:\Proyecto\Teka\GamaHS\software\bootloader\CodeWright'
+SrchSetFlags=0x0612684a
+SrchSetAgainFlags=0x00026042,0
+SrchSetAgainFlags=0x06136008,1
+FileSortMode=0x0
+_StateView='D:\Proyecto\Teka\GamaHS\software\bootloader\loader.c',44,44,935,521,-1,-1,301,22,260,1,1,'',0x00100018,0,80,0,0,''
+_StateView='D:\Proyecto\Teka\GamaHS\software\bootloader\compiler.h',66,66,935,521,-1,-1,110,58,79,1,2,'',0x00100008,0,80,0,0,''
+_StateBuffer='D:\Proyecto\Teka\GamaHS\software\bootloader\loader.c',0x0400048e,301,22,25,'5 9','',0x0,'',1,72,1,0
+_StateBuffer='D:\Proyecto\Teka\GamaHS\software\bootloader\compiler.h',0x0c00048e,110,58,25,'5 9','',0x0,'',1,72,0,0
+_StateHistory=FILELIST,'D:\Proyecto\TEKA INDUSTRIAL\PR145N031 Gama HS\software\bootloader\loader.c','D:\Proyecto\TEKA INDUSTRIAL\PR145N031 Gama HS\software\bootloader\stm8s.h','D:\Proyecto\TEKA INDUSTRIAL\PR145N031 Gama HS\software\bootloader\flash.c','D:\Proyecto\TEKA INDUSTRIAL\PR145N031 Gama HS\software\bootloader\main.h','D:\Proyecto\TEKA INDUSTRIAL\PR145N031 Gama HS\software\bootloader\stm8s_flash.h','D:\Proyecto\Teka\GamaHS\software\bootloader\loader.c','D:\Proyecto\Teka\GamaHS\software\bootloader\compiler.h'
+_StateHistory=SEARCH,'SECTORS_COUNT','main.h','FLASH_PROG_END_PHYSICAL_ADDRESS','FLASH_PROG_BLOCKS_NUMBER','RecibeByteSCI','COMPILAR_MEMORIA_EXTERNA','COMPILAR_BACKLIGHT_INVERTIDO','COMPILAR_RADIADOR','COMPILAR_BOOTLOADER_SCI1','errores'
+_StateHistory=XSYMBOL,'Version_Number','Num_GT_Command','N_COMMAND','ACK','OPTION_END','FLASH_BLOCK_SIZE','FLASH_PROG_END_PHYSICAL_ADDRESS','FLASH_PROG_BLOCKS_NUMBER','FLASH_DATA_START_PHYSICAL_ADDRESS','FLASH_DATA_END_PHYSICAL_ADDRESS'
+_StateHistory=EDITFILE,'D:\Proyecto\TEKA INDUSTRIAL\PR145N031 Gama HS\software\bootloader\AESkeys.h','D:\Proyecto\TEKA INDUSTRIAL\PR145N031 Gama HS\software\bootloader\compiler.h','D:\Proyecto\TEKA INDUSTRIAL\PR145N031 Gama HS\software\bootloader\flash.c','D:\Proyecto\TEKA INDUSTRIAL\PR145N031 Gama HS\software\bootloader\flash.h','D:\Proyecto\TEKA INDUSTRIAL\PR145N031 Gama HS\software\bootloader\loader.c','D:\Proyecto\TEKA INDUSTRIAL\PR145N031 Gama HS\software\bootloader\loader.h','D:\Proyecto\TEKA INDUSTRIAL\PR145N031 Gama HS\software\bootloader\main.h','D:\Proyecto\TEKA INDUSTRIAL\PR145N031 Gama HS\software\bootloader\micro.h','D:\Proyecto\TEKA INDUSTRIAL\PR145N031 Gama HS\software\bootloader\stm8s.h','D:\Proyecto\TEKA INDUSTRIAL\PR145N031 Gama HS\software\bootloader\stm8s_conf.h'
+_StateHistory=FGREP,'SECTORS_COUNT','main.h','FLASH_PROG_END_PHYSICAL_ADDRESS','FLASH_PROG_BLOCKS_NUMBER','RecibeByteSCI','COMPILAR_MEMORIA_EXTERNA','COMPILAR_BACKLIGHT_INVERTIDO','COMPILAR_RADIADOR','COMPILAR_BOOTLOADER_SCI1','errores'
+_StateHistory=GREPSCOPE,'*.*'
+_StateHistory=FGREPDIR,'D:\Proyecto\Kepar\arraytouch\CodeWright','D:\Proyecto\Teka\GamaHS\software\bootloader\CodeWright'
+
+[Editor]
+_RestoreSysFlags=0x43097fca, 0xfffffffc, 0
+VCSProject=''
+VCSProjectPath=''
+VCSProjectLocalPath=''
+ScrapSetCount=1
+ClipboardSetCount=1
+ClipboardEnableSepStr=1
+ClipboardSetSepStr='\r\n',0
+ClipboardEnableTermStr=1
+ClipboardSetTermStr='\r\n',0
+
+[Tools]
+ToolDeleteList 
+ToolAddCmd='$_custom_tool_$_1','API Database Editor',1342177312,'cwtedit.exe'
+ToolAddCmd='$_custom_tool_$_2','Paint',1342177312,'pbrush.exe'
+
+[Compiler]
+TagSetCmd='"${HOME}${WTAGS}" -oc -d -t"${TAGFILE}.tag" -p"${TAGFILE}.ptg"',0x8000060
+BrowseSetFile='D:\Proyecto\TEKA INDUSTRIAL\PR145N031 Gama HS\software\bootloader\CodeWright\GamaHSbootloader.ptg'
+TagSetFile='D:\Proyecto\TEKA INDUSTRIAL\PR145N031 Gama HS\software\bootloader\CodeWright\GamaHSbootloader.tag'
+CompilerAddCmdEx='Debug|$_cw_proj_hash_$','',1073741904,'',80,'${FTEE} nmake',176,'${FTEE} nmake',176,'${FTEE} nmake',176,'${FTEE} nmake',176,'',0,'',0,'_ErrorInfoDefault','','','proj.err','%x'
+CompilerAddResponse='Debug|$_cw_proj_hash_$',
+CompilerAddCmdEx='Release|$_cw_proj_hash_$','',1073741904,'',80,'${FTEE} nmake',176,'${FTEE} nmake',176,'${FTEE} nmake',176,'${FTEE} nmake',176,'',0,'',0,'_ErrorInfoDefault','','','proj.err','%x'
+CompilerAddResponse='Release|$_cw_proj_hash_$',
+CompilerNewExt=.v
+CompilerNewExt=.htm
+CompilerNewExt=.bas
+CompilerNewExt=.awk
+CompilerNewExt=.jsp
+CompilerNewExt=.cfml
+CompilerNewExt=.adb
+CompilerNewExt=.vhd
+CompilerNewExt=.pl
+CompilerNewExt=.pas
+CompilerNewExt=.tk
+CompilerNewExt=.rul
+CompilerNewExt=.asp
+CompilerNewExt=.js
+CompilerNewExt=.cob
+CompilerNewExt=.tcl
+CompilerNewExt=.rc
+CompilerNewExt=.php
+CompilerNewExt=.ini
+CompilerNewExt=.html
+CompilerNewExt=.bat
+CompilerNewExt=.cs
+CompilerNewExt=.txt
+CompilerNewExt=.nrx
+CompilerNewExt=.xml
+CompilerNewExt=.sqlj
+CompilerNewExt=.java
+
+[VersionControl:PVCS]
+VCSSetCmd=VCS_CHECKIN_ID,'put -n -T@"%Q" -M@"%Q" "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKINLOCK_ID,'put -n -T@"%Q" -M@"%Q" -l "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKOUT_ID,'get -y "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKOUTLOCK_ID,'get -y -l "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKLOCK_ID,'vcs -y -l "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKUNLOCK_ID,'vcs -y -u "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKLABEL_ID,'vcs -y -v"${VCSLABEL}" "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKLOG_ID,'vlog "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKPROP_ID,'vlog -b "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKDIFF_ID,'vdiff -r "%b%e"',0x8000040
+VCSSetCmd=VCS_CHECKMENU_ID,'pvcsvmwn',0x8000000
+VCSSetCmd=VCS_ADD_ID,'vcs -i -t@"%Q" "%b%e"',0x8000040
+VCSSetCmd=VCS_REMOVE_ID,'del /f "%b%{??v|___}e"',0x8000040
+
+[Files]
+..\aes.c
+..\aes.h
+..\compiler.h
+..\flash.c
+..\flash.h
+..\loader.c
+..\loader.h
+..\micro.h
+..\stm8s.h
+..\stm8s_conf.h
+..\stm8s_flash.h
+..\AESKeys.c
+..\AESkeys.h
+
+[Project]
+ConfigSetUserMakefile=''
+ConfigSetUserMakefileParser=''
+ConfigSetUserMakefileTimeStamp=0
+ConfigSetUserMakefileAutoSync=0
+ConfigSetLinkDBFilename='C:\Archivos de programa\Borland\CodeWright\cwright.ldb'
+ConfigSetMarkDBFilename='C:\Archivos de programa\Borland\CodeWright\cwright.mrk'
+ConfigSetSymbolDBFilename='D:\Proyecto\TEKA INDUSTRIAL\PR145N031 Gama HS\software\bootloader\CodeWright\GamaHSbootloader.sbl'
+EditSetPath=''

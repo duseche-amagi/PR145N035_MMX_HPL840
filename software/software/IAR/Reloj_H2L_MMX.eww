@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+
+<workspace>
+  <project>
+    <path>$WS_DIR$\Reloj_H2L_MMX.ewp</path>
+  </project>
+  <batchBuild>
+    <batchDefinition>
+      <name>Todos(6)</name>
+      <member>
+        <project>Reloj_H2L_MMX</project>
+        <configuration>Reloj_ETNA_HL_840</configuration>
+      </member>
+      <member>
+        <project>Reloj_H2L_MMX</project>
+        <configuration>Reloj_ETNA_HPL_840</configuration>
+      </member>
+      <member>
+        <project>Reloj_H2L_MMX</project>
+        <configuration>Reloj_H2L_MMX</configuration>
+      </member>
+      <member>
+        <project>Reloj_H2L_MMX</project>
+        <configuration>Reloj_H2L_MMX_B3</configuration>
+      </member>
+      <member>
+        <project>Reloj_H2L_MMX</project>
+        <configuration>Reloj_H2L_MMX_PIRO</configuration>
+      </member>
+      <member>
+        <project>Reloj_H2L_MMX</project>
+        <configuration>Reloj_HLB822P</configuration>
+      </member>
+    </batchDefinition>
+  </batchBuild>
+</workspace>
+
+
