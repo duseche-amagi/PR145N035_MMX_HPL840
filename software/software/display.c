@@ -259,7 +259,11 @@ void DisplayHHMM(uint16_t tiempo,uint8_t edicion)
 	t+=tiempo;
 	int2BCD(t);
 	if(miles==0)
+#if defined(COMPILAR_B3)
+        miles=CARACTER_0;
+#else
 		miles=CARACTER_ESPACIO;
+#endif
 	if((edicion==1) && f_DisplayIntermitente500ms){}
 	else
 	{
