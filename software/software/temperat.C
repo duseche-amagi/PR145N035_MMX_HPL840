@@ -1,9 +1,10 @@
+#include "compiler.h"
+#include "temperat.h"
+
 //Lectura de la sonda de temperatura del horno y de la sonda de carne
 #ifdef COMPILAR_PIROLISIS
-#include "compiler.h"
 #include "iodefine.h"
 #include "ad.h"
-#include "temperat.h"
 #include "control.h"
 
 //--------------------Variables de la medida de temperatura del horno---------------------------------

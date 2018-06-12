@@ -1,3 +1,4 @@
+#include "compiler.h"
 #ifdef COMPILAR_PIROLISIS
 	extern uint16_t TemperaturaHorno;
 	extern void MedidaTemperaturaX(void);//Ejecutar cada 1s

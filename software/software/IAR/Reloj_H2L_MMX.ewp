@@ -1785,6 +1785,7 @@
           <state>USE_STDPERIPH_DRIVER</state>
           <state>STM8S105</state>
           <state>NDEBUG</state>
+          <state>COMPILAR_3340602</state>
         </option>
         <option>
           <name>CCPreprocFile</name>
@@ -2580,8 +2581,8 @@
           <name>CCDefines</name>
           <state>USE_STDPERIPH_DRIVER</state>
           <state>STM8S105</state>
-          <state>COMPILAR_PIROLISIS</state>
           <state>NDEBUG</state>
+          <state>COMPILAR_3340603</state>
         </option>
         <option>
           <name>CCPreprocFile</name>
@@ -3378,7 +3379,7 @@
           <state>USE_STDPERIPH_DRIVER</state>
           <state>STM8S105</state>
           <state>NDEBUG</state>
-          <state>COMPILAR_B3</state>
+          <state>COMPILAR_3340604</state>
         </option>
         <option>
           <name>CCPreprocFile</name>
@@ -4174,9 +4175,8 @@
           <name>CCDefines</name>
           <state>USE_STDPERIPH_DRIVER</state>
           <state>STM8S105</state>
-          <state>COMPILAR_PIROLISIS</state>
-          <state>COMPILAR_ETNA</state>
           <state>NDEBUG</state>
+          <state>COMPILAR_3340610</state>
         </option>
         <option>
           <name>CCPreprocFile</name>
@@ -4973,7 +4973,7 @@
           <state>USE_STDPERIPH_DRIVER</state>
           <state>STM8S105</state>
           <state>NDEBUG</state>
-          <state>COMPILAR_ETNA</state>
+          <state>COMPILAR_3340609</state>
         </option>
         <option>
           <name>CCPreprocFile</name>
@@ -5769,8 +5769,7 @@
           <name>CCDefines</name>
           <state>USE_STDPERIPH_DRIVER</state>
           <state>STM8S105</state>
-          <state>COMPILAR_PIROLISIS</state>
-          <state>COMPILAR_HLB820</state>
+          <state>COMPILAR_3340611</state>
           <state>NDEBUG</state>
         </option>
         <option>
