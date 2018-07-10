@@ -205,6 +205,7 @@ uint16_t TiempoEsperaCalentando=5;
 _Bool 	 f_SeleccionON=0;
 uint8_t TiempoConmutacion;
 #endif
+
 //ECO
 void ResetFuncionECO(void)
 {
@@ -292,6 +293,10 @@ void CambioFuncion(void)
 		f_CambioFuncion=1;
 	}
 #endif
+  
+#ifdef COMPILAR_SABBAT
+    ResetControlTemperaturaSabbat();
+#endif
 }
 void ResetHydroclean(void)
 {
@@ -351,6 +356,10 @@ void ResetControlX(void)
 #endif
         NuevoEstadoReloj=EstadoReloj=EstadoReloj_RESET;
 		TimerEntradaModoTest=(2000/BASE_TIEMPOS);
+        
+#ifdef COMPILAR_SABBAT
+    ResetControlTemperaturaSabbat();
+#endif
 }
 void GrabarDatoEEPROM(uint32_t direccion,word2bytes dato)
 {
@@ -717,7 +726,7 @@ void ControlX(void)
 	{
 		////////////////////////////////
 		//0000 -- NC
-		//0001 -- LIBRE
+		//0001 -- LIBRE         -->SABBAT
 		//0010 -- ESTATICO H600
 		//0011 -- TURBO H600
 		//0100 -- HYDROCLEAN H600
@@ -725,7 +734,7 @@ void ControlX(void)
 		//0110 -- ECO2 H600 
 		//0111 -- PIRO H600
 		//1000 -- LIBRE 
-		//1001 -- LIBRE
+		//1001 -- LIBRE         -->SABBAT
 		//1010 -- ESTATICO HK
 		//1011 -- TURBO HK
 		//1100 -- HYDROCLEAN HK
@@ -2209,12 +2218,103 @@ void ECOX(void)//ejecutar cada 1s
 	
 	uint16_t TimerRetardoCalentamiento;
 
+#ifdef COMPILAR_SABBAT
+_Bool f_SabbatCalentando;               // Maneja la histéresis del Sabbat
+_Bool f_AlcanzadaTemperaturaConsigna;
+#define TIEMPO_CALENTAMIENTO_SABBAT_MAX			10 //Amagi/imarquez
+#define TIEMPO_CALENTAMIENTO_SABBAT_MIN			7  //Amagi/imarquez
+#define TEMPERATURA_TOPE_SABBAT                 95 //Amagi/imarquez
+#define TEMPERATURA_CONSIGNA_SABBAT             90 //Amagi/imarquez
+
+uint8_t TimerCalentamientoSabbatON =0;
+uint8_t TimerCalentamientoSabbatOFF =0;
+uint8_t TimerDisplaySabbat =0;
+
+void ResetControlTemperaturaSabbat(void)
+{
+    TimerCalentamientoSabbatON =0;
+    TimerCalentamientoSabbatOFF =0;
+    TimerDisplaySabbat = 3;
+    f_AlcanzadaTemperaturaConsigna=0;
+    f_SabbatCalentando=0;
+}
+
+void StopCalentamientoSabbat(void)
+{
+	f_Calentando=0;   // Activa el periodo de OFF en la histeresis
+    TimerCalentamientoOFF=(30);
+}
+
+void IniCalentamientoSabbat(void)
+{
+    uint16_t decremento =0;
+    f_Calentando=1;   // Activa el periodo de ON en la histeresis
+    //Amagi/imarquez: Ajustes en tiempo de encendido de la resistencia para lograr curva suave
+
+    if      (100*TemperaturaHorno< TEMPERATURA_CONSIGNA_SABBAT*51 ) decremento = 0;
+    else if (100*TemperaturaHorno< TEMPERATURA_CONSIGNA_SABBAT*67 ) decremento = 1;
+    else if (100*TemperaturaHorno< TEMPERATURA_CONSIGNA_SABBAT*75 ) decremento = 2;
+    else decremento =3;
+    TimerCalentamientoSabbatON=(TIEMPO_CALENTAMIENTO_SABBAT_MAX-decremento);
+}
+
+void Control1sSabbatX(void)
+{
+        if(TimerDisplaySabbat) TimerDisplaySabbat--;
+        if(TimerCalentamientoSabbatON) TimerCalentamientoSabbatON--;
+        if(TimerCalentamientoSabbatOFF) TimerCalentamientoSabbatOFF--;
+}
+
+void ControlTemperaturaSabbatX(void)
+{
+    SetLED(LED_SABBAT);
+      
+    if (f_Calentando==0)
+    {
+        if(TimerCalentamientoOFF==0)
+        {
+            if (TemperaturaHorno<TEMPERATURA_CONSIGNA_SABBAT || !f_AlcanzadaTemperaturaConsigna) 
+                f_SabbatCalentando=1;
+            
+            if(f_SabbatCalentando)
+                IniCalentamientoSabbat();
+        }
+    }
+    else
+    {
+        if (    (!f_AlcanzadaTemperaturaConsigna && TemperaturaHorno>=TEMPERATURA_CONSIGNA_SABBAT) ||
+        (TemperaturaHorno>=TEMPERATURA_TOPE_SABBAT)||
+        (TemperaturaHorno>TEMPERATURA_CONSIGNA_SABBAT) )
+        f_SabbatCalentando=0;
+
+        if ( !f_SabbatCalentando || (TimerCalentamientoON==0) )
+        {
+            if(!f_AlcanzadaTemperaturaConsigna && (TemperaturaHorno>=TemperaturaConsignaHorno) )
+            {
+                f_AlcanzadaTemperaturaConsigna=1;
+                //IniBeepPrecalentamiento(); // Omitir Beep (no está en la especificación)
+            }
+            StopCalentamientoSabbat();
+        }
+    }
+}
+#endif
+    
+    
+
 	void ControlTemperaturaX(void) 
 	{
 		uint8_t c;
 #ifndef COMPILAR_HLB820
 		if (f_ReleON)
 		{
+#ifdef COMPILAR_SABBAT        
+            if((FuncionCocinado==FUNCION_SABBAT_H600)||(FuncionCocinado==FUNCION_SABBAT_HK))
+            {   
+                ControlTemperaturaSabbatX();
+            }
+            else
+#endif
 			if ((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK)||(TemperaturaConsignaHorno<50)){f_Calentando=0;}
 			else //hace la histeresis de la temperatura programada
 			{
@@ -2264,7 +2364,14 @@ void ECOX(void)//ejecutar cada 1s
 							}
 						}	
 				 	}
-					if((!f_HydrocleanON)&&(!f_PirolisisON)&&(FuncionCocinado!=DEFROST_H600)&&(FuncionCocinado!=DEFROST_HK))SetLED(LED_CALENTAMIENTO);
+					
+                    if((!f_HydrocleanON)&&(!f_PirolisisON)
+#ifdef COMPILAR_SABBAT
+                    &&(FuncionCocinado!=SABBAT_H600)&&(FuncionCocinado!=SABBAT_HK) // No se activa el LED de calentamiento en Sabbat
+#else
+                    &&(FuncionCocinado!=DEFROST_H600)&&(FuncionCocinado!=DEFROST_HK)
+#endif
+                       )SetLED(LED_CALENTAMIENTO);
 				}
 			}
 		}
@@ -2436,7 +2543,7 @@ void ECOX(void)//ejecutar cada 1s
 //			}		
 //		}
 	    else{SupresionPicoInicial=0;}
-	#else
+	#else   // CASO COMPILAR_HLB820 DEFINIDO
 		if (f_ReleON)
 		{
 			if ((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK)||(TemperaturaConsignaHorno<50)){f_Calentando=0;}
@@ -2679,6 +2786,9 @@ void ECOX(void)//ejecutar cada 1s
 #endif
 void Control1sX(void)
 {
+#ifdef COMPILAR_SABBAT
+    Control1sSabbatX();
+#endif    
     word2bytes w;
     w.UINT16=0;
   //HYDROCLEAN

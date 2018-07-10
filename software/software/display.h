@@ -112,6 +112,11 @@
 //#define	LED_P1				LED_ico1
 //#define	LED_P2				LED_ico2
 //#define	LED_P3				LED_ico3
+
+#ifdef COMPILAR_SABBAT
+    #define LED_SABBAT          LED_ico7
+#endif
+
 #ifdef COMPILAR_ETNA
 	#define	LED_CALENTAMIENTO	LED_ico4
 #else

@@ -116,8 +116,11 @@ int16_t HistoriaTemperaturaHorno[NUMERO_MEDIDAS_HORNO];
 	const uint8_t	Compensacion_EstaticoHK			[]={17,18,19,20,21,22,23,24,25,26,27,28,29,30};
 #endif
 
-
-
+#ifdef  COMPILAR_SABBAT
+//Amagi/imarquez (para bajas temperaturas asociaciadas a función Sabbat)
+const unsigned char	TemperaturaSoleraSabbat			[]={32,45,48,52,59,63,72,75,79,84,90};     //0.45
+const unsigned char	CompensacionSoleraSabbat    	[]={0 , 5, 9, 6, 4, 4, 6, 6, 7, 8, 8,10};  //0.45
+#endif
 
 int8_t CompensacionTemperatura;
 //static int16_t  SumaCompensacionTemperatura;
@@ -212,6 +215,16 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 			TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;
 		break;
 #endif
+        
+#ifdef  COMPILAR_SABBAT
+		case SABBAT_H600:
+		case SABBAT_HK:
+            c=sizeof(CompensacionSoleraSabbat);
+			do compensacion=CompensacionSoleraSabbat[--c];
+			while((c>0)&&(HistoriaTemperaturaHorno[0]<TemperaturaSoleraSabbat[c-1]));
+			TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;
+        break;
+#endif        
 			default:
 			if (TimeoutCompensacion)
 				TimeoutCompensacion--;
@@ -279,6 +292,13 @@ uint8_t LeeTemperaturaConsigna(void)
 {
 	uint16_t i=0;
 	uint8_t c;
+
+#ifdef  COMPILAR_SABBAT
+    if(FuncionCocinado== SABBAT_H600 || FuncionCocinado==SABBAT_HK)
+        return TEMPERATURA_CONSIGNA_SABBAT;
+#endif    
+    
+    
 	for(c=0;c<MEDIDAS_POTENCIOMETRO;c++){i+=TemperaturaConsigna_ADC[c];}
 	RepeticionValor=i/MEDIDAS_POTENCIOMETRO;
 

@@ -28,7 +28,7 @@ extern uint8_t EstadoEntradas;
 //1011 -- HYDROCLEAN_H600
 //1100 -- TURBO_H600
 //1101 -- ESTATICO_H600
-//1110 -- LIBRE
+//1110 -- LIBRE --> SABBAT H600 //AMAGI/imarquez 
 //1111 -- OFF
 //0000 -- PIRO_HK
 //0001 -- LIBRE
@@ -36,12 +36,16 @@ extern uint8_t EstadoEntradas;
 //0011 -- HYDROCLEAN_HK
 //0100 -- TURBO_HK
 //0101 -- ESTATICO_HK
-//0110 -- LIBRE
+//0110 -- LIBRE --> SABBAT HK   //AMAGI/imarquez 
 //0111 -- OFF
-
 #ifdef COMPILAR_PIROLISIS
+// BITS DE SELECCIÓN        BX43X21XX 
 	#define	HORNO_OFF_H600 	B01101100
+    #ifdef COMPILAR_SABBAT  //Amagi/imarquez: Se sustituye la función Defrost por la función Sabbat en el 3340615
+    #define	SABBAT_H600     B01101000
+    #else
 	#define	DEFROST_H600	B01101000
+    #endif
 	#define	ESTATICO_H600 	B01100100
 	#define	TURBO_H600 		B01100000
 	#define	HYDROCLEAN_H600	B01001100
@@ -49,7 +53,11 @@ extern uint8_t EstadoEntradas;
 	#define	ECO2_H600		B01000100
 	#define	PIRO_H600 		B01000000
 	#define	HORNO_OFF_HK 	B00101100
+    #ifdef COMPILAR_SABBAT  //Amagi/imarquez: Se sustituye la función Defrost por la función Sabbat en el 3340615
+	#define	SABBAT_HK 		B00101000
+    #else
 	#define	DEFROST_HK 		B00101000
+    #endif
 	#define	ESTATICO_HK 	B00100100
 	#define	TURBO_HK 		B00100000
 	#define	HYDROCLEAN_HK 	B00001100
@@ -85,7 +93,6 @@ extern uint8_t EstadoEntradas;
 //1101 -- ECO1 HK
 //1110 -- ECO2 HK
 //1111 -- PIRO HK
-
 #define FUNCION_OFF				0
 #define FUNCION_NORMAL_H600		1
 #define FUNCION_TURBO_H600		2
@@ -99,6 +106,7 @@ extern uint8_t EstadoEntradas;
 #define FUNCION_ECO1_HK			10
 #define FUNCION_ECO2_HK			11
 #define FUNCION_PIRO_HK			12
+
 
 
 extern byte8bits f_Visualizaciones;
