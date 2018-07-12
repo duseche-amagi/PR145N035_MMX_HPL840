@@ -161,7 +161,10 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 			TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;
 		break;
 		case TURBO_H600:
-		case DEFROST_H600:
+#ifndef  COMPILAR_SABBAT        
+        case DEFROST_H600:
+#endif        
+        
 #ifndef COMPILAR_HLB820
 		case ECO1_H600:
 		case ECO2_H600:
@@ -195,7 +198,11 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 			TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;
 		break;
 		case TURBO_HK:
-		case DEFROST_HK:
+        
+#ifndef  COMPILAR_SABBAT        
+        case DEFROST_HK:   
+#endif           
+		
 #ifndef COMPILAR_HLB820
 		case ECO1_HK:
 		case ECO2_HK:
@@ -217,8 +224,8 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 #endif
         
 #ifdef  COMPILAR_SABBAT
-		case SABBAT_H600:
-		case SABBAT_HK:
+		case SABBAT_O_DEFROST_H600:
+		case SABBAT_O_DEFROST_HK:
             c=sizeof(CompensacionSoleraSabbat);
 			do compensacion=CompensacionSoleraSabbat[--c];
 			while((c>0)&&(HistoriaTemperaturaHorno[0]<TemperaturaSoleraSabbat[c-1]));
@@ -294,7 +301,7 @@ uint8_t LeeTemperaturaConsigna(void)
 	uint8_t c;
 
 #ifdef  COMPILAR_SABBAT
-    if(FuncionCocinado== SABBAT_H600 || FuncionCocinado==SABBAT_HK)
+    if(FuncionCocinado== SABBAT_O_DEFROST_H600 || FuncionCocinado==SABBAT_O_DEFROST_HK)
         return TEMPERATURA_CONSIGNA_SABBAT;
 #endif    
     

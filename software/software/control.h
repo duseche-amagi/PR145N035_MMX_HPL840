@@ -6,7 +6,6 @@ extern void ResetSCI(void);
 extern void ResetControlTemperaturaX(void);
 extern void ControlTemperaturaX(void);
 extern void ECOX(void);
-
 extern _Bool f_Punto;
 extern _Bool f_PuntoIntermitente;
 extern _Bool f_ShowRoom;
@@ -19,7 +18,14 @@ extern _Bool f_ECO_OFF;
 extern _Bool f_FinHydroClean;
 extern uint16_t TimerRefrigeracion;
 extern uint8_t EstadoEntradas;
+
+
+
+
+
 #define FuncionCocinado EstadoEntradas
+
+
 
 ////////////////////////////////
 //1000 -- PIRO_H600
@@ -39,42 +45,57 @@ extern uint8_t EstadoEntradas;
 //0110 -- LIBRE --> SABBAT HK   //AMAGI/imarquez 
 //0111 -- OFF
 #ifdef COMPILAR_PIROLISIS
-// BITS DE SELECCIÓN        BX43X21XX 
-	#define	HORNO_OFF_H600 	B01101100
-    #ifdef COMPILAR_SABBAT  //Amagi/imarquez: Se sustituye la función Defrost por la función Sabbat en el 3340615
-    #define	SABBAT_H600     B01101000
-    #else
-	#define	DEFROST_H600	B01101000
-    #endif
-	#define	ESTATICO_H600 	B01100100
-	#define	TURBO_H600 		B01100000
-	#define	HYDROCLEAN_H600	B01001100
-	#define	ECO1_H600		B01001000
-	#define	ECO2_H600		B01000100
-	#define	PIRO_H600 		B01000000
-	#define	HORNO_OFF_HK 	B00101100
-    #ifdef COMPILAR_SABBAT  //Amagi/imarquez: Se sustituye la función Defrost por la función Sabbat en el 3340615
-	#define	SABBAT_HK 		B00101000
-    #else
-	#define	DEFROST_HK 		B00101000
-    #endif
-	#define	ESTATICO_HK 	B00100100
-	#define	TURBO_HK 		B00100000
-	#define	HYDROCLEAN_HK 	B00001100
-	#define	ECO1_HK			B00001000
-	#define	ECO2_HK			B00000100
-	#define	PIRO_HK 		B00000000
+// BITS DE SELECCIÓN                    BX43X21XX 
+	#define	HORNO_OFF_H600 	            B01101100
+    #define	SABBAT_O_DEFROST_H600       B01101000
+	#define	ESTATICO_H600 	            B01100100
+	#define	TURBO_H600 		            B01100000
+	#define	HYDROCLEAN_H600	            B01001100
+	#define	ECO1_H600		            B01001000
+	#define	ECO2_H600		            B01000100
+	#define	PIRO_H600 		            B01000000
+	#define	HORNO_OFF_HK 	            B00101100
+	#define	SABBAT_O_DEFROST_HK 		B00101000
+	#define	ESTATICO_HK 	            B00100100
+	#define	TURBO_HK 		            B00100000
+	#define	HYDROCLEAN_HK 	            B00001100
+	#define	ECO1_HK			            B00001000
+	#define	ECO2_HK			            B00000100
+	#define	PIRO_HK 		            B00000000
 #else
-	#define	HORNO_OFF_HK	B01101100
-	#define	HYDROCLEAN_HK	B01101000
-	#define	ECO1_HK			B00100000
-	#define	ECO2_HK			B00000000
-	#define	HORNO_OFF_H600	B11101100
-	#define	HYDROCLEAN_H600	B11101000
-	#define	ECO1_H600		B10100000
-	#define	ECO2_H600		B10000000
+	#define	HORNO_OFF_HK	            B01101100
+	#define	HYDROCLEAN_HK	            B01101000
+	#define	ECO1_HK			            B00100000
+	#define	ECO2_HK			            B00000000
+	#define	HORNO_OFF_H600	            B11101100
+	#define	HYDROCLEAN_H600	            B11101000
+	#define	ECO1_H600		            B10100000
+	#define	ECO2_H600		            B10000000
 #endif
 
+
+
+#ifdef  COMPILAR_SABBAT
+    #define TIEMPO_CALENTAMIENTO_SABBAT_MAX			10 //Amagi/imarquez
+    #define TIEMPO_CALENTAMIENTO_SABBAT_MIN			7  //Amagi/imarquez
+    #define TEMPERATURA_TOPE_SABBAT                 95 //Amagi/imarquez
+    #define TEMPERATURA_CONSIGNA_SABBAT             90 //Amagi/imarquez
+
+    extern _Bool f_EventoRefrigeracionSabbat;
+    extern _Bool f_SabbatCalentando;               // Maneja la histéresis del Sabbat
+    extern _Bool f_AlcanzadaTemperaturaConsigna;
+    extern _Bool f_SabbatCalentando;               // Maneja la histéresis del Sabbat
+    extern _Bool f_AlcanzadaTemperaturaConsigna;
+    extern uint8_t TimerCalentamientoSabbatON;
+    extern uint8_t TimerCalentamientoSabbatOFF;
+    extern uint8_t TimerDisplaySabbat;
+    extern uint16_t TimerOperacionSabbat;
+    extern void ResetControlTemperaturaSabbat(void);
+    extern void StopCalentamientoSabbat(void);
+    extern void IniCalentamientoSabbat(void);
+    extern void Control1sSabbatX(void);
+    extern void ControlTemperaturaSabbatX(void);
+#endif
 
 ////////////////////////////////
 //0000 -- NC
