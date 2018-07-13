@@ -32,7 +32,7 @@ IF NOT %ERRORLEVEL%==0 (goto error)
 call %concat% %option% -Intel -crop 0x4800 0x4880 -Output %opcion% -Intel -CRLF
 IF NOT %ERRORLEVEL%==0 (goto error)
 
-call "SetVersion_PIRO.bat" %nombre%
+call "SetVersion_H2L_MMX_SABBAT.bat" %nombre%
 RD /S /Q .\grabacion\%nombre%_%version%
 md .\grabacion\%nombre%_%version%
 

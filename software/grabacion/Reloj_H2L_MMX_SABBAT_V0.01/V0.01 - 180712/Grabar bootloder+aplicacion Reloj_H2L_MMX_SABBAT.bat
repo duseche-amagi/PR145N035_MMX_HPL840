@@ -6,7 +6,7 @@ set code=".\Reloj_H2L_MMX_SABBAT+bootloader_code.hex"
 set eeprom=".\Reloj_H2L_MMX_SABBAT+bootloader_eeprom.hex"											
 set micro=STM8S105x6																	
 set programaPC="c:\STVP\STVP_CmdLine.exe" 												
-TITLE Reloj_H2L_MMX_SABBAT V0.15													
+TITLE Reloj_H2L_MMX_SABBAT V0.01													
 :inicio																				
 cls																					
 color 08																				
