@@ -162,10 +162,10 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 		break;
 		case TURBO_H600:
 #ifndef  COMPILAR_SABBAT        
-        case DEFROST_H600:
+        case SABBAT_O_DEFROST_H600:
 #endif        
         
-#ifndef COMPILAR_HLB820
+#ifndef COMPILAR_HLB820 //#if !defined(COMPILAR_HLB820)&&!defined(COMPILAR_SINTURBO)
 		case ECO1_H600:
 		case ECO2_H600:
 #endif
@@ -200,10 +200,10 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 		case TURBO_HK:
         
 #ifndef  COMPILAR_SABBAT        
-        case DEFROST_HK:   
+        case SABBAT_O_DEFROST_HK:   
 #endif           
 		
-#ifndef COMPILAR_HLB820
+#ifndef COMPILAR_HLB820 //#if !defined(COMPILAR_HLB820)&&!defined(COMPILAR_SINTURBO)
 		case ECO1_HK:
 		case ECO2_HK:
 #endif

@@ -2709,7 +2709,7 @@ void ControlTemperaturaSabbatX(void)
 						}	
 					}
 					//if((!f_HydrocleanON)&&(EstadoReloj!=EstadoReloj_PIROLISIS)&&(FuncionCocinado!=DEFROST_H600)&&(FuncionCocinado!=DEFROST_HK))SetLED(LED_CALENTAMIENTO);
-					if((!f_HydrocleanON)&&(!f_PirolisisON)&&(FuncionCocinado!=DEFROST_H600)&&(FuncionCocinado!=DEFROST_HK))SetLED(LED_CALENTAMIENTO);
+					if((!f_HydrocleanON)&&(!f_PirolisisON)&&(FuncionCocinado!=SABBAT_O_DEFROST_H600)&&(FuncionCocinado!=SABBAT_O_DEFROST_HK))SetLED(LED_CALENTAMIENTO);
 				}
 			}
 		}
