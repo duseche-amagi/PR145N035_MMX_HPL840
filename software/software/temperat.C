@@ -78,7 +78,7 @@ int16_t HistoriaTemperaturaHorno[NUMERO_MEDIDAS_HORNO];
 
 //IMPORTANTE: LA COMPENSACIÓN NO PUEDE SER MENOS QUE -4 PORQUE CON CONSIGNA 250 NUNCA SE APAGARÍA (255-5=250)
 //IMPORTANTE: LA COMPENSACIÓN NO PUEDE SER MENOS QUE -4 PORQUE CON CONSIGNA 250 NUNCA SE APAGARÍA (255-5=250)
-#ifdef COMPILAR_HLB820
+#if (defined(COMPILAR_HLB820)||defined(COMPILAR_SINTURBO))
 	const uint8_t	Temperatura_TurboHK				[]={90,104,118,133,147,161,175,200,225};//B004
 	const int8_t	Compensacion_TurboHK			[]={-2+10,-1+10,0+10,1+10,2+10,3+10,4+10,5+10,6+10,7+10};//B004
 	
@@ -165,7 +165,7 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
         case SABBAT_O_DEFROST_H600:
 #endif        
         
-#ifndef COMPILAR_HLB820 //#if !defined(COMPILAR_HLB820)&&!defined(COMPILAR_SINTURBO)
+#if (!defined(COMPILAR_HLB820)&&!defined(COMPILAR_SINTURBO))
 		case ECO1_H600:
 		case ECO2_H600:
 #endif
@@ -175,7 +175,7 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 			while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_TurboH600[c-1]));
 			TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;
 		break;
-#ifdef COMPILAR_HLB820
+#if (defined(COMPILAR_HLB820)||defined(COMPILAR_SINTURBO))
 		case ECO1_H600:
 		case ECO2_H600:
 			c=sizeof(Compensacion_ECO_H600);
@@ -203,7 +203,7 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
         case SABBAT_O_DEFROST_HK:   
 #endif           
 		
-#ifndef COMPILAR_HLB820 //#if !defined(COMPILAR_HLB820)&&!defined(COMPILAR_SINTURBO)
+#if (!defined(COMPILAR_HLB820)&&!defined(COMPILAR_SINTURBO))
 		case ECO1_HK:
 		case ECO2_HK:
 #endif
@@ -213,7 +213,7 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 			while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_TurboHK[c-1]));
 			TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;
 		break;
-#ifdef COMPILAR_HLB820
+#if (defined(COMPILAR_HLB820)||defined(COMPILAR_SINTURBO))
 		case ECO1_HK:
 		case ECO2_HK:
 			c=sizeof(Compensacion_ECO_HK);
@@ -271,7 +271,7 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 	//TemperaturaHorno=HistoriaTemperaturaHorno[0];
 //////////////////////////////////////////////////////////////////////////
 //	VariacionTemperatura=0;
-#ifndef COMPILAR_HLB820 
+#if (!defined(COMPILAR_HLB820)&&!defined(COMPILAR_SINTURBO))
 	if(TemperaturaMinMedida>HistoriaTemperaturaHorno[0]){TemperaturaMinMedida=HistoriaTemperaturaHorno[0];VariacionTemperatura=0;}
     else{VariacionTemperatura=HistoriaTemperaturaHorno[0]-TemperaturaMinMedida;}
 //	VariacionTemperatura=HistoriaTemperaturaHorno[0]-TemperaturaMinMedida;

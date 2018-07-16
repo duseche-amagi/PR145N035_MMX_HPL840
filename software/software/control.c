@@ -154,7 +154,8 @@ uint8_t TimerPuertaCerradaReset;
 	uint8_t BloqueoPuerta;
 	_Bool f_PuertaBloqueada;
 	uint16_t RetardoDesconexionCalentamiento;
-#ifdef COMPILAR_HLB820
+//#ifdef COMPILAR_HLB820 
+#if (defined(COMPILAR_HLB820) || defined(COMPILAR_SINTURBO))
 	uint16_t TemperaturaPromedioHorno=0;
 #endif
 	uint8_t NumeroSumasTemperatura=0;
@@ -234,7 +235,8 @@ void IniEco(uint8_t modoeco)
 #ifdef COMPILAR_PIROLISIS
 	f_CambioFuncion=1;
 	f_PrimerCicloECOTerminado=0;
-	#ifdef COMPILAR_HLB820
+
+    #if (defined(COMPILAR_HLB820) || defined(COMPILAR_SINTURBO))
 		if		(TemperaturaConsignaHorno<150)									{TiempoECO_ON=35*60;TiempoECO_OFF=6*60;}
 		else if((TemperaturaConsignaHorno>=150)&&(TemperaturaConsignaHorno<165)){TiempoECO_ON=40*60;TiempoECO_OFF=19*60;}
 		else if((TemperaturaConsignaHorno>=165)&&(TemperaturaConsignaHorno<185)){TiempoECO_ON=35*60;TiempoECO_OFF=19*60;}
@@ -554,7 +556,8 @@ void ControlX(void)
 			TemperaturaConsignaHornoAnterior=TemperaturaConsignaHorno;
 			if(f_ModoECO_ON)
 			{
-#ifdef COMPILAR_HLB820				
+		
+#if (defined(COMPILAR_HLB820) || defined(COMPILAR_SINTURBO))
 			  	if		(TemperaturaConsignaHorno<150)									{if(!f_PrimerCicloECOTerminado){TiempoECO_ON=35*60;}TiempoECO_OFF=6*60;}
 				else if((TemperaturaConsignaHorno>=150)&&(TemperaturaConsignaHorno<165)){if(!f_PrimerCicloECOTerminado){TiempoECO_ON=40*60;}TiempoECO_OFF=19*60;}
 				else if((TemperaturaConsignaHorno>=165)&&(TemperaturaConsignaHorno<185)){if(!f_PrimerCicloECOTerminado){TiempoECO_ON=35*60;}TiempoECO_OFF=19*60;}
@@ -2226,7 +2229,8 @@ if(EstadoReloj!=NuevoEstadoReloj)
 	static uint8_t Histeresis;//histéreis del control de temperatura en grados*8, se reduce 1ºC cada 8 segundos
 	static uint16_t TimerInercia;//Para tener en cuenta lo que van a calentar las resistencias después de ser apagadas
 	static uint16_t TimerVariacionTemperatura;
-#ifdef COMPILAR_HLB820
+ 
+#if (defined(COMPILAR_HLB820)|| defined(COMPILAR_SINTURBO))
 	static uint16_t TemperaturaHornoAnterior[2];
 #endif
 	static uint16_t TemperaturaHornoInercia;
@@ -2275,7 +2279,8 @@ void ECOX(void)//ejecutar cada 1s
 		TimerInercia=0;
 		TimerVariacionTemperatura=0;
 		TimerSupresionPicoInicial=0;////U221-U222-U223-U224
-#ifdef COMPILAR_HLB820
+ 
+#if (defined(COMPILAR_HLB820)||defined(COMPILAR_SINTURBO))
 		TemperaturaHornoAnterior[0]=TemperaturaHorno;
 		TemperaturaHornoAnterior[1]=TemperaturaHorno;
 #endif
@@ -2283,8 +2288,9 @@ void ECOX(void)//ejecutar cada 1s
 		VariacionTemperatura=0;
 	}
 
-#ifdef COMPILAR_HLB820
-	#define TIEMPO_INCREMENTO_ESTATICO_HK	(4000/BASE_TIEMPOS)//B007
+
+#if (defined(COMPILAR_HLB820) || defined(COMPILAR_SINTURBO))	
+    #define TIEMPO_INCREMENTO_ESTATICO_HK	(4000/BASE_TIEMPOS)//B007
 	#define MAXIMA_SUPRESION_ESTATICO_HK	35				   //B007
 
 	#define MAXIMA_SUPRESION_CO2_HK	25
@@ -2411,7 +2417,8 @@ void ControlTemperaturaSabbatX(void)
 	void ControlTemperaturaX(void) 
 	{
 		uint8_t c;
-#ifndef COMPILAR_HLB820
+ 
+#if (!defined(COMPILAR_HLB820) && !defined(COMPILAR_SINTURBO))
 		if (f_ReleON)
 		{
 #ifdef COMPILAR_SABBAT        
@@ -2645,7 +2652,7 @@ void ControlTemperaturaSabbatX(void)
 //			}		
 //		}
 	    else{SupresionPicoInicial=0;}
-	#else   // CASO COMPILAR_HLB820 DEFINIDO
+	#else   // CASO COMPILAR_HLB820 DEFINIDO  Y PARA EL CASO COMPILAR_SINTURBO
 		if (f_ReleON)
 		{
 			if ((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK)||(TemperaturaConsignaHorno<50)){f_Calentando=0;}

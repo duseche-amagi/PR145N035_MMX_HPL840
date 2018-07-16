@@ -1,12 +1,12 @@
 @echo off																				 
-set nombre=Reloj_ETNA_HL_840																	
+set nombre=Reloj_ETNA_HPL_840																	
 set borrar=".\unlock.hex"																
-set option=".\Reloj_ETNA_HL_840+bootloader_Option.hex"											
-set code=".\Reloj_ETNA_HL_840+bootloader_code.hex"												
-set eeprom=".\Reloj_ETNA_HL_840+bootloader_eeprom.hex"											
+set option=".\Reloj_ETNA_HPL_840+bootloader_Option.hex"											
+set code=".\Reloj_ETNA_HPL_840+bootloader_code.hex"												
+set eeprom=".\Reloj_ETNA_HPL_840+bootloader_eeprom.hex"											
 set micro=STM8S105x6																	
 set programaPC="c:\STVP\STVP_CmdLine.exe" 												
-TITLE Reloj_ETNA_HL_840 V0.15													
+TITLE Reloj_ETNA_HPL_840 V0.01													
 :inicio																				
 cls																					
 color 08																				
