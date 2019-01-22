@@ -224,6 +224,7 @@ void ResetFuncionECO(void)
 }
 void IniEco(uint8_t modoeco)
 {
+    SOLO_SBT(CambioFuncion();)
 	f_ModoECO_ON=1;
 	NivelECO=modoeco;
 	TimerVisualizacion=TIMEOUT_VISUALIZACION_ECO;
@@ -281,23 +282,10 @@ void CambioFuncion(void)
 		f_PirolisisON=0;
 		f_PirolisisCancelada=1;
 	}
-  
-#ifdef COMPILAR_SABBAT
-    else if(NuevoEstadoEntradas==SABBAT_O_DEFROST_H600 ||  NuevoEstadoEntradas==SABBAT_O_DEFROST_HK)
-    {
-        NuevoEstadoReloj=EstadoReloj_SABBAT;
-        ResetControlTemperaturaSabbat();
-    } 
-#endif
-    
 	else
 	{
 #endif
-
-#ifdef COMPILAR_SABBAT
-        TimerOperacionSabbat=0;
-#endif        
-        
+       
 		f_PrimerCorte=0;
 #ifdef COMPILAR_PIROLISIS
 		f_PirolisisON=0;
@@ -312,6 +300,20 @@ void CambioFuncion(void)
       
 		EstadoReloj=NuevoEstadoReloj=EstadoReloj_NORMAL;
 		f_VisualizacionTiempoON=1;
+
+#ifdef COMPILAR_SABBAT
+        ResetFuncionECO();
+        ResetControlTemperaturaSabbat();
+
+        if(NuevoEstadoEntradas==SABBAT_O_DEFROST_H600 ||  NuevoEstadoEntradas==SABBAT_O_DEFROST_HK)
+        {
+            ResetProgramacionX();
+            EstadoEntradas=NuevoEstadoEntradas;
+            NuevoEstadoReloj=EstadoReloj_SABBAT;  
+        } 
+#endif
+        
+        
 #ifdef COMPILAR_PIROLISIS      
 		f_CambioFuncion=1;
 	}
@@ -873,8 +875,6 @@ void ControlX(void)
                     
                     if (NuevoEstadoEntradas==SABBAT_O_DEFROST_HK)
                     {    
-                        FuncionCocinado=SABBAT_O_DEFROST_HK;  
-                        NuevoEstadoReloj=EstadoReloj_SABBAT; 
                         CambioFuncion();
                     }
                     else
@@ -897,11 +897,8 @@ void ControlX(void)
                      #ifdef  COMPILAR_SABBAT 
                      if (NuevoEstadoEntradas==SABBAT_O_DEFROST_H600)
                      {
-                        FuncionCocinado=SABBAT_O_DEFROST_H600;  
-                        NuevoEstadoReloj=EstadoReloj_SABBAT;  
                         CambioFuncion();
                      }
-                      
                      else
                      {
                         ResetFuncionECO();
@@ -925,7 +922,7 @@ void ControlX(void)
 					if(f_TermicoON)
 					{
 #endif
-					IniEco(NIVEL_ECO1_HK);
+                    IniEco(NIVEL_ECO1_HK);
 #ifndef COMPILAR_PIROLISIS					
 					EstadoEntradas=NuevoEstadoEntradas;
 					TimerSeleccionFuncion=0;
@@ -1014,7 +1011,7 @@ void ControlX(void)
 			}
 			else if((NuevoEstadoEntradas==HORNO_OFF_H600)||(NuevoEstadoEntradas==HORNO_OFF_HK))
 			{
-						
+
 			}
 		}		
 	}
@@ -2341,7 +2338,8 @@ void ResetControlTemperaturaSabbat(void)
     TimerCalentamientoSabbatOFF =0;
     TimerDisplaySabbat = 3;
     f_AlcanzadaTemperaturaConsigna=0;
-    f_SabbatCalentando=0;
+    f_Calentando=0;
+    f_SabbatCalentando=1;
 }
 
 void StopCalentamientoSabbat(void)

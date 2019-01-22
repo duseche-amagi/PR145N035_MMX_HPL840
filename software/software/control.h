@@ -95,6 +95,7 @@ extern uint8_t EstadoEntradas;
     extern void IniCalentamientoSabbat(void);
     extern void Control1sSabbatX(void);
     extern void ControlTemperaturaSabbatX(void);
+    extern void CambioFuncion(void);
 #endif
 
 ////////////////////////////////
