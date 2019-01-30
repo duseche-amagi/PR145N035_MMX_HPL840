@@ -525,7 +525,11 @@ void ControlX(void)
 		TimerEsperaRepeticionBloqueo=0;
 	}
 
-
+#ifdef  COMPILAR_SABBAT
+    if(FuncionCocinado== SABBAT_O_DEFROST_H600 || FuncionCocinado==SABBAT_O_DEFROST_HK)
+        TemperaturaConsignaHorno= TEMPERATURA_CONSIGNA_SABBAT;
+    else
+#endif  
 	if(f_PirolisisON)		{TemperaturaConsignaHorno=485-50;					}
 	else if(f_HydrocleanON)	{TemperaturaConsignaHorno=250;						}
 	else					{TemperaturaConsignaHorno=LeeTemperaturaConsigna();	}
@@ -646,6 +650,16 @@ void ControlX(void)
 		else						 EstadoEntradas=NuevoEstadoEntradas=HORNO_OFF_HK;
 	}
 #endif	
+    
+    
+#ifdef COMPILAR_SABBAT
+    if( (EstadoEntradas==SABBAT_O_DEFROST_HK || EstadoEntradas== SABBAT_O_DEFROST_H600) &&  EstadoEntradas!= NuevoEstadoEntradas)
+        TemperaturaConsignaHornoAnterior=TemperaturaConsignaHorno=LeeTemperaturaConsigna();
+#endif
+    
+    
+    
+    
 	c=(HoraActual/60);
 	if(c<6)f_BajarLuminosidad=1;
 	else f_BajarLuminosidad=0;	
