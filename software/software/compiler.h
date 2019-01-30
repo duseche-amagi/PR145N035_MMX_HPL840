@@ -12,13 +12,13 @@
     defined(COMPILAR_3340615) \
 ))
 //                      Código      Conjunto        Denominación                        Nombre de la Configuración
-//      #define COMPILAR_3340602    //3340602      RELOJ TC_WH_H2L_FR_CH_MMX        // Reloj_H2L_MMX
-//      #define COMPILAR_3340603    //3340603      RELOJ TC_WH_HP2L 830_840MMX      // Reloj_H2L_MMX_Piro
-//      #define COMPILAR_3340604    //3340604      RELOJ TC-WH-KAG-MMX              // Reloj_H2L_MMX_B3
-//      #define COMPILAR_3340609    //3340609      RELOJ TC HL ETNA FR CR MMX       // Reloj_ETNA_HL_840
-//      #define COMPILAR_3340610    //3340610      RELOJ TC HLP ETNA FR CR MMX      // Reloj_ETNA_HPL_840
-//      #define COMPILAR_3340611    //3340611      RELOJ TC_HLP_FR_CR_SinTURBO_MMX  // Reloj_HLB822P
-      #define COMPILAR_3340615    //3340615      RELOJ TC_WH_HLPSABBAT_FR_CR_MMX  // Reloj_H2L_MMX_SABBAT
+//		#define COMPILAR_3340602    //3340602      RELOJ TC_WH_H2L_FR_CH_MMX        // Reloj_H2L_MMX
+//		#define COMPILAR_3340603    //3340603      RELOJ TC_WH_HP2L 830_840MMX      // Reloj_H2L_MMX_Piro
+//		#define COMPILAR_3340604    //3340604      RELOJ TC-WH-KAG-MMX              // Reloj_H2L_MMX_B3
+//		#define COMPILAR_3340609    //3340609      RELOJ TC HL ETNA FR CR MMX       // Reloj_ETNA_HL_840
+//		#define COMPILAR_3340610    //3340610      RELOJ TC HLP ETNA FR CR MMX      // Reloj_ETNA_HPL_840
+//		#define COMPILAR_3340611    //3340611      RELOJ TC_HLP_FR_CR_SinTURBO_MMX  // Reloj_HLB822P
+		#define COMPILAR_3340615    //3340615      RELOJ TC_WH_HLPSABBAT_FR_CR_MMX  // Reloj_H2L_MMX_SABBAT
 #endif
 
 //€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
