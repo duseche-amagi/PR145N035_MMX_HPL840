@@ -710,6 +710,7 @@ void ControlX(void)
 		if(ENTRADA_SELECCION_CAVIDAD)NuevoEstadoEntradas=HORNO_OFF_H600;
 		else						 NuevoEstadoEntradas=HORNO_OFF_HK;
 	}
+#endif        
 #endif
 	if(f_HoraNoValida)
 	{
@@ -2495,7 +2496,6 @@ if(EstadoReloj!=NuevoEstadoReloj)
 			f_PausaTouchRefrigeracionAnterior=f_PausaTouchRefrigeracion;
 		}
 #endif    
-#endif
 #endif
 }
 
