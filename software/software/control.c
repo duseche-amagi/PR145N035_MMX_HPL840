@@ -1677,7 +1677,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
                                             }
 #else
 						if(FuncionReloj>0)FuncionReloj--;
-						else	
+						else FuncionReloj=3;	
 #endif	
 					}
 #else
