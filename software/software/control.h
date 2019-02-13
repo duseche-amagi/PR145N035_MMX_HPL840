@@ -48,12 +48,9 @@ extern uint8_t EstadoEntradas;
 #ifdef COMPILAR_PIROLISIS
 // BITS DE SELECCIÓN                    BX43X21XX 
 	#define	HORNO_OFF_H600 	            B01101100
-#ifdef COMPILAR_SABBAT
-    #define	SABBAT_O_DEFROST_H600       B01101000
-#endif
-#ifdef COMPILAR_CHEF
-    #define     CHEF_H600                   B01101000
-#endif
+
+    #define	SABBAT_DEFROST_O_CHEF_H600       B01101000
+
 	#define	ESTATICO_H600 	            B01100100
 	#define	TURBO_H600 		            B01100000
 	#define	HYDROCLEAN_H600	            B01001100
@@ -61,12 +58,9 @@ extern uint8_t EstadoEntradas;
 	#define	ECO2_H600		            B01000100
 	#define	PIRO_H600 		            B01000000
 	#define	HORNO_OFF_HK 	            B00101100
-#ifdef COMPILAR_SABBAT
-	#define	SABBAT_O_DEFROST_HK 		B00101000
-#endif
-#ifdef COMPILAR_CHEF
-    #define     CHEF_HK                         B00101000
-#endif 
+
+	#define	SABBAT_DEFROST_O_CHEF_HK 		B00101000
+
 	#define	ESTATICO_HK 	            B00100100
 	#define	TURBO_HK 		            B00100000
 	#define	HYDROCLEAN_HK 	            B00001100

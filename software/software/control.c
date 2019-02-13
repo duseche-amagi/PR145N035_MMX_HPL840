@@ -360,7 +360,7 @@ void CambioFuncion(void)
         ResetFuncionECO();
         ResetControlTemperaturaSabbat();
 
-        if(NuevoEstadoEntradas==SABBAT_O_DEFROST_H600 ||  NuevoEstadoEntradas==SABBAT_O_DEFROST_HK)
+        if(NuevoEstadoEntradas==SABBAT_DEFROST_O_CHEF_H600 ||  NuevoEstadoEntradas==SABBAT_DEFROST_O_CHEF_HK)
         {
             ResetProgramacionX();
             EstadoEntradas=NuevoEstadoEntradas;
@@ -371,7 +371,7 @@ void CambioFuncion(void)
 #ifdef COMPILAR_CHEF
         ResetFuncionECO();       
 
-        if(NuevoEstadoEntradas==CHEF_H600 ||  NuevoEstadoEntradas==CHEF_HK)
+        if(NuevoEstadoEntradas==SABBAT_DEFROST_O_CHEF_H600 ||  NuevoEstadoEntradas==SABBAT_DEFROST_O_CHEF_HK)
         {
             ResetProgramacionX();
             EstadoEntradas=NuevoEstadoEntradas;
@@ -594,7 +594,7 @@ void ControlX(void)
 	}
 
 #ifdef  COMPILAR_SABBAT
-    if(FuncionCocinado== SABBAT_O_DEFROST_H600 || FuncionCocinado==SABBAT_O_DEFROST_HK)
+    if(FuncionCocinado== SABBAT_DEFROST_O_CHEF_H600 || FuncionCocinado==SABBAT_DEFROST_O_CHEF_HK)
         TemperaturaConsignaHorno= TEMPERATURA_CONSIGNA_SABBAT;
     else
 #endif  
@@ -618,7 +618,7 @@ void ControlX(void)
 				RetardoDesconexionCalentamiento=0;
 #ifndef COMPILAR_CHEF				
 			if(!f_PirolisisON && !f_FinPirolisis && !f_HydrocleanON &&(TemperaturaConsignaHorno>=50)&&
-                (FuncionCocinado!=SABBAT_O_DEFROST_H600)&&(FuncionCocinado!=SABBAT_O_DEFROST_HK))
+                (FuncionCocinado!=SABBAT_DEFROST_O_CHEF_H600)&&(FuncionCocinado!=SABBAT_DEFROST_O_CHEF_HK))
 			{
 
 				f_VisualizacionTemperatura=1;TimerVisualizacion=TIMEOUT_VISUALIZACION_TEMPERATURA;
@@ -715,16 +715,16 @@ void ControlX(void)
 		else						 NuevoEstadoEntradas=HORNO_OFF_HK;
 	}
 #endif        
-#endif
+
 	if(f_HoraNoValida)
 	{
 		if(ENTRADA_SELECCION_CAVIDAD)EstadoEntradas=NuevoEstadoEntradas=HORNO_OFF_H600;
 		else						 EstadoEntradas=NuevoEstadoEntradas=HORNO_OFF_HK;
 
 	}
-#endif	
+#endif
 #ifdef COMPILAR_SABBAT
-    if( (EstadoEntradas==SABBAT_O_DEFROST_HK || EstadoEntradas== SABBAT_O_DEFROST_H600) &&  EstadoEntradas!= NuevoEstadoEntradas)
+    if( (EstadoEntradas==SABBAT_DEFROST_O_CHEF_HK || EstadoEntradas== SABBAT_DEFROST_O_CHEF_H600) &&  EstadoEntradas!= NuevoEstadoEntradas)
         TemperaturaConsignaHornoAnterior=TemperaturaConsignaHorno=LeeTemperaturaConsigna();
 #endif
 	c=(HoraActual/60);
@@ -963,18 +963,13 @@ void ControlX(void)
 					ResetFuncionECO();
 					CambioFuncion();					
 				}
-#ifndef COMPILAR_CHEF
 				else if((NuevoEstadoEntradas==TURBO_HK)|| 
-                 (NuevoEstadoEntradas==SABBAT_O_DEFROST_HK))//TURBO HK       
-#else
-                                else if((NuevoEstadoEntradas==TURBO_HK)|| 
-                 (NuevoEstadoEntradas==CHEF_HK))
-#endif
+                 (NuevoEstadoEntradas==SABBAT_DEFROST_O_CHEF_HK))//TURBO HK       
 				{		
                     
                     #ifdef  COMPILAR_SABBAT 
                     
-                    if (NuevoEstadoEntradas==SABBAT_O_DEFROST_HK)
+                    if (NuevoEstadoEntradas==SABBAT_DEFROST_O_CHEF_HK)
                     {    
                         CambioFuncion();
                     }
@@ -992,16 +987,11 @@ void ControlX(void)
                         else f_EditandoAviso=0;
                     #endif
 				}
-#ifndef COMPILAR_CHEF
 				else if((NuevoEstadoEntradas==TURBO_H600)||
-                 (NuevoEstadoEntradas==SABBAT_O_DEFROST_H600))//TURBO H600       
-#else
-                                else if((NuevoEstadoEntradas==TURBO_H600)||
-                 (NuevoEstadoEntradas==CHEF_H600))//TURBO H600
-#endif
+                 (NuevoEstadoEntradas==SABBAT_DEFROST_O_CHEF_H600))//TURBO H600       
 				{	   
                      #ifdef  COMPILAR_SABBAT 
-                     if (NuevoEstadoEntradas==SABBAT_O_DEFROST_H600)
+                     if (NuevoEstadoEntradas==SABBAT_DEFROST_O_CHEF_H600)
                      {
                         CambioFuncion();
                      }
@@ -1117,7 +1107,7 @@ void ControlX(void)
 				TimerSeleccionFuncion=0;
 #endif
 			}
-			else if((NuevoEstadoEntradas==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK)
+			else if((NuevoEstadoEntradas==HORNO_OFF_H600)||(NuevoEstadoEntradas==HORNO_OFF_HK)
 #ifdef COMPILAR_GAS
                                 ||(NuevoEstadoEntradas==HORNO_OFF_GAS)
 #endif
@@ -1133,7 +1123,7 @@ void ControlX(void)
 #endif
 	
 #ifdef COMPILAR_SABBAT    
-    if((TimerDisplaySabbat>0 && (FuncionCocinado == SABBAT_O_DEFROST_H600 || FuncionCocinado == SABBAT_O_DEFROST_HK)) || (FuncionCocinado != SABBAT_O_DEFROST_H600 &&  FuncionCocinado != SABBAT_O_DEFROST_HK))
+    if((TimerDisplaySabbat>0 && (FuncionCocinado == SABBAT_DEFROST_O_CHEF_H600 || FuncionCocinado == SABBAT_DEFROST_O_CHEF_HK)) || (FuncionCocinado != SABBAT_DEFROST_O_CHEF_H600 &&  FuncionCocinado != SABBAT_DEFROST_O_CHEF_HK))
 #endif
         
     if((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)
@@ -1448,8 +1438,8 @@ if(EstadoReloj!=NuevoEstadoReloj)
                                                     f_BeepAviso = 1;
                                                     f_rn = 1;
                                                     PasosChef = 5;
-                                                    if (FuncionCocinado==TURBO_H600) NuevoEstadoEntradas=CHEF_H600;
-                                                    else if (FuncionCocinado==TURBO_HK) NuevoEstadoEntradas=CHEF_HK;
+                                                    if (FuncionCocinado==TURBO_H600) NuevoEstadoEntradas=SABBAT_DEFROST_O_CHEF_H600;
+                                                    else if (FuncionCocinado==TURBO_HK) NuevoEstadoEntradas=SABBAT_DEFROST_O_CHEF_HK;
                                                     CambioFuncion();                                                    
                                                 }
                                         }
@@ -1499,16 +1489,10 @@ if(EstadoReloj!=NuevoEstadoReloj)
 				f_Punto=1;
 				f_PuntoIntermitente=1;
 #ifdef COMPILAR_PIROLISIS
-#ifndef COMPILAR_CHEF
 				if(((FuncionCocinado==ESTATICO_HK)||(FuncionCocinado==ESTATICO_H600)||(FuncionCocinado==TURBO_HK)||
-                (FuncionCocinado==SABBAT_O_DEFROST_HK)||(FuncionCocinado==TURBO_H600)||(FuncionCocinado==SABBAT_O_DEFROST_H600)||
+                (FuncionCocinado==SABBAT_DEFROST_O_CHEF_HK)||(FuncionCocinado==TURBO_H600)||(FuncionCocinado==SABBAT_DEFROST_O_CHEF_H600)||
 				(FuncionCocinado==ECO1_H600)||(FuncionCocinado==ECO1_HK)||(FuncionCocinado==ECO2_H600)||(FuncionCocinado==ECO2_HK)) && f_VisualizacionTiempoON)
-#else
-                                if(((FuncionCocinado==ESTATICO_HK)||(FuncionCocinado==ESTATICO_H600)||(FuncionCocinado==TURBO_HK)||
-                (FuncionCocinado==CHEF_HK)||(FuncionCocinado==TURBO_H600)||(FuncionCocinado==CHEF_H600)||
-				(FuncionCocinado==ECO1_H600)||(FuncionCocinado==ECO1_HK)||(FuncionCocinado==ECO2_H600)||(FuncionCocinado==ECO2_HK)) && f_VisualizacionTiempoON)
-#endif
-                
+               
 #else
                 if((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)
 #ifdef COMPILAR_GAS
@@ -1525,13 +1509,16 @@ if(EstadoReloj!=NuevoEstadoReloj)
 					else{DisplayHHMM(TimerContadorTiempoON/60,HORA_FIJA);}
 				}
 				else
-                                {
+#ifdef COMPILAR_CHEF
+                {
+#endif
 					DisplayHHMM(HoraActual,HORA_FIJA);
 #ifdef COMPILAR_CHEF
-                                        //f_hot = 0;
-                                        ClrLED(LED_CHEF);
+                    //f_hot = 0;
+                    ClrLED(LED_CHEF); 
+                }
 #endif
-                                }
+                               
 #ifndef COMPILAR_PIROLISIS
 				if(Teclado==TECLA_OK)
 					TimerTestRefrigeracion=(5000/BASE_TIEMPOS);
@@ -1565,7 +1552,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #ifdef COMPILAR_PIROLISIS
 #ifndef COMPILAR_CHEF
 			if((Teclado==TECLA_OK)&&(TemperaturaConsignaHorno>=50)&&(FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)&&
-            (FuncionCocinado!=SABBAT_O_DEFROST_H600)&&(FuncionCocinado!=SABBAT_O_DEFROST_HK))
+            (FuncionCocinado!=SABBAT_DEFROST_O_CHEF_H600)&&(FuncionCocinado!=SABBAT_DEFROST_O_CHEF_HK))
 			{
 				f_VisualizacionTemperatura=1;TimerVisualizacion=TIMEOUT_VISUALIZACION_TEMPERATURA;
 				IniBeepCorto();	
@@ -2378,8 +2365,8 @@ if(EstadoReloj!=NuevoEstadoReloj)
                       PrecalentamientoChef();
                     break;
                     case 4:
-                      if (FuncionCocinado==CHEF_H600) NuevoEstadoEntradas=TURBO_H600;
-                      else if (FuncionCocinado==CHEF_HK) NuevoEstadoEntradas=TURBO_HK;
+                      if (FuncionCocinado==SABBAT_DEFROST_O_CHEF_H600) NuevoEstadoEntradas=TURBO_H600;
+                      else if (FuncionCocinado==SABBAT_DEFROST_O_CHEF_HK) NuevoEstadoEntradas=TURBO_HK;
                       CambioFuncion();                      
                     break;
                     case 5:
@@ -2504,6 +2491,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 			f_PausaTouchRefrigeracionAnterior=f_PausaTouchRefrigeracion;
 		}
 #endif    
+#endif
 }
 
 //**************************************************************************************//
@@ -2968,7 +2956,7 @@ void NotificacionVolteo(void)
 		if (f_ReleON)
 		{
 #ifdef COMPILAR_SABBAT        
-            if((FuncionCocinado==SABBAT_O_DEFROST_H600)||(FuncionCocinado==SABBAT_O_DEFROST_HK))
+            if((FuncionCocinado==SABBAT_DEFROST_O_CHEF_H600)||(FuncionCocinado==SABBAT_DEFROST_O_CHEF_HK))
             {   
                 ControlTemperaturaSabbatX();
             }
@@ -3024,11 +3012,9 @@ void NotificacionVolteo(void)
 						}	
 				 	}
                     if((!f_HydrocleanON)&&(!f_PirolisisON)
-#ifndef COMPILAR_CHEF
-                    &&(FuncionCocinado!=SABBAT_O_DEFROST_H600)&&(FuncionCocinado!=SABBAT_O_DEFROST_HK) // No se activa el LED de calentamiento en Sabbat o Defrost
-#else
-                    &&(FuncionCocinado!=CHEF_H600)&&(FuncionCocinado!=CHEF_HK)
-#endif
+
+                    &&(FuncionCocinado!=SABBAT_DEFROST_O_CHEF_H600)&&(FuncionCocinado!=SABBAT_DEFROST_O_CHEF_HK) // No se activa el LED de calentamiento en Sabbat o Defrost
+                        //OJO: En cheff no se debe prender??
                     )SetLED(LED_CALENTAMIENTO);
 				}
 			}
@@ -3265,7 +3251,7 @@ void NotificacionVolteo(void)
 						}	
 					}
 					//if((!f_HydrocleanON)&&(EstadoReloj!=EstadoReloj_PIROLISIS)&&(FuncionCocinado!=DEFROST_H600)&&(FuncionCocinado!=DEFROST_HK))SetLED(LED_CALENTAMIENTO);
-					if((!f_HydrocleanON)&&(!f_PirolisisON)&&(FuncionCocinado!=SABBAT_O_DEFROST_H600)&&(FuncionCocinado!=SABBAT_O_DEFROST_HK))SetLED(LED_CALENTAMIENTO);
+					if((!f_HydrocleanON)&&(!f_PirolisisON)&&(FuncionCocinado!=SABBAT_DEFROST_O_CHEF_H600)&&(FuncionCocinado!=SABBAT_DEFROST_O_CHEF_HK))SetLED(LED_CALENTAMIENTO);
 				}
 			}
 		}

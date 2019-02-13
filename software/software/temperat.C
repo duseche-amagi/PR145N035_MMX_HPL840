@@ -162,11 +162,7 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 		break;
 		case TURBO_H600:
 #ifndef  COMPILAR_SABBAT
-#ifndef COMPILAR_CHEF
-        case SABBAT_O_DEFROST_H600:
-#else
-        case CHEF_H600:
-#endif
+        case SABBAT_DEFROST_O_CHEF_H600:
 #endif        
         
 #if (!defined(COMPILAR_HLB820)&&!defined(COMPILAR_SINTURBO))
@@ -204,11 +200,7 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 		case TURBO_HK:
         
 #ifndef  COMPILAR_SABBAT
-#ifndef COMPILAR_CHEF
-        case SABBAT_O_DEFROST_HK:
-#else
-        case CHEF_HK:
-#endif
+        case SABBAT_DEFROST_O_CHEF_HK:
 #endif           
 		
 #if (!defined(COMPILAR_HLB820)&&!defined(COMPILAR_SINTURBO))
@@ -232,8 +224,8 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 #endif
         
 #ifdef  COMPILAR_SABBAT
-		case SABBAT_O_DEFROST_H600:
-		case SABBAT_O_DEFROST_HK:
+		case SABBAT_DEFROST_O_CHEF_H600:
+		case SABBAT_DEFROST_O_CHEF_HK:
             c=sizeof(CompensacionSoleraSabbat);
 			do compensacion=CompensacionSoleraSabbat[--c];
 			while((c>0)&&(HistoriaTemperaturaHorno[0]<TemperaturaSoleraSabbat[c-1]));
