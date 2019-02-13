@@ -17,7 +17,7 @@
 	#include "temperat.h"
 #else
   #include "io.h"
-#endif
+#endif 
 #ifdef COMPILAR_CHEF
 #include "micro.h"
 #endif
@@ -38,7 +38,7 @@
 
 #ifdef COMPILAR_SABBAT
     #define	EstadoReloj_SABBAT              12
-#endif
+#endif 
 
 #ifdef COMPILAR_CHEF
     #define     EstadoReloj_CHEF                13
@@ -367,7 +367,7 @@ void CambioFuncion(void)
             NuevoEstadoReloj=EstadoReloj_SABBAT;  
         } 
 #endif
-
+        
 #ifdef COMPILAR_CHEF
         ResetFuncionECO();       
 
@@ -593,7 +593,11 @@ void ControlX(void)
 		TimerEsperaRepeticionBloqueo=0;
 	}
 
-
+#ifdef  COMPILAR_SABBAT
+    if(FuncionCocinado== SABBAT_O_DEFROST_H600 || FuncionCocinado==SABBAT_O_DEFROST_HK)
+        TemperaturaConsignaHorno= TEMPERATURA_CONSIGNA_SABBAT;
+    else
+#endif  
 	if(f_PirolisisON)		{TemperaturaConsignaHorno=485-50;					}
 	else if(f_HydrocleanON)	{TemperaturaConsignaHorno=250;						}
 	else					{TemperaturaConsignaHorno=LeeTemperaturaConsigna();	}
@@ -717,7 +721,12 @@ void ControlX(void)
 		if(ENTRADA_SELECCION_CAVIDAD)EstadoEntradas=NuevoEstadoEntradas=HORNO_OFF_H600;
 		else						 EstadoEntradas=NuevoEstadoEntradas=HORNO_OFF_HK;
 
-	}	
+	}
+#endif	
+#ifdef COMPILAR_SABBAT
+    if( (EstadoEntradas==SABBAT_O_DEFROST_HK || EstadoEntradas== SABBAT_O_DEFROST_H600) &&  EstadoEntradas!= NuevoEstadoEntradas)
+        TemperaturaConsignaHornoAnterior=TemperaturaConsignaHorno=LeeTemperaturaConsigna();
+#endif
 	c=(HoraActual/60);
 	if(c<6)f_BajarLuminosidad=1;
 	else f_BajarLuminosidad=0;	
@@ -956,7 +965,7 @@ void ControlX(void)
 				}
 #ifndef COMPILAR_CHEF
 				else if((NuevoEstadoEntradas==TURBO_HK)|| 
-                 (NuevoEstadoEntradas==SABBAT_O_DEFROST_HK))//TURBO HK
+                 (NuevoEstadoEntradas==SABBAT_O_DEFROST_HK))//TURBO HK       
 #else
                                 else if((NuevoEstadoEntradas==TURBO_HK)|| 
                  (NuevoEstadoEntradas==CHEF_HK))
@@ -985,7 +994,7 @@ void ControlX(void)
 				}
 #ifndef COMPILAR_CHEF
 				else if((NuevoEstadoEntradas==TURBO_H600)||
-                 (NuevoEstadoEntradas==SABBAT_O_DEFROST_H600))//TURBO H600
+                 (NuevoEstadoEntradas==SABBAT_O_DEFROST_H600))//TURBO H600       
 #else
                                 else if((NuevoEstadoEntradas==TURBO_H600)||
                  (NuevoEstadoEntradas==CHEF_H600))//TURBO H600
@@ -1296,7 +1305,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 		case EstadoReloj_CAMBIO_HORA:
 #ifdef COMPILAR_PIROLISIS
 		 if(!f_EsperaPasoPorOFF)
-                 {
+         {
 #endif
 			if (Teclado==TECLA_MAS)
 			{
@@ -1344,7 +1353,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 				IniBeepOK();
 			}
 #ifdef COMPILAR_PIROLISIS
-                 }
+			}
 #endif
 			break;
 //////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1451,8 +1460,8 @@ if(EstadoReloj!=NuevoEstadoReloj)
                                         if (!f_hot)
                                         {                                            
 #endif
-                                            if(f_DisplayIntermitente1s)
-                                                  SetLED(LED_DURACION);
+					if(f_DisplayIntermitente1s)
+						SetLED(LED_DURACION);	
 #ifdef COMPILAR_CHEF
                                         }
                                         else
@@ -1545,7 +1554,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 					SetLED(LED_AVISADOR);
 			}
 
-                        if((Teclado==TECLA_MAS) || (Teclado==TECLA_MENOS))
+			if((Teclado==TECLA_MAS) || (Teclado==TECLA_MENOS))
 			{
 				NuevoEstadoReloj=EstadoReloj_SELECCION_FUNCION;
 				TimerReloj=(4000/BASE_TIEMPOS);
@@ -1592,7 +1601,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #endif
 			if(Teclado==TECLA_MAS)
 			{	
-#ifdef COMPILAR_PIROLISIS
+#ifdef COMPILAR_PIROLISIS				
 #ifndef COMPILAR_CHEF
 				if(f_HydrocleanON || f_FinHydroClean || f_PirolisisON || f_FinPirolisis){FuncionReloj=FUNCION_AVISADOR;}
 #else
@@ -1659,15 +1668,16 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #ifdef COMPILAR_CHEF
                                             if(!f_hot)
                                             {
-#endif
 						if(FuncionReloj<3)FuncionReloj++;
 						else			  FuncionReloj=0;
-#ifdef COMPILAR_CHEF
                                             }
                                             else
                                             {
                                                 FuncionReloj=FUNCION_AVISADOR;
                                             }
+#else
+						if(FuncionReloj>0)FuncionReloj--;
+						else	
 #endif	
 					}
 #else
@@ -1692,7 +1702,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 			{
 				TimerReloj=(4000/BASE_TIEMPOS);
 				if (FuncionReloj==FUNCION_AVISADOR)		NuevoEstadoReloj=EstadoReloj_AVISADOR;
-                                if (FuncionReloj==FUNCION_DURACION)		NuevoEstadoReloj=EstadoReloj_PROGRAMACION_DURACION; 
+				if (FuncionReloj==FUNCION_DURACION)		NuevoEstadoReloj=EstadoReloj_PROGRAMACION_DURACION;
 				if (FuncionReloj==FUNCION_HORA_FIN)		NuevoEstadoReloj=EstadoReloj_PROGRAMACION_FIN;
 				if (FuncionReloj==FUNCION_CAMBIO_HORA)	NuevoEstadoReloj=EstadoReloj_CAMBIO_HORA;
 #ifdef COMPILAR_PIROLISIS
@@ -2150,9 +2160,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 			  		if(f_DisplayIntermitente1s)
 						SetLED(LED_HYDROCLEAN);
 				}
-#ifdef COMPILAR_GAS
-                                
-#endif
+
 			}
 			else
 			{
@@ -2496,7 +2504,6 @@ if(EstadoReloj!=NuevoEstadoReloj)
 			f_PausaTouchRefrigeracionAnterior=f_PausaTouchRefrigeracion;
 		}
 #endif    
-#endif
 }
 
 //**************************************************************************************//
@@ -2777,7 +2784,7 @@ void SeleccionarProgramaChef(uint8_t tecla)
             case 8: DisplayDigito7Segmentos(DISPLAY_DECENAS,CARACTER_8); ProgramaPeso = TablaRecetas[8].id; break;
             case 9: DisplayDigito7Segmentos(DISPLAY_DECENAS,CARACTER_9); ProgramaPeso = TablaRecetas[9].id; break;
         }
-        
+    
     }
     if ((tecla == TECLA_MAS))
     {
@@ -3439,7 +3446,7 @@ void Control1sX(void)
 {
 #ifdef COMPILAR_SABBAT
     Control1sSabbatX();
-#endif
+#endif    
 #ifdef COMPILAR_CHEF
     Control1sChefX();
 #endif    

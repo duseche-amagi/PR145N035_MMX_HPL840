@@ -1594,7 +1594,7 @@
     </settings>
   </configuration>
   <configuration>
-    <name>Reloj_H2L_MMX</name>
+    <name>3340602_Reloj_H2L_MMX</name>
     <toolchain>
       <name>STM8</name>
     </toolchain>
@@ -2391,7 +2391,7 @@
     </settings>
   </configuration>
   <configuration>
-    <name>Reloj_H2L_MMX_PIRO</name>
+    <name>3340603_Reloj_H2L_MMX_PIRO</name>
     <toolchain>
       <name>STM8</name>
     </toolchain>
@@ -3188,7 +3188,7 @@
     </settings>
   </configuration>
   <configuration>
-    <name>Reloj_H2L_MMX_B3</name>
+    <name>3340604_Reloj_H2L_MMX_B3</name>
     <toolchain>
       <name>STM8</name>
     </toolchain>
@@ -3985,7 +3985,7 @@
     </settings>
   </configuration>
   <configuration>
-    <name>Reloj_ETNA_HPL_840</name>
+    <name>3340610_Reloj_ETNA_HPL_840</name>
     <toolchain>
       <name>STM8</name>
     </toolchain>
@@ -4782,7 +4782,7 @@
     </settings>
   </configuration>
   <configuration>
-    <name>Reloj_ETNA_HL_840</name>
+    <name>3340609_Reloj_ETNA_HL_840</name>
     <toolchain>
       <name>STM8</name>
     </toolchain>
@@ -5579,7 +5579,7 @@
     </settings>
   </configuration>
   <configuration>
-    <name>Reloj_HLB822P</name>
+    <name>3340611_Reloj_HLB822P</name>
     <toolchain>
       <name>STM8</name>
     </toolchain>
@@ -6376,7 +6376,7 @@
     </settings>
   </configuration>
   <configuration>
-    <name>Reloj_H2L_MMX_SABBAT</name>
+    <name>3340615_Reloj_H2L_MMX_SABBAT</name>
     <toolchain>
       <name>STM8</name>
     </toolchain>
@@ -7173,7 +7173,7 @@
     </settings>
   </configuration>
   <configuration>
-    <name>Reloj_HL_840P_CHEF_MMX</name>
+    <name>3340616_Reloj_HL_840P_CHEF_MMX</name>
     <toolchain>
       <name>STM8</name>
     </toolchain>
@@ -7205,15 +7205,15 @@
         </option>
         <option>
           <name>ExePath</name>
-          <state>Reloj_HL_840P_CHEF_MMX\Exe</state>
+          <state>3340616_Reloj_HL_840P_CHEF_MMX\Exe</state>
         </option>
         <option>
           <name>ObjPath</name>
-          <state>Reloj_HL_840P_CHEF_MMX\Obj</state>
+          <state>3340616_Reloj_HL_840P_CHEF_MMX\Obj</state>
         </option>
         <option>
           <name>ListPath</name>
-          <state>Reloj_HL_840P_CHEF_MMX\List</state>
+          <state>3340616_Reloj_HL_840P_CHEF_MMX\List</state>
         </option>
         <option>
           <name>GenRuntimeLibSelect</name>
@@ -7970,7 +7970,7 @@
     </settings>
   </configuration>
   <configuration>
-    <name>Reloj_TC_WH_HL_FR_CR_GAS_MMX</name>
+    <name>33406XX_Reloj_TC_WH_HL_FR_CR_GAS_MMX</name>
     <toolchain>
       <name>STM8</name>
     </toolchain>
@@ -8002,15 +8002,15 @@
         </option>
         <option>
           <name>ExePath</name>
-          <state>Reloj_TC_WH_HL_FR_CR_GAS_MMX\Exe</state>
+          <state>33406XX_Reloj_TC_WH_HL_FR_CR_GAS_MMX\Exe</state>
         </option>
         <option>
           <name>ObjPath</name>
-          <state>Reloj_TC_WH_HL_FR_CR_GAS_MMX\Obj</state>
+          <state>33406XX_Reloj_TC_WH_HL_FR_CR_GAS_MMX\Obj</state>
         </option>
         <option>
           <name>ListPath</name>
-          <state>Reloj_TC_WH_HL_FR_CR_GAS_MMX\List</state>
+          <state>33406XX_Reloj_TC_WH_HL_FR_CR_GAS_MMX\List</state>
         </option>
         <option>
           <name>GenRuntimeLibSelect</name>
@@ -8776,15 +8776,15 @@
       <excluded>
         <configuration>Debug</configuration>
         <configuration>Release</configuration>
-        <configuration>Reloj_H2L_MMX</configuration>
-        <configuration>Reloj_H2L_MMX_PIRO</configuration>
-        <configuration>Reloj_H2L_MMX_B3</configuration>
-        <configuration>Reloj_ETNA_HPL_840</configuration>
-        <configuration>Reloj_ETNA_HL_840</configuration>
-        <configuration>Reloj_HLB822P</configuration>
-        <configuration>Reloj_H2L_MMX_SABBAT</configuration>
-        <configuration>Reloj_HL_840P_CHEF_MMX</configuration>
-        <configuration>Reloj_TC_WH_HL_FR_CR_GAS_MMX</configuration>
+        <configuration>3340602_Reloj_H2L_MMX</configuration>
+        <configuration>3340603_Reloj_H2L_MMX_PIRO</configuration>
+        <configuration>3340604_Reloj_H2L_MMX_B3</configuration>
+        <configuration>3340610_Reloj_ETNA_HPL_840</configuration>
+        <configuration>3340609_Reloj_ETNA_HL_840</configuration>
+        <configuration>3340611_Reloj_HLB822P</configuration>
+        <configuration>3340615_Reloj_H2L_MMX_SABBAT</configuration>
+        <configuration>3340616_Reloj_HL_840P_CHEF_MMX</configuration>
+        <configuration>33406XX_Reloj_TC_WH_HL_FR_CR_GAS_MMX</configuration>
       </excluded>
     </file>
     <file>
@@ -8793,15 +8793,15 @@
     <file>
       <name>$PROJ_DIR$\..\STM8S_StdPeriph_Driver\src\stm8s_beep.c</name>
       <excluded>
-        <configuration>Reloj_H2L_MMX</configuration>
-        <configuration>Reloj_H2L_MMX_PIRO</configuration>
-        <configuration>Reloj_H2L_MMX_B3</configuration>
-        <configuration>Reloj_ETNA_HPL_840</configuration>
-        <configuration>Reloj_ETNA_HL_840</configuration>
-        <configuration>Reloj_HLB822P</configuration>
-        <configuration>Reloj_H2L_MMX_SABBAT</configuration>
-        <configuration>Reloj_HL_840P_CHEF_MMX</configuration>
-        <configuration>Reloj_TC_WH_HL_FR_CR_GAS_MMX</configuration>
+        <configuration>3340602_Reloj_H2L_MMX</configuration>
+        <configuration>3340603_Reloj_H2L_MMX_PIRO</configuration>
+        <configuration>3340604_Reloj_H2L_MMX_B3</configuration>
+        <configuration>3340610_Reloj_ETNA_HPL_840</configuration>
+        <configuration>3340609_Reloj_ETNA_HL_840</configuration>
+        <configuration>3340611_Reloj_HLB822P</configuration>
+        <configuration>3340615_Reloj_H2L_MMX_SABBAT</configuration>
+        <configuration>3340616_Reloj_HL_840P_CHEF_MMX</configuration>
+        <configuration>33406XX_Reloj_TC_WH_HL_FR_CR_GAS_MMX</configuration>
       </excluded>
     </file>
     <file>
@@ -8809,15 +8809,15 @@
       <excluded>
         <configuration>Debug</configuration>
         <configuration>Release</configuration>
-        <configuration>Reloj_H2L_MMX</configuration>
-        <configuration>Reloj_H2L_MMX_PIRO</configuration>
-        <configuration>Reloj_H2L_MMX_B3</configuration>
-        <configuration>Reloj_ETNA_HPL_840</configuration>
-        <configuration>Reloj_ETNA_HL_840</configuration>
-        <configuration>Reloj_HLB822P</configuration>
-        <configuration>Reloj_H2L_MMX_SABBAT</configuration>
-        <configuration>Reloj_HL_840P_CHEF_MMX</configuration>
-        <configuration>Reloj_TC_WH_HL_FR_CR_GAS_MMX</configuration>
+        <configuration>3340602_Reloj_H2L_MMX</configuration>
+        <configuration>3340603_Reloj_H2L_MMX_PIRO</configuration>
+        <configuration>3340604_Reloj_H2L_MMX_B3</configuration>
+        <configuration>3340610_Reloj_ETNA_HPL_840</configuration>
+        <configuration>3340609_Reloj_ETNA_HL_840</configuration>
+        <configuration>3340611_Reloj_HLB822P</configuration>
+        <configuration>3340615_Reloj_H2L_MMX_SABBAT</configuration>
+        <configuration>3340616_Reloj_HL_840P_CHEF_MMX</configuration>
+        <configuration>33406XX_Reloj_TC_WH_HL_FR_CR_GAS_MMX</configuration>
       </excluded>
     </file>
     <file>
@@ -8836,15 +8836,15 @@
       <name>$PROJ_DIR$\..\STM8S_StdPeriph_Driver\src\stm8s_i2c.c</name>
       <excluded>
         <configuration>Debug</configuration>
-        <configuration>Reloj_H2L_MMX</configuration>
-        <configuration>Reloj_H2L_MMX_PIRO</configuration>
-        <configuration>Reloj_H2L_MMX_B3</configuration>
-        <configuration>Reloj_ETNA_HPL_840</configuration>
-        <configuration>Reloj_ETNA_HL_840</configuration>
-        <configuration>Reloj_HLB822P</configuration>
-        <configuration>Reloj_H2L_MMX_SABBAT</configuration>
-        <configuration>Reloj_HL_840P_CHEF_MMX</configuration>
-        <configuration>Reloj_TC_WH_HL_FR_CR_GAS_MMX</configuration>
+        <configuration>3340602_Reloj_H2L_MMX</configuration>
+        <configuration>3340603_Reloj_H2L_MMX_PIRO</configuration>
+        <configuration>3340604_Reloj_H2L_MMX_B3</configuration>
+        <configuration>3340610_Reloj_ETNA_HPL_840</configuration>
+        <configuration>3340609_Reloj_ETNA_HL_840</configuration>
+        <configuration>3340611_Reloj_HLB822P</configuration>
+        <configuration>3340615_Reloj_H2L_MMX_SABBAT</configuration>
+        <configuration>3340616_Reloj_HL_840P_CHEF_MMX</configuration>
+        <configuration>33406XX_Reloj_TC_WH_HL_FR_CR_GAS_MMX</configuration>
       </excluded>
     </file>
     <file>
@@ -8860,15 +8860,15 @@
       <name>$PROJ_DIR$\..\STM8S_StdPeriph_Driver\src\stm8s_spi.c</name>
       <excluded>
         <configuration>Debug</configuration>
-        <configuration>Reloj_H2L_MMX</configuration>
-        <configuration>Reloj_H2L_MMX_PIRO</configuration>
-        <configuration>Reloj_H2L_MMX_B3</configuration>
-        <configuration>Reloj_ETNA_HPL_840</configuration>
-        <configuration>Reloj_ETNA_HL_840</configuration>
-        <configuration>Reloj_HLB822P</configuration>
-        <configuration>Reloj_H2L_MMX_SABBAT</configuration>
-        <configuration>Reloj_HL_840P_CHEF_MMX</configuration>
-        <configuration>Reloj_TC_WH_HL_FR_CR_GAS_MMX</configuration>
+        <configuration>3340602_Reloj_H2L_MMX</configuration>
+        <configuration>3340603_Reloj_H2L_MMX_PIRO</configuration>
+        <configuration>3340604_Reloj_H2L_MMX_B3</configuration>
+        <configuration>3340610_Reloj_ETNA_HPL_840</configuration>
+        <configuration>3340609_Reloj_ETNA_HL_840</configuration>
+        <configuration>3340611_Reloj_HLB822P</configuration>
+        <configuration>3340615_Reloj_H2L_MMX_SABBAT</configuration>
+        <configuration>3340616_Reloj_HL_840P_CHEF_MMX</configuration>
+        <configuration>33406XX_Reloj_TC_WH_HL_FR_CR_GAS_MMX</configuration>
       </excluded>
     </file>
     <file>
@@ -8888,15 +8888,15 @@
       <excluded>
         <configuration>Debug</configuration>
         <configuration>Release</configuration>
-        <configuration>Reloj_H2L_MMX</configuration>
-        <configuration>Reloj_H2L_MMX_PIRO</configuration>
-        <configuration>Reloj_H2L_MMX_B3</configuration>
-        <configuration>Reloj_ETNA_HPL_840</configuration>
-        <configuration>Reloj_ETNA_HL_840</configuration>
-        <configuration>Reloj_HLB822P</configuration>
-        <configuration>Reloj_H2L_MMX_SABBAT</configuration>
-        <configuration>Reloj_HL_840P_CHEF_MMX</configuration>
-        <configuration>Reloj_TC_WH_HL_FR_CR_GAS_MMX</configuration>
+        <configuration>3340602_Reloj_H2L_MMX</configuration>
+        <configuration>3340603_Reloj_H2L_MMX_PIRO</configuration>
+        <configuration>3340604_Reloj_H2L_MMX_B3</configuration>
+        <configuration>3340610_Reloj_ETNA_HPL_840</configuration>
+        <configuration>3340609_Reloj_ETNA_HL_840</configuration>
+        <configuration>3340611_Reloj_HLB822P</configuration>
+        <configuration>3340615_Reloj_H2L_MMX_SABBAT</configuration>
+        <configuration>3340616_Reloj_HL_840P_CHEF_MMX</configuration>
+        <configuration>33406XX_Reloj_TC_WH_HL_FR_CR_GAS_MMX</configuration>
       </excluded>
     </file>
     <file>
@@ -8904,15 +8904,15 @@
       <excluded>
         <configuration>Debug</configuration>
         <configuration>Release</configuration>
-        <configuration>Reloj_H2L_MMX</configuration>
-        <configuration>Reloj_H2L_MMX_PIRO</configuration>
-        <configuration>Reloj_H2L_MMX_B3</configuration>
-        <configuration>Reloj_ETNA_HPL_840</configuration>
-        <configuration>Reloj_ETNA_HL_840</configuration>
-        <configuration>Reloj_HLB822P</configuration>
-        <configuration>Reloj_H2L_MMX_SABBAT</configuration>
-        <configuration>Reloj_HL_840P_CHEF_MMX</configuration>
-        <configuration>Reloj_TC_WH_HL_FR_CR_GAS_MMX</configuration>
+        <configuration>3340602_Reloj_H2L_MMX</configuration>
+        <configuration>3340603_Reloj_H2L_MMX_PIRO</configuration>
+        <configuration>3340604_Reloj_H2L_MMX_B3</configuration>
+        <configuration>3340610_Reloj_ETNA_HPL_840</configuration>
+        <configuration>3340609_Reloj_ETNA_HL_840</configuration>
+        <configuration>3340611_Reloj_HLB822P</configuration>
+        <configuration>3340615_Reloj_H2L_MMX_SABBAT</configuration>
+        <configuration>3340616_Reloj_HL_840P_CHEF_MMX</configuration>
+        <configuration>33406XX_Reloj_TC_WH_HL_FR_CR_GAS_MMX</configuration>
       </excluded>
     </file>
     <file>
@@ -8920,15 +8920,15 @@
       <excluded>
         <configuration>Debug</configuration>
         <configuration>Release</configuration>
-        <configuration>Reloj_H2L_MMX</configuration>
-        <configuration>Reloj_H2L_MMX_PIRO</configuration>
-        <configuration>Reloj_H2L_MMX_B3</configuration>
-        <configuration>Reloj_ETNA_HPL_840</configuration>
-        <configuration>Reloj_ETNA_HL_840</configuration>
-        <configuration>Reloj_HLB822P</configuration>
-        <configuration>Reloj_H2L_MMX_SABBAT</configuration>
-        <configuration>Reloj_HL_840P_CHEF_MMX</configuration>
-        <configuration>Reloj_TC_WH_HL_FR_CR_GAS_MMX</configuration>
+        <configuration>3340602_Reloj_H2L_MMX</configuration>
+        <configuration>3340603_Reloj_H2L_MMX_PIRO</configuration>
+        <configuration>3340604_Reloj_H2L_MMX_B3</configuration>
+        <configuration>3340610_Reloj_ETNA_HPL_840</configuration>
+        <configuration>3340609_Reloj_ETNA_HL_840</configuration>
+        <configuration>3340611_Reloj_HLB822P</configuration>
+        <configuration>3340615_Reloj_H2L_MMX_SABBAT</configuration>
+        <configuration>3340616_Reloj_HL_840P_CHEF_MMX</configuration>
+        <configuration>33406XX_Reloj_TC_WH_HL_FR_CR_GAS_MMX</configuration>
       </excluded>
     </file>
     <file>
@@ -8939,15 +8939,15 @@
       <excluded>
         <configuration>Debug</configuration>
         <configuration>Release</configuration>
-        <configuration>Reloj_H2L_MMX</configuration>
-        <configuration>Reloj_H2L_MMX_PIRO</configuration>
-        <configuration>Reloj_H2L_MMX_B3</configuration>
-        <configuration>Reloj_ETNA_HPL_840</configuration>
-        <configuration>Reloj_ETNA_HL_840</configuration>
-        <configuration>Reloj_HLB822P</configuration>
-        <configuration>Reloj_H2L_MMX_SABBAT</configuration>
-        <configuration>Reloj_HL_840P_CHEF_MMX</configuration>
-        <configuration>Reloj_TC_WH_HL_FR_CR_GAS_MMX</configuration>
+        <configuration>3340602_Reloj_H2L_MMX</configuration>
+        <configuration>3340603_Reloj_H2L_MMX_PIRO</configuration>
+        <configuration>3340604_Reloj_H2L_MMX_B3</configuration>
+        <configuration>3340610_Reloj_ETNA_HPL_840</configuration>
+        <configuration>3340609_Reloj_ETNA_HL_840</configuration>
+        <configuration>3340611_Reloj_HLB822P</configuration>
+        <configuration>3340615_Reloj_H2L_MMX_SABBAT</configuration>
+        <configuration>3340616_Reloj_HL_840P_CHEF_MMX</configuration>
+        <configuration>33406XX_Reloj_TC_WH_HL_FR_CR_GAS_MMX</configuration>
       </excluded>
     </file>
     <file>

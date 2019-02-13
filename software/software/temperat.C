@@ -308,12 +308,6 @@ uint8_t LeeTemperaturaConsigna(void)
 	uint16_t i=0;
 	uint8_t c;
 
-#ifdef  COMPILAR_SABBAT
-    if(FuncionCocinado== SABBAT_O_DEFROST_H600 || FuncionCocinado==SABBAT_O_DEFROST_HK)
-        return TEMPERATURA_CONSIGNA_SABBAT;
-#endif    
-    
-    
 	for(c=0;c<MEDIDAS_POTENCIOMETRO;c++){i+=TemperaturaConsigna_ADC[c];}
 	RepeticionValor=i/MEDIDAS_POTENCIOMETRO;
 

@@ -19,8 +19,8 @@
 //      #define COMPILAR_3340610    //3340610      RELOJ TC HLP ETNA FR CR MMX      // Reloj_ETNA_HPL_840
 //      #define COMPILAR_3340611    //3340611      RELOJ TC_HLP_FR_CR_SinTURBO_MMX  // Reloj_HLB822P
 //      #define COMPILAR_3340615    //3340615      RELOJ TC_WH_HLPSABBAT_FR_CR_MMX  // Reloj_H2L_MMX_SABBAT
-      #define COMPILAR_3340616    //3340616      RELOJ TC_HL_840P_CHEF_MMX        // Reloj_HL_840P_CHEF_MMX
-//      #define COMPILAR_33406XX    //33406XX      RELOJ TC_WH_HL_FR_CR_GAS_MMX     // Reloj_HL_840_GAS_MMX
+//      #define COMPILAR_3340616    //3340616      RELOJ TC_HL_840P_CHEF_MMX        // Reloj_HL_840P_CHEF_MMX
+        #define COMPILAR_33406XX    //33406XX      RELOJ TC_WH_HL_FR_CR_GAS_MMX     // Reloj_HL_840_GAS_MMX
 #endif
 
 //€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€

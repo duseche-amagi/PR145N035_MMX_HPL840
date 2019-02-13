@@ -6,30 +6,34 @@
   </project>
   <batchBuild>
     <batchDefinition>
-      <name>Todos(6)</name>
+      <name>Todos(7)</name>
       <member>
         <project>Reloj_H2L_MMX</project>
-        <configuration>Reloj_ETNA_HL_840</configuration>
+        <configuration>3340602_Reloj_H2L_MMX</configuration>
       </member>
       <member>
         <project>Reloj_H2L_MMX</project>
-        <configuration>Reloj_ETNA_HPL_840</configuration>
+        <configuration>3340603_Reloj_H2L_MMX_PIRO</configuration>
       </member>
       <member>
         <project>Reloj_H2L_MMX</project>
-        <configuration>Reloj_H2L_MMX</configuration>
+        <configuration>3340604_Reloj_H2L_MMX_B3</configuration>
       </member>
       <member>
         <project>Reloj_H2L_MMX</project>
-        <configuration>Reloj_H2L_MMX_B3</configuration>
+        <configuration>3340609_Reloj_ETNA_HL_840</configuration>
       </member>
       <member>
         <project>Reloj_H2L_MMX</project>
-        <configuration>Reloj_H2L_MMX_PIRO</configuration>
+        <configuration>3340610_Reloj_ETNA_HPL_840</configuration>
       </member>
       <member>
         <project>Reloj_H2L_MMX</project>
-        <configuration>Reloj_HLB822P</configuration>
+        <configuration>3340611_Reloj_HLB822P</configuration>
+      </member>
+      <member>
+        <project>Reloj_H2L_MMX</project>
+        <configuration>3340615_Reloj_H2L_MMX_SABBAT</configuration>
       </member>
     </batchDefinition>
   </batchBuild>

@@ -1,12 +1,12 @@
 @echo off																				 
-set nombre=Reloj_HLB820P																	
+set nombre=Reloj_H2L_MMX_SABBAT																	
 set borrar=".\unlock.hex"																
-set option=".\Reloj_HLB820P+bootloader_Option.hex"											
-set code=".\Reloj_HLB820P+bootloader_code.hex"												
-set eeprom=".\Reloj_HLB820P+bootloader_eeprom.hex"											
+set option=".\Reloj_H2L_MMX_SABBAT+bootloader_Option.hex"											
+set code=".\Reloj_H2L_MMX_SABBAT+bootloader_code.hex"												
+set eeprom=".\Reloj_H2L_MMX_SABBAT+bootloader_eeprom.hex"											
 set micro=STM8S105x6																	
 set programaPC="c:\STVP\STVP_CmdLine.exe" 												
-TITLE Reloj_HLB820P V0.00													
+TITLE Reloj_H2L_MMX_SABBAT V0.02													
 :inicio																				
 cls																					
 color 08																				
