@@ -9,7 +9,7 @@
 #if (!(	\
     defined(COMPILAR_3340602)||defined(COMPILAR_3340603)||defined(COMPILAR_3340604)|| \
     defined(COMPILAR_3340609)||defined(COMPILAR_3340610)||defined(COMPILAR_3340611)|| \
-    defined(COMPILAR_3340615) \
+    defined(COMPILAR_3340615)||defined(COMPILAR_3340616)||defined(COMPILAR_33406XX) \
 ))
 //                      Código      Conjunto        Denominación                        Nombre de la Configuración
 //      #define COMPILAR_3340602    //3340602      RELOJ TC_WH_H2L_FR_CH_MMX        // Reloj_H2L_MMX
@@ -18,7 +18,9 @@
 //      #define COMPILAR_3340609    //3340609      RELOJ TC HL ETNA FR CR MMX       // Reloj_ETNA_HL_840
 //      #define COMPILAR_3340610    //3340610      RELOJ TC HLP ETNA FR CR MMX      // Reloj_ETNA_HPL_840
 //      #define COMPILAR_3340611    //3340611      RELOJ TC_HLP_FR_CR_SinTURBO_MMX  // Reloj_HLB822P
-      #define COMPILAR_3340615    //3340615      RELOJ TC_WH_HLPSABBAT_FR_CR_MMX  // Reloj_H2L_MMX_SABBAT
+//      #define COMPILAR_3340615    //3340615      RELOJ TC_WH_HLPSABBAT_FR_CR_MMX  // Reloj_H2L_MMX_SABBAT
+//      #define COMPILAR_3340616    //3340616      RELOJ TC_HL_840P_CHEF_MMX        // Reloj_HL_840P_CHEF_MMX
+      #define COMPILAR_33406XX    //33406XX      RELOJ TC_WH_HL_FR_CR_GAS_MMX     // Reloj_HL_840_GAS_MMX
 #endif
 
 //€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
@@ -117,6 +119,35 @@
 
 #define COMPILAR_SABBAT
 #define COMPILAR_PIROLISIS
+
+#endif
+
+//€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+//€€€€€€€€         3340616 RELOJ TC_HL_840P_CHEF_MMX        €€€€€€€€€€€€€
+//€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+#ifdef COMPILAR_3340616 //3340616      RELOJ TC_HL_840P_CHEF_MMX
+
+        #define VERSION_SOFTWARE_MILES		CARACTER_U
+        #define VERSION_SOFTWARE_CENTENAS	CARACTER_0
+        #define VERSION_SOFTWARE_DECENAS	CARACTER_0
+        #define VERSION_SOFTWARE_UNIDADES	CARACTER_1
+
+#define COMPILAR_PIROLISIS
+#define COMPILAR_CHEF
+
+#endif
+
+//€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+//€€€€€€€€         33406XX RELOJ TC_WH_HL_FR_CR_GAS_MMX     €€€€€€€€€€€€€
+//€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+#ifdef COMPILAR_33406XX //33406XX      RELOJ TC_WH_HL_FR_CR_GAS_MMX
+
+        #define VERSION_SOFTWARE_MILES		CARACTER_U
+        #define VERSION_SOFTWARE_CENTENAS	CARACTER_0
+        #define VERSION_SOFTWARE_DECENAS	CARACTER_0
+        #define VERSION_SOFTWARE_UNIDADES	CARACTER_1
+
+#define COMPILAR_GAS
 
 #endif
 

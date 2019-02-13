@@ -44,10 +44,16 @@ extern uint8_t EstadoEntradas;
 //0101 -- ESTATICO_HK
 //0110 -- LIBRE --> SABBAT HK   //AMAGI/imarquez 
 //0111 -- OFF
+#ifndef COMPILAR_GAS
 #ifdef COMPILAR_PIROLISIS
 // BITS DE SELECCIÓN                    BX43X21XX 
 	#define	HORNO_OFF_H600 	            B01101100
+#ifdef COMPILAR_SABBAT
     #define	SABBAT_O_DEFROST_H600       B01101000
+#endif
+#ifdef COMPILAR_CHEF
+    #define     CHEF_H600                   B01101000
+#endif
 	#define	ESTATICO_H600 	            B01100100
 	#define	TURBO_H600 		            B01100000
 	#define	HYDROCLEAN_H600	            B01001100
@@ -55,13 +61,18 @@ extern uint8_t EstadoEntradas;
 	#define	ECO2_H600		            B01000100
 	#define	PIRO_H600 		            B01000000
 	#define	HORNO_OFF_HK 	            B00101100
+#ifdef COMPILAR_SABBAT
 	#define	SABBAT_O_DEFROST_HK 		B00101000
+#endif
+#ifdef COMPILAR_CHEF
+    #define     CHEF_HK                         B00101000
+#endif 
 	#define	ESTATICO_HK 	            B00100100
 	#define	TURBO_HK 		            B00100000
 	#define	HYDROCLEAN_HK 	            B00001100
 	#define	ECO1_HK			            B00001000
 	#define	ECO2_HK			            B00000100
-	#define	PIRO_HK 		            B00000000
+	#define	PIRO_HK 		            B00000000               
 #else
 	#define	HORNO_OFF_HK	            B01101100
 	#define	HYDROCLEAN_HK	            B01101000
@@ -72,7 +83,13 @@ extern uint8_t EstadoEntradas;
 	#define	ECO1_H600		            B10100000
 	#define	ECO2_H600		            B10000000
 #endif
-
+#else
+        #define HORNO_OFF_H600              B01101100
+        #define ESTATICO_H600               B00101100
+        #define HORNO_OFF_HK                B01001100
+        #define HORNO_OFF_GAS               B01100100
+        #define HYDROCLEAN_H600             B01101000
+#endif
 
 
 #ifdef  COMPILAR_SABBAT
@@ -96,6 +113,20 @@ extern uint8_t EstadoEntradas;
     extern void Control1sSabbatX(void);
     extern void ControlTemperaturaSabbatX(void);
     extern void CambioFuncion(void);
+#endif
+    
+#ifdef COMPILAR_CHEF
+    extern uint8_t TimerDisplayChef;
+    extern void Control1sChefX(void);
+    extern void ResetControlChef(void);
+    extern void SeleccionarProgramaChef(uint8_t tecla);
+    extern void SeleccionarPesoChef(uint8_t tecla);
+    extern void DisplayPeso(void);
+    extern void PrecalentamientoChef(void);
+    extern void FinCocinadoChef(uint8_t tecla);
+    extern void NotificacionVolteo(void);
+    extern void ValidacionesChef(uint8_t tecla);
+    extern void StandbyChef(void);
 #endif
 
 ////////////////////////////////
@@ -128,8 +159,6 @@ extern uint8_t EstadoEntradas;
 #define FUNCION_ECO1_HK			10
 #define FUNCION_ECO2_HK			11
 #define FUNCION_PIRO_HK			12
-
-
 
 extern byte8bits f_Visualizaciones;
 #define f_VisualizacionDemo 			f_Visualizaciones.BIT.BIT0

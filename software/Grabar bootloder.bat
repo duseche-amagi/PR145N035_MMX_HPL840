@@ -4,7 +4,7 @@ set bootloader=".\bootloader\IAR\Release\Exe\%nombre%bootloader.hex"
 set option=".\OptionBytes.hex"
 set borrar=".\unlock.hex"
 set micro=STM8S105x6
-set programaPC="c:\STVP\STVP_CmdLine.exe" 
+set programaPC="c:\stvp\STVP_CmdLine.exe" 
 
 rem 1.- GRABAR LOS OPTION BYTES PARA DESPROTEGER EL MICRO
 call %programaPC% -BoardName=ST-LINK -Port=USB -ProgMode=SWIM -Device=%micro% -no_log -no_loop -no_progress -no_warn_protect -verif -FileOption=%borrar%
@@ -29,4 +29,5 @@ ECHO ***************************************************************************
 ECHO *******************************************************************************
 ECHO *******************************************************************************
 goto fin
+:fin
 pause

@@ -4,7 +4,7 @@ set bootloader=".\bootloader\IAR\Release\Exe\%nombre%bootloader.hex"
 set option=".\OptionBytes.hex"
 set borrar=".\unlock.hex"
 set micro=STM8S105x6
-set programaPC="c:\STVP\STVP_CmdLine.exe" 
+set programaPC="c:\stvp\STVP_CmdLine.exe" 
 
 rem 1.- GRABAR LOS OPTION BYTES PARA DESPROTEGER EL MICRO
 call %programaPC% -BoardName=ST-LINK -Port=USB -ProgMode=SWIM -Device=%micro% -no_log -no_loop -no_progress -no_warn_protect -verif -FileOption=%borrar%
@@ -17,7 +17,7 @@ rem call %programaPC% -BoardName=ST-LINK -Port=USB -ProgMode=SWIM -Device=%micro
 rem IF NOT %ERRORLEVEL%==0 (goto error)
 
 COLOR 27
-goto fin
+goto ed
 
 :error
 COLOR 74
@@ -28,5 +28,6 @@ ECHO ******************************* ERROR DE GRABACION ************************
 ECHO *******************************************************************************
 ECHO *******************************************************************************
 ECHO *******************************************************************************
-goto fin
+goto ed
+:ed
 pause
