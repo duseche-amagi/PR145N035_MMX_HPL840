@@ -757,10 +757,7 @@ void ControlX(void)
 			//si cuando se bloquea el teclado no hay ninguna función seleccionada se abre el rele de calentamiento hasta que se desbloquea el teclado
 			if((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK)
 #ifdef COMPILAR_GAS
-                           ||(FuncionCocinado==HORNO_OFF_GAS)||(FuncionCocinado==HORNO_OFF_PINES_43)||(FuncionCocinado==HORNO_OFF_PINES_32)
-                           ||(FuncionCocinado==HORNO_OFF_PINES_21)||(FuncionCocinado==HORNO_OFF_PINES_42)||(FuncionCocinado==HORNO_OFF_PINES_31)
-                           ||(FuncionCocinado==HORNO_OFF_PINES_41)||(FuncionCocinado==HORNO_OFF_PINES_432)||(FuncionCocinado==HORNO_OFF_PINES_431)
-                           ||(FuncionCocinado==HORNO_OFF_PINES_421)||(FuncionCocinado==HORNO_OFF_PINES_321)||(FuncionCocinado==HORNO_OFF_PINES_4321)
+                           ||(FuncionCocinado==HORNO_OFF_GAS)||(FuncionCocinado!=ESTATICO_H600)||(FuncionCocinado!=HYDROCLEAN_H600)
 #endif
                              )	{f_AbrirReleBloqueoTeclado=1;}
 			else							{TimerSeguridadNinos=(2000/BASE_TIEMPOS);}
@@ -782,10 +779,7 @@ void ControlX(void)
 	{
 		if((TimerSeguridadNinos>0)&&((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK)
 #ifdef COMPILAR_GAS
-                           ||(FuncionCocinado==HORNO_OFF_GAS)||(FuncionCocinado==HORNO_OFF_PINES_43)||(FuncionCocinado==HORNO_OFF_PINES_32)
-                           ||(FuncionCocinado==HORNO_OFF_PINES_21)||(FuncionCocinado==HORNO_OFF_PINES_42)||(FuncionCocinado==HORNO_OFF_PINES_31)
-                           ||(FuncionCocinado==HORNO_OFF_PINES_41)||(FuncionCocinado==HORNO_OFF_PINES_432)||(FuncionCocinado==HORNO_OFF_PINES_431)
-                           ||(FuncionCocinado==HORNO_OFF_PINES_421)||(FuncionCocinado==HORNO_OFF_PINES_321)||(FuncionCocinado==HORNO_OFF_PINES_4321)
+                           ||(FuncionCocinado==HORNO_OFF_GAS)||(FuncionCocinado!=ESTATICO_H600)||(FuncionCocinado!=HYDROCLEAN_H600)
 #endif
                                                ))
 		{
@@ -795,10 +789,7 @@ void ControlX(void)
 		}
 		else if((FuncionCocinado!=HORNO_OFF_H600)||(FuncionCocinado!=HORNO_OFF_HK)
 #ifdef COMPILAR_GAS
-                        ||(FuncionCocinado!=HORNO_OFF_GAS)||(FuncionCocinado!=HORNO_OFF_PINES_43)||(FuncionCocinado!=HORNO_OFF_PINES_32)
-                        ||(FuncionCocinado!=HORNO_OFF_PINES_21)||(FuncionCocinado!=HORNO_OFF_PINES_42)||(FuncionCocinado!=HORNO_OFF_PINES_31)
-                        ||(FuncionCocinado!=HORNO_OFF_PINES_41)||(FuncionCocinado!=HORNO_OFF_PINES_432)||(FuncionCocinado!=HORNO_OFF_PINES_431)
-                        ||(FuncionCocinado!=HORNO_OFF_PINES_421)||(FuncionCocinado!=HORNO_OFF_PINES_321)||(FuncionCocinado!=HORNO_OFF_PINES_4321)
+                        ||(FuncionCocinado!=HORNO_OFF_GAS)||(FuncionCocinado==ESTATICO_H600)||(FuncionCocinado==HYDROCLEAN_H600)
 #endif
                           )
 			TimerSeguridadNinos=(2000/BASE_TIEMPOS);
@@ -1118,10 +1109,7 @@ void ControlX(void)
 			}
 			else if((NuevoEstadoEntradas==HORNO_OFF_H600)||(NuevoEstadoEntradas==HORNO_OFF_HK)
 #ifdef COMPILAR_GAS
-                           ||(NuevoEstadoEntradas==HORNO_OFF_GAS)||(NuevoEstadoEntradas==HORNO_OFF_PINES_43)||(NuevoEstadoEntradas==HORNO_OFF_PINES_32)
-                           ||(NuevoEstadoEntradas==HORNO_OFF_PINES_21)||(NuevoEstadoEntradas==HORNO_OFF_PINES_42)||(NuevoEstadoEntradas==HORNO_OFF_PINES_31)
-                           ||(NuevoEstadoEntradas==HORNO_OFF_PINES_41)||(NuevoEstadoEntradas==HORNO_OFF_PINES_432)||(NuevoEstadoEntradas==HORNO_OFF_PINES_431)
-                           ||(NuevoEstadoEntradas==HORNO_OFF_PINES_421)||(NuevoEstadoEntradas==HORNO_OFF_PINES_321)||(NuevoEstadoEntradas==HORNO_OFF_PINES_4321)
+                           ||(NuevoEstadoEntradas==HORNO_OFF_GAS)||(NuevoEstadoEntradas!=ESTATICO_H600)||(NuevoEstadoEntradas!=HYDROCLEAN_H600)
 #endif
                                   )
 			{
@@ -1140,18 +1128,12 @@ void ControlX(void)
         
     if((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)
 #ifdef COMPILAR_GAS
-       &&(FuncionCocinado!=HORNO_OFF_GAS)&&(FuncionCocinado!=HORNO_OFF_PINES_43)&&(FuncionCocinado!=HORNO_OFF_PINES_32)
-            &&(FuncionCocinado!=HORNO_OFF_PINES_21)&&(FuncionCocinado!=HORNO_OFF_PINES_42)&&(FuncionCocinado!=HORNO_OFF_PINES_31)
-            &&(FuncionCocinado!=HORNO_OFF_PINES_41)&&(FuncionCocinado!=HORNO_OFF_PINES_432)&&(FuncionCocinado!=HORNO_OFF_PINES_431)
-            &&(FuncionCocinado!=HORNO_OFF_PINES_421)&&(FuncionCocinado!=HORNO_OFF_PINES_321)&&(FuncionCocinado!=HORNO_OFF_PINES_4321)
+       &&(FuncionCocinado!=HORNO_OFF_GAS)&&((FuncionCocinado==ESTATICO_H600)||(FuncionCocinado==HYDROCLEAN_H600))
 #endif
          &&(!f_ProgramacionDuracion || !f_ProgramacionFin)){SetLED(ARO_DRCH_1);SetLED(ARO_DRCH_2);SetLED(ARO_IZD_1);SetLED(ARO_IZD_2);}
 	if(((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK)
 #ifdef COMPILAR_GAS
-            ||(FuncionCocinado==HORNO_OFF_GAS)||(FuncionCocinado==HORNO_OFF_PINES_43)||(FuncionCocinado==HORNO_OFF_PINES_32)
-            ||(FuncionCocinado==HORNO_OFF_PINES_21)||(FuncionCocinado==HORNO_OFF_PINES_42)||(FuncionCocinado==HORNO_OFF_PINES_31)
-            ||(FuncionCocinado==HORNO_OFF_PINES_41)||(FuncionCocinado==HORNO_OFF_PINES_432)||(FuncionCocinado==HORNO_OFF_PINES_431)
-            ||(FuncionCocinado==HORNO_OFF_PINES_421)||(FuncionCocinado==HORNO_OFF_PINES_321)||(FuncionCocinado==HORNO_OFF_PINES_4321)
+            ||(FuncionCocinado==HORNO_OFF_GAS)
 #endif
               )
 #ifndef COMPILAR_GAS
@@ -1514,10 +1496,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #else
                 if((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)
 #ifdef COMPILAR_GAS
-                   &&(FuncionCocinado!=HORNO_OFF_GAS)&&(FuncionCocinado!=HORNO_OFF_PINES_43)&&(FuncionCocinado!=HORNO_OFF_PINES_32)
-            &&(FuncionCocinado!=HORNO_OFF_PINES_21)&&(FuncionCocinado!=HORNO_OFF_PINES_42)&&(FuncionCocinado!=HORNO_OFF_PINES_31)
-            &&(FuncionCocinado!=HORNO_OFF_PINES_41)&&(FuncionCocinado!=HORNO_OFF_PINES_432)&&(FuncionCocinado!=HORNO_OFF_PINES_431)
-            &&(FuncionCocinado!=HORNO_OFF_PINES_421)&&(FuncionCocinado!=HORNO_OFF_PINES_321)&&(FuncionCocinado!=HORNO_OFF_PINES_4321)
+                   &&(FuncionCocinado!=HORNO_OFF_GAS)&&(FuncionCocinado==ESTATICO_H600)
 #endif
                      &&(FuncionCocinado!=HYDROCLEAN_H600)
 #ifndef COMPILAR_GAS
@@ -1610,11 +1589,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 			if(Teclado==TECLA_MAS)
 			{	
 #ifdef COMPILAR_PIROLISIS				
-#ifndef COMPILAR_CHEF
 				if(f_HydrocleanON || f_FinHydroClean || f_PirolisisON || f_FinPirolisis){FuncionReloj=FUNCION_AVISADOR;}
-#else
-                                if(f_HydrocleanON || f_FinHydroClean || f_PirolisisON || f_FinPirolisis || f_hot){FuncionReloj=FUNCION_AVISADOR;}
-#endif
 #else
 				if(f_HydrocleanON || f_FinHydroClean){FuncionReloj=FUNCION_AVISADOR;}
 #endif
@@ -1628,25 +1603,21 @@ if(EstadoReloj!=NuevoEstadoReloj)
 					}
 					else
 					{
-#ifdef COMPILAR_CHEF
-                                            if(!f_hot)
-                                            {
-#endif
 						if(FuncionReloj<3)FuncionReloj++;
 						else			  FuncionReloj=0;
-#ifdef COMPILAR_CHEF
-                                            }
-                                            else
-                                            {
-                                                FuncionReloj=FUNCION_AVISADOR;
-                                            }
-#endif
 					}
+#else
+#ifdef COMPILAR_GAS
+                                        if(FuncionReloj<3)
+						FuncionReloj+=3;
+					else
+						FuncionReloj=0;
 #else
 					if(FuncionReloj<3)
 						FuncionReloj++;
 					else
 						FuncionReloj=0;
+#endif                                  
 #endif
 				}
 				TimerReloj=(4000/BASE_TIEMPOS);
@@ -1655,11 +1626,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 			if(Teclado==TECLA_MENOS)
 			{
 #ifdef COMPILAR_PIROLISIS				
-#ifndef COMPILAR_CHEF
 				if(f_HydrocleanON || f_FinHydroClean || f_PirolisisON || f_FinPirolisis){FuncionReloj=FUNCION_AVISADOR;}
-#else
-                                if(f_HydrocleanON || f_FinHydroClean || f_PirolisisON || f_FinPirolisis || f_hot){FuncionReloj=FUNCION_AVISADOR;}
-#endif
 #else
 				if(f_HydrocleanON || f_FinHydroClean){FuncionReloj=FUNCION_AVISADOR;}
 #endif
@@ -1673,26 +1640,21 @@ if(EstadoReloj!=NuevoEstadoReloj)
 					}
 					else
 					{
-#ifdef COMPILAR_CHEF
-                                            if(!f_hot)
-                                            {
-						if(FuncionReloj<3)FuncionReloj++;
-						else			  FuncionReloj=0;
-                                            }
-                                            else
-                                            {
-                                                FuncionReloj=FUNCION_AVISADOR;
-                                            }
-#else
 						if(FuncionReloj>0)FuncionReloj--;
 						else FuncionReloj=3;	
-#endif	
 					}
+#else
+#ifdef COMPILAR_GAS
+                                        if(FuncionReloj>0)
+						FuncionReloj-=3;
+					else	
+						FuncionReloj=3;
 #else
 					if(FuncionReloj>0)
 						FuncionReloj--;
 					else	
 						FuncionReloj=3;
+#endif
 #endif
 				}
 				TimerReloj=(4000/BASE_TIEMPOS);
@@ -2482,10 +2444,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #ifndef COMPILAR_PIROLISIS
     if(!f_HydrocleanON && f_TermicoON && !f_HoraNoValida && !f_ShowRoom &&(!f_ProgramacionDuracion||!f_ProgramacionFin)&&(FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)
 #ifdef COMPILAR_GAS
-       &&(FuncionCocinado!=HORNO_OFF_GAS)&&(FuncionCocinado!=HORNO_OFF_PINES_43)&&(FuncionCocinado!=HORNO_OFF_PINES_32)
-            &&(FuncionCocinado!=HORNO_OFF_PINES_21)&&(FuncionCocinado!=HORNO_OFF_PINES_42)&&(FuncionCocinado!=HORNO_OFF_PINES_31)
-            &&(FuncionCocinado!=HORNO_OFF_PINES_41)&&(FuncionCocinado!=HORNO_OFF_PINES_432)&&(FuncionCocinado!=HORNO_OFF_PINES_431)
-            &&(FuncionCocinado!=HORNO_OFF_PINES_421)&&(FuncionCocinado!=HORNO_OFF_PINES_321)&&(FuncionCocinado!=HORNO_OFF_PINES_4321)
+       &&(FuncionCocinado!=HORNO_OFF_GAS)
 #endif
        && !f_FinProgramacionDuracion && !f_FinProgramacionFin){SetLED(LED_CALENTAMIENTO);}
     if(((f_ReleRefrigeracionON || (TimerTestRefrigeracion>0))&& !f_ShowRoom && !f_AbrirReleBloqueoTeclado)||(TimerRefrigeracion>0)){RELE_VENTILADOR_ON;f_PausaTouchRefrigeracion=1;}
@@ -3512,10 +3471,7 @@ void Control1sX(void)
 #else
 	if(((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)
 #ifdef COMPILAR_GAS
-                    &&(FuncionCocinado!=HORNO_OFF_GAS)&&(FuncionCocinado!=HORNO_OFF_PINES_43)&&(FuncionCocinado!=HORNO_OFF_PINES_32)
-            &&(FuncionCocinado!=HORNO_OFF_PINES_21)&&(FuncionCocinado!=HORNO_OFF_PINES_42)&&(FuncionCocinado!=HORNO_OFF_PINES_31)
-            &&(FuncionCocinado!=HORNO_OFF_PINES_41)&&(FuncionCocinado!=HORNO_OFF_PINES_432)&&(FuncionCocinado!=HORNO_OFF_PINES_431)
-            &&(FuncionCocinado!=HORNO_OFF_PINES_421)&&(FuncionCocinado!=HORNO_OFF_PINES_321)&&(FuncionCocinado!=HORNO_OFF_PINES_4321)
+                    &&(FuncionCocinado!=HORNO_OFF_GAS)&&(FuncionCocinado==ESTATICO_H600)
 #endif
                       ) && !f_HoraNoValida && !f_AbrirReleBloqueoTeclado && !f_HydrocleanON
 		&& (MinutosRetardoCocinado==0) && (SegundosRetardoCocinado==0))
@@ -3540,10 +3496,7 @@ void Control1sX(void)
 #else
 	if((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)
 #ifdef COMPILAR_GAS
-           &&(FuncionCocinado!=HORNO_OFF_GAS)&&(FuncionCocinado!=HORNO_OFF_PINES_43)&&(FuncionCocinado!=HORNO_OFF_PINES_32)
-            &&(FuncionCocinado!=HORNO_OFF_PINES_21)&&(FuncionCocinado!=HORNO_OFF_PINES_42)&&(FuncionCocinado!=HORNO_OFF_PINES_31)
-            &&(FuncionCocinado!=HORNO_OFF_PINES_41)&&(FuncionCocinado!=HORNO_OFF_PINES_432)&&(FuncionCocinado!=HORNO_OFF_PINES_431)
-            &&(FuncionCocinado!=HORNO_OFF_PINES_421)&&(FuncionCocinado!=HORNO_OFF_PINES_321)&&(FuncionCocinado!=HORNO_OFF_PINES_4321)
+           &&(FuncionCocinado!=HORNO_OFF_GAS)&&(FuncionCocinado==ESTATICO_H600)
 #endif
              )//el horno está cocinando.
 #endif
@@ -3627,10 +3580,7 @@ void Control1sX(void)
 #else
 	if(((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK)
 #ifdef COMPILAR_GAS
-            ||(FuncionCocinado==HORNO_OFF_GAS)||(FuncionCocinado==HORNO_OFF_PINES_43)||(FuncionCocinado==HORNO_OFF_PINES_32)
-                           ||(FuncionCocinado==HORNO_OFF_PINES_21)||(FuncionCocinado==HORNO_OFF_PINES_42)||(FuncionCocinado==HORNO_OFF_PINES_31)
-                           ||(FuncionCocinado==HORNO_OFF_PINES_41)||(FuncionCocinado==HORNO_OFF_PINES_432)||(FuncionCocinado==HORNO_OFF_PINES_431)
-                           ||(FuncionCocinado==HORNO_OFF_PINES_421)||(FuncionCocinado==HORNO_OFF_PINES_321)||(FuncionCocinado==HORNO_OFF_PINES_4321)
+            ||(FuncionCocinado==HORNO_OFF_GAS)||(FuncionCocinado!=ESTATICO_H600)
 #endif
               || !f_ReleON) && !f_HydrocleanON)
 #endif
@@ -3691,10 +3641,7 @@ void Control1sX(void)
 	}
 	if((EstadoEntradas!=HORNO_OFF_H600)&&(EstadoEntradas!=HORNO_OFF_HK)
 #ifdef COMPILAR_GAS
-           &&(EstadoEntradas!=HORNO_OFF_GAS)&&(EstadoEntradas!=HORNO_OFF_PINES_43)&&(EstadoEntradas!=HORNO_OFF_PINES_32)
-            &&(EstadoEntradas!=HORNO_OFF_PINES_21)&&(EstadoEntradas!=HORNO_OFF_PINES_42)&&(EstadoEntradas!=HORNO_OFF_PINES_31)
-            &&(EstadoEntradas!=HORNO_OFF_PINES_41)&&(EstadoEntradas!=HORNO_OFF_PINES_432)&&(EstadoEntradas!=HORNO_OFF_PINES_431)
-            &&(EstadoEntradas!=HORNO_OFF_PINES_421)&&(EstadoEntradas!=HORNO_OFF_PINES_321)&&(EstadoEntradas!=HORNO_OFF_PINES_4321)
+           &&(EstadoEntradas!=HORNO_OFF_GAS)&&(EstadoEntradas==ESTATICO_H600)
 #endif
              )
 //	if(EstadoEntradas!=HORNO_OFF)
