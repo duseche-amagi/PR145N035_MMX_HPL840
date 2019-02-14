@@ -83,6 +83,17 @@ extern uint8_t EstadoEntradas;
         #define HORNO_OFF_HK                B01001100
         #define HORNO_OFF_GAS               B01100100
         #define HYDROCLEAN_H600             B01101000
+        #define HORNO_OFF_PINES_43          B00001100
+        #define HORNO_OFF_PINES_32          B01000100
+        #define HORNO_OFF_PINES_21          B01100000
+        #define HORNO_OFF_PINES_42          B00100100
+        #define HORNO_OFF_PINES_31          B01001000
+        #define HORNO_OFF_PINES_41          B00101000
+        #define HORNO_OFF_PINES_432         B00000100
+        #define HORNO_OFF_PINES_431         B00001000
+        #define HORNO_OFF_PINES_421         B00100000
+        #define HORNO_OFF_PINES_321         B01000000
+        #define HORNO_OFF_PINES_4321        B00000000
 #endif
 
 
