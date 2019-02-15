@@ -2336,8 +2336,6 @@ void ECOX(void)//ejecutar cada 1s
 _Bool f_EventoRefrigeracionSabbat;
 _Bool f_SabbatCalentando;               // Maneja la histéresis del Sabbat
 _Bool f_AlcanzadaTemperaturaConsigna;
-_Bool f_SabbatCalentando;               // Maneja la histéresis del Sabbat
-_Bool f_AlcanzadaTemperaturaConsigna;
 
 uint8_t TimerCalentamientoSabbatON =0;
 uint8_t TimerCalentamientoSabbatOFF =0;
