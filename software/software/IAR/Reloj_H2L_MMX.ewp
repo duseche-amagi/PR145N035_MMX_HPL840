@@ -8459,7 +8459,7 @@
         </option>
         <option>
           <name>OOCOutputFile</name>
-          <state>Reloj_HL_840_GAS_MMX.hex</state>
+          <state>33406XX_Reloj_TC_WH_HL_FR_CR_GAS_MMX.hex</state>
         </option>
         <option>
           <name>OOCCommandLineProducer</name>
@@ -8514,7 +8514,7 @@
         </option>
         <option>
           <name>IlinkOutputFile</name>
-          <state>Reloj_H2L_MMX.out</state>
+          <state>33406XX_Reloj_TC_WH_HL_FR_CR_GAS_MMX.out</state>
         </option>
         <option>
           <name>IlinkDebugInfoEnable</name>
