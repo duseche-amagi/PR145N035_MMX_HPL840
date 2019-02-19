@@ -82,7 +82,7 @@ extern uint8_t EstadoEntradas;
         #define ESTATICO_H600               B00101100
         #define HORNO_OFF_HK                B01001100
         #define HORNO_OFF_GAS               B01100100
-        #define HYDROCLEAN_H600             B01101000        
+        //#define HYDROCLEAN_H600             B01101000        
 #endif
 
 

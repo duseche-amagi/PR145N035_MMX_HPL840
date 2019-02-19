@@ -757,7 +757,7 @@ void ControlX(void)
 			//si cuando se bloquea el teclado no hay ninguna función seleccionada se abre el rele de calentamiento hasta que se desbloquea el teclado
 			if((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK)
 #ifdef COMPILAR_GAS
-                           ||(FuncionCocinado==HORNO_OFF_GAS)||(FuncionCocinado!=ESTATICO_H600)||(FuncionCocinado!=HYDROCLEAN_H600)
+                           ||(FuncionCocinado==HORNO_OFF_GAS)||(FuncionCocinado!=ESTATICO_H600)
 #endif
                              )	{f_AbrirReleBloqueoTeclado=1;}
 			else							{TimerSeguridadNinos=(2000/BASE_TIEMPOS);}
@@ -779,7 +779,7 @@ void ControlX(void)
 	{
 		if((TimerSeguridadNinos>0)&&((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK)
 #ifdef COMPILAR_GAS
-                           ||(FuncionCocinado==HORNO_OFF_GAS)||(FuncionCocinado!=ESTATICO_H600)||(FuncionCocinado!=HYDROCLEAN_H600)
+                           ||(FuncionCocinado==HORNO_OFF_GAS)||(FuncionCocinado!=ESTATICO_H600)
 #endif
                                                ))
 		{
@@ -789,7 +789,7 @@ void ControlX(void)
 		}
 		else if((FuncionCocinado!=HORNO_OFF_H600)||(FuncionCocinado!=HORNO_OFF_HK)
 #ifdef COMPILAR_GAS
-                        ||(FuncionCocinado!=HORNO_OFF_GAS)||(FuncionCocinado==ESTATICO_H600)||(FuncionCocinado==HYDROCLEAN_H600)
+                        ||(FuncionCocinado!=HORNO_OFF_GAS)||(FuncionCocinado==ESTATICO_H600)
 #endif
                           )
 			TimerSeguridadNinos=(2000/BASE_TIEMPOS);
@@ -907,9 +907,7 @@ void ControlX(void)
 					if(!f_Aviso && !f_Avisando)CancelarEdicionAvisador();
 					else f_EditandoAviso=0;
 				}
-				else 
-#endif
-                                  if(NuevoEstadoEntradas==HYDROCLEAN_H600)//HYDROCLEAN H600
+				else if(NuevoEstadoEntradas==HYDROCLEAN_H600)//HYDROCLEAN H600
 				{
 #ifdef COMPILAR_PIROLISIS
 					if((f_PirolisisON) && (EstadoPirolisis==EstadoPirolisis_PIROLISIS_ON))
@@ -944,6 +942,7 @@ void ControlX(void)
 					if(!f_Aviso && !f_Avisando)CancelarEdicionAvisador();
 					else f_EditandoAviso=0;
 				}
+#endif
 	//			else if(NuevoEstadoEntradas==HYDROCLEAN_H900)//HYDROCLEAN H900
 	//			{
 	//				TimerONHydroclean=(4*60);
@@ -1090,8 +1089,9 @@ void ControlX(void)
 					if(!f_Aviso && !f_Avisando)CancelarEdicionAvisador();
 					else f_EditandoAviso=0;
 				}
-#endif
+
 				else
+#endif                                  
 				{
 					CambioFuncion();
 					if(!f_Aviso && !f_Avisando)CancelarEdicionAvisador();
@@ -1109,7 +1109,7 @@ void ControlX(void)
 			}
 			else if((NuevoEstadoEntradas==HORNO_OFF_H600)||(NuevoEstadoEntradas==HORNO_OFF_HK)
 #ifdef COMPILAR_GAS
-                           ||(NuevoEstadoEntradas==HORNO_OFF_GAS)||(NuevoEstadoEntradas!=ESTATICO_H600)||(NuevoEstadoEntradas!=HYDROCLEAN_H600)
+                           ||(NuevoEstadoEntradas==HORNO_OFF_GAS)||(NuevoEstadoEntradas!=ESTATICO_H600)
 #endif
                                   )
 			{
@@ -1128,7 +1128,7 @@ void ControlX(void)
         
     if((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)
 #ifdef COMPILAR_GAS
-       &&(FuncionCocinado!=HORNO_OFF_GAS)&&((FuncionCocinado==ESTATICO_H600)||(FuncionCocinado==HYDROCLEAN_H600))
+       &&(FuncionCocinado!=HORNO_OFF_GAS)&&(FuncionCocinado==ESTATICO_H600)
 #endif
          &&(!f_ProgramacionDuracion || !f_ProgramacionFin)){SetLED(ARO_DRCH_1);SetLED(ARO_DRCH_2);SetLED(ARO_IZD_1);SetLED(ARO_IZD_2);}
 	if(((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK)
@@ -1393,22 +1393,28 @@ if(EstadoReloj!=NuevoEstadoReloj)
                 
                 if(f_Aviso)//si hay tiempo de aviso se muestra siempre el aviso	restante
                 {
-				if (TiempoAviso<10)
+				if(TiempoAviso<10)
 				{
 					char2BCD(SegundosAviso);
 					DisplayDigito7Segmentos(DISPLAY_UNIDADES,unidades);
 					DisplayDigito7Segmentos(DISPLAY_DECENAS ,decenas);
 					char2BCD(TiempoAviso);
 					DisplayDigito7Segmentos(DISPLAY_CENTENAS,CARACTER_GUION_BAJO);
-					DisplayDigito7Segmentos(DISPLAY_MILES,unidades);				
-					f_Punto=0;
+					DisplayDigito7Segmentos(DISPLAY_MILES,unidades);
+#ifdef COMPILAR_CHEF
+                                        if((TiempoAviso>0)&&(SegundosAviso>0)) f_Punto=0;
+                                        else {f_Punto=1;f_PuntoIntermitente=1;}
+#else
+                                        f_Punto=0;
+#endif
 				}
 				else
 				{
 					f_PuntoIntermitente=1;
 					DisplayHHMM(TiempoAviso,HORA_FIJA);
 					f_PuntoIntermitente=0;
-				}
+				}                               
+                                
 
 				if(f_DisplayIntermitente1s)
 					SetLED(LED_AVISADOR);
@@ -1459,8 +1465,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #ifdef COMPILAR_CHEF
                                         }
                                         else
-                                        {
-                                            //SetLED(LED_CHEF);
+                                        {                                            
                                             if (TablaRecetas[ProgramaPeso].Turn)
                                             {
                                                 if (MinutosTotalCocinado == PorcentajeTurn)
@@ -1474,9 +1479,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
                                                     }
                                                 }
                                             }
-                                        }
-                                        if ((FuncionCocinado == HORNO_OFF_H600)||(FuncionCocinado == HORNO_OFF_HK))
-                                        { ClrLED(LED_CHEF); f_chef = 0;}
+                                        }                                        
 #endif
 				}
 				else if(f_ProgramacionFin)
@@ -1502,9 +1505,9 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #ifdef COMPILAR_GAS
                    &&(FuncionCocinado!=HORNO_OFF_GAS)&&(FuncionCocinado==ESTATICO_H600)
 #endif
-                     &&(FuncionCocinado!=HYDROCLEAN_H600)
+                     
 #ifndef COMPILAR_GAS
-                       &&(FuncionCocinado!=HYDROCLEAN_HK)
+                       &&(FuncionCocinado!=HYDROCLEAN_H600)&&(FuncionCocinado!=HYDROCLEAN_HK)
 #endif
                          && f_VisualizacionTiempoON && !f_FinProgramacionDuracion && !f_FinProgramacionFin)
 #endif
@@ -1580,7 +1583,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
                     //f_hot = 0;
                     //MinutosTotalCocinado = 0;
                 }
-                if (f_chef) { SetLED(LED_CHEF); /*FuncionCocinado=TURBO_H600;*/ }
+                if (f_chef) {SetLED(LED_CHEF);}
 #endif
 	break;
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1888,13 +1891,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 					if(f_PirolisisON || f_FinPirolisis)
 						NuevoEstadoReloj=EstadoReloj_PIROLISIS;
 #endif
-#ifdef COMPILAR_CHEF
-                                        if(f_chef)
-                                        {
-                                                
-                                                //NuevoEstadoReloj=EstadoReloj_NORMAL;
-                                        }
-#endif
+
 					//HYDROCLEAN
 					if(f_HydrocleanON || f_FinHydroClean)
 						NuevoEstadoReloj=EstadoReloj_HYDROCLEAN;
@@ -2422,7 +2419,8 @@ if(EstadoReloj!=NuevoEstadoReloj)
         break;
         #endif
 #endif
-	}
+	}        
+
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #ifdef COMPILAR_PIROLISIS
@@ -2526,7 +2524,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 			f_PausaTouchRefrigeracionAnterior=f_PausaTouchRefrigeracion;
 		}
 #endif    
-#endif
+#endif        
 }
 
 //**************************************************************************************//
@@ -2927,6 +2925,8 @@ void PrecalentamientoChef(void)
     {
         f_ReleON = 1;
         f_Calentando = 0;
+        if((TemperaturaHorno==TemperaturaConsignaHorno)&&(f_Calentando)) f_BeepPrecalentamiento = 1;
+        else SetLED(LED_CALENTAMIENTO);
     }
     else
     {
@@ -3503,6 +3503,12 @@ void Control1sX(void)
 		TimerMuestraDemo--;
 	}
 	else{TimerMuestraDemo=0;}
+#ifdef COMPILAR_CHEF
+        if ((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK)||f_HydrocleanON
+            ||(FuncionCocinado==ECO1_H600)||(FuncionCocinado==ECO2_H600)||(FuncionCocinado==ECO1_HK)
+              ||(FuncionCocinado==ECO2_HK)||(FuncionCocinado==PIRO_H600)||(FuncionCocinado==PIRO_HK))
+        { ClrLED(LED_CHEF); f_chef = 0;}
+#endif
 
 	////// Control del ventilador de refrigeracion ///////
 	f_ReleRefrigeracionON=0;
