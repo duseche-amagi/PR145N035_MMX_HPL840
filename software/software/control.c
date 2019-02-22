@@ -226,6 +226,7 @@ _Bool f_key;
 _Bool f_oldstate;
 _Bool f_Puerta;
 _Bool f_chef;
+_Bool f_CocinadoChef;
 uint8_t PasosChef;
 uint8_t ProgramaChef;
 uint8_t ProgramaPeso;
@@ -234,6 +235,7 @@ float TiempoCocinado;
 float PuntoTemperaturaChef;
 uint16_t TimerIntermitenciaChef;
 uint16_t PorcentajeTurn;
+
 typedef struct
 {
     uint8_t id;
@@ -600,6 +602,9 @@ void ControlX(void)
 #endif  
 	if(f_PirolisisON)		{TemperaturaConsignaHorno=485-50;					}
 	else if(f_HydrocleanON)	{TemperaturaConsignaHorno=250;						}
+#ifdef COMPILAR_CHEF
+        else if(f_chef) {TemperaturaConsignaHorno = (uint16_t)(PuntoTemperaturaChef);}
+#endif
 	else					{TemperaturaConsignaHorno=LeeTemperaturaConsigna();	}
 
 	
@@ -1448,6 +1453,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
                                                     f_BeepAviso = 1;
                                                     f_Recetas = 1;
                                                     PasosChef = 5;
+                                                    f_CocinadoChef = 0;
                                                     if (FuncionCocinado==TURBO_H600) NuevoEstadoEntradas=SABBAT_DEFROST_O_CHEF_H600;
                                                     else if (FuncionCocinado==TURBO_HK) NuevoEstadoEntradas=SABBAT_DEFROST_O_CHEF_HK;
                                                     CambioFuncion();                                                    
@@ -1521,7 +1527,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #endif
 					DisplayHHMM(HoraActual,HORA_FIJA);
 #ifdef COMPILAR_CHEF
-                    //f_hot = 0;
+                    
                     ClrLED(LED_CHEF); 
                 }
 #endif
@@ -1579,11 +1585,9 @@ if(EstadoReloj!=NuevoEstadoReloj)
                 {
                     f_VisualizacionChef = 0;                            
                     PasosChef = 1;
-                    TimerIntermitenciaChef = 0;
-                    //f_hot = 0;
-                    //MinutosTotalCocinado = 0;
+                    TimerIntermitenciaChef = 0;                    
                 }
-                if (f_chef) {SetLED(LED_CHEF);}
+                if (f_chef) {SetLED(LED_CHEF); f_CocinadoChef = 1;}
 #endif
 	break;
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -2392,8 +2396,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
                       PrecalentamientoChef();
                     break;
                     case 4:
-                      f_ReleON = 1;
-                      f_Calentando = 0;
+                      f_ReleON = 1;                      
                       if (FuncionCocinado==SABBAT_DEFROST_O_CHEF_H600) { NuevoEstadoEntradas=TURBO_H600; }
                       else if (FuncionCocinado==SABBAT_DEFROST_O_CHEF_HK) { NuevoEstadoEntradas=TURBO_HK; }
                       CambioFuncion();                      
@@ -2734,7 +2737,7 @@ void Control1sChefX(void)
     {
         f_Recetas = 0;
         TimerDisplayChef = 0;        
-    }     
+    }
 }
 
 void ResetControlChef(void)
@@ -2748,6 +2751,8 @@ void ResetControlChef(void)
     TiempoCocinado = 0;
     PuntoTemperaturaChef = 0;
     f_EncenderArcos = 0;
+    f_CocinadoChef = 0;
+
     for (int i = 0; i < 10; i++)
     {
         ValoresPeso[i] = TablaRecetas[i].PresetDisplay;        
@@ -2765,8 +2770,7 @@ void ValidacionesChef(uint8_t tecla)
         if (PasosChef == 4)
         {
             PasosChef = 4;
-            f_ReleON = 1;
-            f_Calentando = 0;
+            f_ReleON = 1;            
         }
         if (PasosChef == 5) { PasosChef = 6; FinBeepAviso();}
         IniBeepCorto();
@@ -2878,55 +2882,51 @@ void PrecalentamientoChef(void)
     switch (ProgramaChef)
     {
         case 0:
-            TiempoCocinado = (2.1 * ValoresPeso[ProgramaPeso]) + 69;
-            PuntoTemperaturaChef = (ValoresPeso[ProgramaPeso]) + 161;
+            TiempoCocinado = (2.0997 * ValoresPeso[ProgramaPeso]) + 68.98;
+            PuntoTemperaturaChef = (0.0989 * ValoresPeso[ProgramaPeso]) + 161.01;
         break;
         case 1:
-            TiempoCocinado = (3.5 * ValoresPeso[ProgramaPeso]) + 35;
-            PuntoTemperaturaChef = (2.4 * ValoresPeso[ProgramaPeso]) + 158;
+            TiempoCocinado = (3.479 * ValoresPeso[ProgramaPeso]) + 35.166;
+            PuntoTemperaturaChef = (0.2439 * ValoresPeso[ProgramaPeso]) + 157.56;
         break;
         case 2:
-            TiempoCocinado = (2 * ValoresPeso[ProgramaPeso]) + 5;
-            PuntoTemperaturaChef = (7 * ValoresPeso[ProgramaPeso]) + 73;
+            TiempoCocinado = (1.9582 * ValoresPeso[ProgramaPeso]) + 5.3217;
+            PuntoTemperaturaChef = (0.6875 * ValoresPeso[ProgramaPeso]) + 73.125;
         break;
         case 3:
-            TiempoCocinado = (3.1 * ValoresPeso[ProgramaPeso]) + 24;
-            PuntoTemperaturaChef = (13 * ValoresPeso[ProgramaPeso]) + 153.4;
+            TiempoCocinado = (3.125 * ValoresPeso[ProgramaPeso]) + 24.375;
+            PuntoTemperaturaChef = (1.3125 * ValoresPeso[ProgramaPeso]) + 153.44;
         break;
         case 4:
-            TiempoCocinado = (2.2 * ValoresPeso[ProgramaPeso]) + 60;
-            PuntoTemperaturaChef = (1.6 * ValoresPeso[ProgramaPeso]) + 143.4;
+            TiempoCocinado = (2.1967 * ValoresPeso[ProgramaPeso]) + 60.131;
+            PuntoTemperaturaChef = (0.1639 * ValoresPeso[ProgramaPeso]) + 143.44;
         break;
         case 5:
-            TiempoCocinado = (ValoresPeso[ProgramaPeso]) + 7;
-            PuntoTemperaturaChef = (8 * ValoresPeso[ProgramaPeso]) + 104;
+            TiempoCocinado = (ValoresPeso[ProgramaPeso]) + 7.0;
+            PuntoTemperaturaChef = (0.8125 * ValoresPeso[ProgramaPeso]) + 103.94;
         break;
         case 6:
-            TiempoCocinado = (0.7 * ValoresPeso[ProgramaPeso]) + 1.5;
-            PuntoTemperaturaChef = 180;
+            TiempoCocinado = (0.69008 * ValoresPeso[ProgramaPeso]) + 1.5248;
+            PuntoTemperaturaChef = 180.0;
         break;
         case 7:
             TiempoCocinado = 70;
-            PuntoTemperaturaChef = 170;
+            PuntoTemperaturaChef = 170.0;
         break;
         case 8:
             TiempoCocinado = 70;
-            PuntoTemperaturaChef = 170;
+            PuntoTemperaturaChef = 170.0;
         break;
         case 9:
             TiempoCocinado = 20;
-            PuntoTemperaturaChef = 180;
+            PuntoTemperaturaChef = 180.0;
         break;
     }
-    MinutosTotalCocinado = (uint16_t)TiempoCocinado;
-    TemperaturaConsignaHorno = (uint16_t)PuntoTemperaturaChef;
+    MinutosTotalCocinado = (uint16_t)TiempoCocinado;    
     f_ProgramacionDuracion = 1;    
     if (TablaRecetas[ProgramaPeso].Preheat)
     {
-        f_ReleON = 1;
-        f_Calentando = 0;
-        if((TemperaturaHorno==TemperaturaConsignaHorno)&&(f_Calentando)) f_BeepPrecalentamiento = 1;
-        else SetLED(LED_CALENTAMIENTO);
+        f_ReleON = 1;        
     }
     else
     {
@@ -2938,8 +2938,7 @@ void PrecalentamientoChef(void)
     {
         PorcentajeTurn = (uint16_t)(MinutosTotalCocinado * TablaRecetas[ProgramaPeso].TurnPercent * 0.01);
     }
-    else PorcentajeTurn = 0;   
-    
+    else PorcentajeTurn = 0;
 }
 
 void FinCocinadoChef(uint8_t tecla)
@@ -2976,6 +2975,8 @@ void NotificacionVolteo(void)
     ClrLED(DISPLAY_HORAS_DP1);
     ClrLED(DISPLAY_HORAS_DP2);
 }
+
+
 #endif
 
 	void ControlTemperaturaX(void) 
@@ -3039,12 +3040,18 @@ void NotificacionVolteo(void)
 							{
 								f_PrimerCorte=1;
 							}
-						}	
+						}
+#ifdef COMPILAR_CHEF
+                                                if((f_chef)&&(PasosChef==3)){f_BeepPrecalentamiento = 1;}
+#endif
 				 	}
                     if((!f_HydrocleanON)&&(!f_PirolisisON)
 
                     &&(FuncionCocinado!=SABBAT_DEFROST_O_CHEF_H600)&&(FuncionCocinado!=SABBAT_DEFROST_O_CHEF_HK) // No se activa el LED de calentamiento en Sabbat o Defrost
                         //OJO: En cheff no se debe prender??
+#ifdef COMPILAR_CHEF
+                      ||((f_chef)&&((PasosChef==3)||(f_CocinadoChef)))
+#endif
                     )SetLED(LED_CALENTAMIENTO);
 				}
 			}
