@@ -1,0 +1,3 @@
+@echo off                                                                       
+.\update.exe "3340616_Reloj_HL_840P_CHEF_MMX_V0.01.hex" -500000 -V5 -t5 -Gauto -P0                         
+pause                                                                           

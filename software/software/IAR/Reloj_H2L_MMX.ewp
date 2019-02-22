@@ -7662,7 +7662,7 @@
         </option>
         <option>
           <name>OOCOutputFile</name>
-          <state>Reloj_HL_840P_CHEF.hex</state>
+          <state>3340616_Reloj_HL_840P_CHEF_MMX.hex</state>
         </option>
         <option>
           <name>OOCCommandLineProducer</name>
@@ -7717,7 +7717,7 @@
         </option>
         <option>
           <name>IlinkOutputFile</name>
-          <state>Reloj_HL_840P_CHEF.out</state>
+          <state>3340616_Reloj_HL_840P_CHEF_MMX.out</state>
         </option>
         <option>
           <name>IlinkDebugInfoEnable</name>

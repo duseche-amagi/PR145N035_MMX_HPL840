@@ -154,6 +154,8 @@ extern uint8_t EstadoEntradas;
 #define FUNCION_ECO2_HK			11
 #define FUNCION_PIRO_HK			12
 
+
+
 extern byte8bits f_Visualizaciones;
 #define f_VisualizacionDemo 			f_Visualizaciones.BIT.BIT0
 #define f_VisualizacionTemperatura 		f_Visualizaciones.BIT.BIT1
