@@ -2630,8 +2630,6 @@ void ECOX(void)//ejecutar cada 1s
 _Bool f_EventoRefrigeracionSabbat;
 _Bool f_SabbatCalentando;               // Maneja la histéresis del Sabbat
 _Bool f_AlcanzadaTemperaturaConsigna;
-_Bool f_SabbatCalentando;               // Maneja la histéresis del Sabbat
-_Bool f_AlcanzadaTemperaturaConsigna;
 
 uint8_t TimerCalentamientoSabbatON =0;
 uint8_t TimerCalentamientoSabbatOFF =0;
@@ -2658,14 +2656,14 @@ void StopCalentamientoSabbat(void)
 
 void IniCalentamientoSabbat(void)
 {
-    uint16_t decremento =0;
+    int8_t decremento =0;
     f_Calentando=1;   // Activa el periodo de ON en la histeresis
     //Amagi/imarquez: Ajustes en tiempo de encendido de la resistencia para lograr curva suave
 
-    if      (100*TemperaturaHorno< TEMPERATURA_CONSIGNA_SABBAT*51 ) decremento = 0;
-    else if (100*TemperaturaHorno< TEMPERATURA_CONSIGNA_SABBAT*67 ) decremento = 1;
-    else if (100*TemperaturaHorno< TEMPERATURA_CONSIGNA_SABBAT*75 ) decremento = 2;
-    else decremento =3;
+    if      (100*TemperaturaHorno< TEMPERATURA_CONSIGNA_SABBAT*51 ) decremento = -2;
+    else if (100*TemperaturaHorno< TEMPERATURA_CONSIGNA_SABBAT*67 ) decremento = -1;
+    else if (100*TemperaturaHorno< TEMPERATURA_CONSIGNA_SABBAT*75 ) decremento = 1;
+    else decremento =2;
     TimerCalentamientoSabbatON=(TIEMPO_CALENTAMIENTO_SABBAT_MAX-decremento);
 }
 

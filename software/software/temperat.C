@@ -118,8 +118,10 @@ int16_t HistoriaTemperaturaHorno[NUMERO_MEDIDAS_HORNO];
 
 #ifdef  COMPILAR_SABBAT
 //Amagi/imarquez (para bajas temperaturas asociaciadas a función Sabbat)
-const unsigned char	TemperaturaSoleraSabbat			[]={32,45,48,52,59,63,72,75,79,84,90};     //0.45
-const unsigned char	CompensacionSoleraSabbat    	[]={0 , 5, 9, 6, 4, 4, 6, 6, 7, 8, 8,10};  //0.45
+//const unsigned char	TemperaturaSoleraSabbat			[]={32,45,48,52,59,63,72,75,79,84,90,95};     //V0.03
+//const unsigned char	CompensacionSoleraSabbat    	[]={0 , 5, 9, 6, 4, 4, 8, 9,10,12,12,13,14};  //V0.03
+const unsigned char	TemperaturaSoleraSabbat			[]={32  ,45  ,48  ,52  ,59  ,63  ,72  ,75  ,79  ,84  ,90  ,95};     //V0.04
+const unsigned char	CompensacionSoleraSabbat    	[]={0+5 , 5+5, 9+5, 6+5, 4+5, 4+5, 8+5, 9+5,10+5,12+5,12+5,13+5,14+5};  //V0.04
 #endif
 
 int8_t CompensacionTemperatura;

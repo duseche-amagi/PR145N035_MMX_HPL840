@@ -1,3 +1,3 @@
 @echo off
-set version=V0.02
+set version=V0.04
 

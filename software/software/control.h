@@ -95,8 +95,6 @@ extern uint8_t EstadoEntradas;
     extern _Bool f_EventoRefrigeracionSabbat;
     extern _Bool f_SabbatCalentando;               // Maneja la histéresis del Sabbat
     extern _Bool f_AlcanzadaTemperaturaConsigna;
-    extern _Bool f_SabbatCalentando;               // Maneja la histéresis del Sabbat
-    extern _Bool f_AlcanzadaTemperaturaConsigna;
     extern uint8_t TimerCalentamientoSabbatON;
     extern uint8_t TimerCalentamientoSabbatOFF;
     extern uint8_t TimerDisplaySabbat;
