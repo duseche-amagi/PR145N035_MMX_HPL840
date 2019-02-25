@@ -621,7 +621,7 @@ void ControlX(void)
 				RetardoDesconexionCalentamiento=170*(1000/BASE_TIEMPOS);
 			else
 				RetardoDesconexionCalentamiento=0;
-#ifndef COMPILAR_CHEF				
+				
 			if(!f_PirolisisON && !f_FinPirolisis && !f_HydrocleanON &&(TemperaturaConsignaHorno>=50)&&
                 (FuncionCocinado!=SABBAT_DEFROST_O_CHEF_H600)&&(FuncionCocinado!=SABBAT_DEFROST_O_CHEF_HK))
 			{
@@ -632,7 +632,6 @@ void ControlX(void)
 			}
 			else{f_VisualizacionTemperatura=0;TimerVisualizacion=0;}
 			//if((TemperaturaConsignaHorno>=50)&&(FuncionCocinado!=DEFROST_H600)&&(FuncionCocinado!=DEFROST_HK)){f_NuevaTemperaturaConsigna=1;}
-#endif
 			TemperaturaConsignaHornoAnterior=TemperaturaConsignaHorno;
 			if(f_ModoECO_ON)
 			{
@@ -1069,7 +1068,6 @@ void ControlX(void)
 					}
 #endif
 				}
-#endif
 #ifdef COMPILAR_PIROLISIS
 				else if(NuevoEstadoEntradas==PIRO_HK)//PIRO HK
 				{
@@ -1094,9 +1092,9 @@ void ControlX(void)
 					if(!f_Aviso && !f_Avisando)CancelarEdicionAvisador();
 					else f_EditandoAviso=0;
 				}
-
+#endif
 				else
-#endif                                  
+#endif
 				{
 					CambioFuncion();
 					if(!f_Aviso && !f_Avisando)CancelarEdicionAvisador();
