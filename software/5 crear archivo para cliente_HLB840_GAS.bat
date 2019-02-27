@@ -1,5 +1,5 @@
 @echo off
-set nombre=33406XX_Reloj_TC_WH_HL_FR_CR_GAS_MMX
+set nombre=3340616_TC-WH-HL-FR-CR-GAS-MMX
 call "SetVersion_HLB840_GAS.bat"
 echo ------------------------------------------------------------------------------------------------------------
 echo Este BAT crea los archivos de grabacion con K-Link R2 que se envian al cliente, a partir del resultado del compilador.
