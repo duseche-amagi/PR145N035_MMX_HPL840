@@ -1,12 +1,12 @@
 @echo off																				 
-set nombre=3340616_Reloj_HL_840P_CHEF_MMX																	
+set nombre=3340616_TC-WH-HL-FR-CR-GAS-MMX
 set borrar=".\unlock.hex"																
-set option=".\3340616_Reloj_HL_840P_CHEF_MMX+bootloader_Option.hex"											
-set code=".\3340616_Reloj_HL_840P_CHEF_MMX+bootloader_code.hex"												
-set eeprom=".\3340616_Reloj_HL_840P_CHEF_MMX+bootloader_eeprom.hex"											
+set option=".\%nombre%+bootloader_Option.hex"											
+set code=".\%nombre%+bootloader_code.hex"												
+set eeprom=".\%nombre%+bootloader_eeprom.hex"											
 set micro=STM8S105x6																	
 set programaPC="c:\STVP\STVP_CmdLine.exe" 												
-TITLE 3340616_Reloj_HL_840P_CHEF_MMX V0.01													
+TITLE %nombre% V0.02													
 :inicio																				
 cls																					
 color 08																				
