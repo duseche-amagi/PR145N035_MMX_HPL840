@@ -1,3 +1,4 @@
+software/*.hex
 *.pbi
 *.cout
 *.o

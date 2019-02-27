@@ -35,6 +35,14 @@
         <project>Reloj_H2L_MMX</project>
         <configuration>3340615_Reloj_H2L_MMX_SABBAT</configuration>
       </member>
+      <member>
+        <project>Reloj_H2L_MMX</project>
+        <configuration>3340616_TC-WH-HL-FR-CR-GAS-MMX</configuration>
+      </member>
+      <member>
+        <project>Reloj_H2L_MMX</project>
+        <configuration>33406xx_TC-WH-HL-FR-CR-CHEF-MMX</configuration>
+      </member>
     </batchDefinition>
   </batchBuild>
 </workspace>
