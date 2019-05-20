@@ -268,6 +268,59 @@ const Tabla_t TablaRecetas[10] =
 };
 #endif
 
+
+#ifdef COMPILAR_GAS
+#define CONMUTADOR_FUNCIONES (PUERTO_D & B01101100)
+uint8_t EstadoConmutadorAnterior;
+
+typedef enum
+{
+  EstadoFiltro_Inicio,
+  EstadoFiltro_Operacion
+}EstadoFiltro_t;
+
+uint8_t ConmutadorFuncionesFiltrado()
+{
+    uint8_t valor;
+    static uint8_t estable= 0;
+    static uint8_t fluctuante= 0;
+    static EstadoFiltro_t estado = EstadoFiltro_Inicio;
+    static uint8_t contador = 0;
+    
+    switch(estado)
+    {
+        case EstadoFiltro_Inicio:
+            estable=fluctuante=CONMUTADOR_FUNCIONES;
+            estado = EstadoFiltro_Operacion;
+        break;
+        
+        case EstadoFiltro_Operacion:
+            
+            valor=CONMUTADOR_FUNCIONES;
+            if(fluctuante!=valor)
+            {
+                fluctuante = valor;
+                contador = 0;
+            }
+            else
+            if(fluctuante==valor)
+            {
+                contador++;
+            }
+            if(contador>13)
+            {
+                contador = 0;
+                estable = fluctuante;
+            }
+        break;
+    }
+    return estable;
+}
+#endif
+
+
+
+
 //ECO
 void ResetFuncionECO(void)
 {
@@ -699,9 +752,13 @@ void ControlX(void)
 	
 	f_TimerReloj=0;
 
+#ifdef COMPILAR_GAS
+        NuevoEstadoEntradas=ConmutadorFuncionesFiltrado();
+#else
 	//EstadoReloj=NuevoEstadoReloj;
 	NuevoEstadoEntradas=(PUERTO_D & B01101100);
-    
+#endif
+        
 #ifndef COMPILAR_PIROLISIS
 #ifndef COMPILAR_GAS
 	if(ENTRADA_SELECCION_CAVIDAD)
