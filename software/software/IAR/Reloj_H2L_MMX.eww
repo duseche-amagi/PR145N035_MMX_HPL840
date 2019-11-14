@@ -6,7 +6,7 @@
   </project>
   <batchBuild>
     <batchDefinition>
-      <name>Todos(7)</name>
+      <name>Todos</name>
       <member>
         <project>Reloj_H2L_MMX</project>
         <configuration>3340602_Reloj_H2L_MMX</configuration>
@@ -42,6 +42,42 @@
       <member>
         <project>Reloj_H2L_MMX</project>
         <configuration>33406xx_TC-WH-HL-FR-CR-CHEF-MMX</configuration>
+      </member>
+      <member>
+        <project>Reloj_H2L_MMX</project>
+        <configuration>3340602_Reloj_H2L_MMX_bootloader</configuration>
+      </member>
+      <member>
+        <project>Reloj_H2L_MMX</project>
+        <configuration>3340603_Reloj_H2L_MMX_PIRO_bootloader</configuration>
+      </member>
+      <member>
+        <project>Reloj_H2L_MMX</project>
+        <configuration>3340604_Reloj_H2L_MMX_B3_bootloader</configuration>
+      </member>
+      <member>
+        <project>Reloj_H2L_MMX</project>
+        <configuration>3340609_Reloj_ETNA_HL_840_bootloader</configuration>
+      </member>
+      <member>
+        <project>Reloj_H2L_MMX</project>
+        <configuration>3340610_Reloj_ETNA_HPL_840_bootloader</configuration>
+      </member>
+      <member>
+        <project>Reloj_H2L_MMX</project>
+        <configuration>3340611_Reloj_HLB822P_bootloader</configuration>
+      </member>
+      <member>
+        <project>Reloj_H2L_MMX</project>
+        <configuration>3340615_Reloj_H2L_MMX_SABBAT_bootloader</configuration>
+      </member>
+      <member>
+        <project>Reloj_H2L_MMX</project>
+        <configuration>3340616_TC-WH-HL-FR-CR-GAS-MMX_bootloader</configuration>
+      </member>
+      <member>
+        <project>Reloj_H2L_MMX</project>
+        <configuration>33406xx_TC-WH-HL-FR-CR-CHEF_MMX_bootloader</configuration>
       </member>
     </batchDefinition>
   </batchBuild>
