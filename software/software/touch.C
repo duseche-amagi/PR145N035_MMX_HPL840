@@ -94,8 +94,8 @@ static uint8_t TimerTouchNegativo[NUMERO_TOUCH];
 int16_t VariacionTotalTouch;
 
 //Valor que tiene que aumentar la tensión de una tecla para interpretarla como detectada
-const uint16_t ValorUmbral[NUMERO_TOUCH]=	
-{//Valor que debe superar una señal, respecto a su valor de reposo, para considerarla pulsada	
+const uint16_t ValorUmbral[NUMERO_TOUCH]=
+{//Valor que debe superar una señal, respecto a su valor de reposo, para considerarla pulsada
 #ifdef COMPILAR_5_TECLAS
 	9, //S1
 	10, //S2
@@ -111,21 +111,21 @@ const uint16_t ValorUmbral[NUMERO_TOUCH]=
 	  10, //S2
 	  10, //S3
 	  10  //S4
-	#else	
-	  15, //S2
-	  15, //S3
-	  15  //S4
-	#endif	  
+	#else
+	  10-1,//15, //S2
+	  15-1,//15, //S3
+	  12-1,//15  //S4
+	#endif
 #endif
-};	
-	
-	
+};
+
+
 
 
 #define	HISTERESIS 0
-#ifdef COMPILAR_5_TECLAS											
-	#define	NUMERO_ADYACENCIAS	8					
-	const unsigned int Adyacencias[3*NUMERO_ADYACENCIAS]=											
+#ifdef COMPILAR_5_TECLAS
+	#define	NUMERO_ADYACENCIAS	8
+	const unsigned int Adyacencias[3*NUMERO_ADYACENCIAS]=
 	{//Diferencia máxima de señal entre 2 teclas adyacentes para considerar que la menor está pulsada
 
 		0	,	1	,	3	,	//	S0	sobre	S1
@@ -138,9 +138,9 @@ const uint16_t ValorUmbral[NUMERO_TOUCH]=
 		4	,	3	,	5	,	//	S4	sobre	S3
 	};
 #endif
-#ifdef COMPILAR_3_TECLAS											
-	#define	NUMERO_ADYACENCIAS	4					
-	const unsigned int Adyacencias[3*NUMERO_ADYACENCIAS]=											
+#ifdef COMPILAR_3_TECLAS
+	#define	NUMERO_ADYACENCIAS	4
+	const unsigned int Adyacencias[3*NUMERO_ADYACENCIAS]=
 	{//Diferencia máxima de señal entre 2 teclas adyacentes para considerar que la menor está pulsada
 			0	,	1	,	20,	//	S1	sobre	S2
 			1	,	0	,	20,	//	S2	sobre	S1
@@ -149,7 +149,7 @@ const uint16_t ValorUmbral[NUMERO_TOUCH]=
 	};
 #endif
 
-												
+
 
 const uint8_t FlagsTecla[NUMERO_TOUCH]=
 {
@@ -161,7 +161,7 @@ const uint8_t FlagsTecla[NUMERO_TOUCH]=
 	TOUCH_S5
 #endif
 #ifdef COMPILAR_3_TECLAS
-	TOUCH_S2,	
+	TOUCH_S2,
 	TOUCH_S3,
 	TOUCH_S4
 #endif
@@ -179,7 +179,7 @@ const uint8_t TiempoMaximoPulsacion[NUMERO_TOUCH]=
 #ifdef COMPILAR_3_TECLAS
 	80  ,
 	10	,
-	80	
+	80
 #endif
 
 };
@@ -202,11 +202,11 @@ void ResetTouchX(void)
 //	LeeAD(ADC1_CHANNEL_TOUCH);//empezamos el muestreo de los touch.
 //	DireccionaTecla();
 }
-					
+
 void ScanTouch(void)
 {
-	uint8_t c;	 
-			
+	uint8_t c;
+
 	if (!f_ValorInstantaneoActualizado)return;//Esperar que se lean todos los datos desde la interrupcion
 	for(c=0;c<NUMERO_CANALES_AD;c++)
 	{
@@ -226,7 +226,7 @@ void ScanTouch(void)
 		VariacionTouch1[c]=ValorInstantaneo1[c]-ValorReposo1[c];
 		VariacionTouch2[c]=ValorInstantaneo2[c]-ValorReposo2[c];
 		VariacionTouch3[c]=ValorInstantaneo3[c]-ValorReposo3[c];
-		VariacionTouch4[c]=ValorInstantaneo4[c]-ValorReposo4[c];		
+		VariacionTouch4[c]=ValorInstantaneo4[c]-ValorReposo4[c];
 	}
 #ifdef COMPILAR_PIROLISIS
 	#ifdef COMPILAR_5_TECLAS
@@ -290,7 +290,7 @@ void TouchX(void)
 //			else
 //				RuidoComun=255;
 
-			
+
 			for(c=0;c<NUMERO_TOUCH;c++)
 			{//Comprobar si se pulsa alguna tecla
 				if (((ValorInstantaneo0[c]>ValorReposo0[c])&&(VariacionTouch0[c]>ValorUmbral[c]))&&
@@ -322,7 +322,7 @@ void TouchX(void)
 							TimerTouchNegativo[c]++;
 //							if ((d>ValorUmbral[c]/2)||(TimerTouchNegativo[c]>=(400/BASE_TIEMPOS)))
 //							{//Si la bajada es abrupta durante más de (puede ser que se haya calibrado antes con el dedo puesto)
-//								
+//
 //								ValorReposo[c]--;	//si es suave, esperar unos 400ms antes de calibrar
 //								TimerTouchNegativo[c]=0;
 //							}
@@ -344,8 +344,8 @@ void TouchX(void)
 //									TimerTouchNegativo[c]=0;
 //								}
 //							}
-							
-							
+
+
 						}
 					 	TimerTouchPositivo[c]=0;
 					}
@@ -383,10 +383,10 @@ void TouchX(void)
 				if (EstadoTouch & FlagsTecla[c])		//funcionalidad del horno. Las teclas MAS y MENOS se tienen que recalibrar
 				{										//pasado mucho tiempo, pero el resto no.
 					TimerTouchNegativo[c]++;			//Medir el tiempo que lleva pulsada la tecla
-					if (TimerTouchNegativo[c]>=1000/BASE_TIEMPOS)  
+					if (TimerTouchNegativo[c]>=1000/BASE_TIEMPOS)
 					{									//para calibrar en caso de que lleve mucho tiempo pulsada
 						TimerTouchNegativo[c]=0;		//ya que puede ser que se detecte pulsación pero sea por ruido
-						TimerTouchPositivo[c]++;			
+						TimerTouchPositivo[c]++;
 						if (TimerTouchPositivo[c]>=TiempoMaximoPulsacion[c])
 						{								//Si se detecta una pulsación demasiado larga se recalibra todo el teclado
 							for(c=0;c<NUMERO_TOUCH;c++)	//por ha variado el nivel de todas las teclas en conjunto, para no retrasar + y -
@@ -437,9 +437,9 @@ void TouchX(void)
 			}
 #endif
 		}
-		//LeeAD(ADC1_CHANNEL_3); 
+		//LeeAD(ADC1_CHANNEL_3);
 	}
-	//LeeAD(ADC1_CHANNEL_3); 
+	//LeeAD(ADC1_CHANNEL_3);
 }
 
 

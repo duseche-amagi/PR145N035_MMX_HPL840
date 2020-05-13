@@ -18,9 +18,8 @@ rem ----------------------------------------------------------------------------
 cls
 
 call SetVersion.bat %1
-call SetSWx.bat %1
 set nombre=%nombre%_bootloader
-set carpeta=.\cliente\%SWx%\%nombre%_%version%
+set carpeta=.\cliente\%nombre%_%version%
 set archivo=%nombre%_%version%
 if exist %carpeta%\%archivo%.hex goto archivo_existe
 
@@ -28,8 +27,8 @@ echo ---------------------------------------------------------------------------
 echo Este BAT crea los archivos de grabacion con K-Link R2 que se envian al cliente, a partir del resultado del compilador.
 echo Primero se cifra y despues se copia a una carpeta y se comprime. %nombre% %version%
 echo ----------------------------------------------------------------------------------------------------------------------
-echo Se cifra el archivo software/IAR/%nombre%_bootloader/Exe/%nombre%_bootloader.hex
-echo El resultado es el archivo ./%nombre%_bootloader.hex
+echo Se cifra el archivo software/IAR/%nombre%/Exe/%nombre%.hex
+echo El resultado es el archivo ./%nombre%.hex
 echo ----------------------------------------------------------------------------------------------------------------------
 echo Se crea la carpeta %carpeta%
 echo Dentro se copia %nombre%.hex 
@@ -57,8 +56,8 @@ echo pause                                                                      
 :comprimir
 echo comprimiendo............................................................................
 echo Se comprime la carpeta "%carpeta%\" 
-echo en el archivo .\cliente\%SWx%\"%archivo%.7z"
-cd .\cliente\%SWx%
+echo en el archivo .\cliente\"%archivo%.7z"
+cd .\cliente
 "c:\Program Files\7-Zip\7z.exe" a -mmt4 -mx9 -pkepar -r "%archivo%.7z" %nombre%_%version%
 cd ..\..
 
