@@ -112,9 +112,15 @@ const uint16_t ValorUmbral[NUMERO_TOUCH]=
 	  10, //S3
 	  10  //S4
 	#else
-	  11,//10-1,//15, //S2
-	  11,//15-1,//15, //S3
-	  11 //12-1,//15  //S4
+        #ifdef COMPILAR_3340609
+            9,//10-1,//15, //S2 // En el ETNA 3340609 han solicitado más sensibilidad
+            9,//15-1,//15, //S3
+            9 //12-1,//15  //S4
+        #else
+            11,//10-1,//15, //S2
+            11,//15-1,//15, //S3
+            11 //12-1,//15  //S4
+        #endif
 	#endif
 #endif
 };
