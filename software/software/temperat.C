@@ -114,6 +114,11 @@ int16_t HistoriaTemperaturaHorno[NUMERO_MEDIDAS_HORNO];
 		
 	const uint8_t	Temperatura_EstaticoHK			[]={100,108,117,125,133,142,150,158,167,175,183,192,200};
 	const uint8_t	Compensacion_EstaticoHK			[]={17,18,19,20,21,22,23,24,25,26,27,28,29,30};
+#ifdef COMPILAR_PIZZAMASTER
+    const uint8_t	Temperatura_GrillSolera			[]={0,0};
+	const uint8_t	Compensacion_GrillSolera	    []={0};
+#endif
+    
 #endif
 
 #ifdef  COMPILAR_SABBAT
@@ -233,6 +238,15 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 			while((c>0)&&(HistoriaTemperaturaHorno[0]<TemperaturaSoleraSabbat[c-1]));
 			TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;
         break;
+#endif     
+
+#ifdef COMPILAR_PIZZAMASTER
+		case PIZZAMASTER:
+			c=sizeof(Compensacion_GrillSolera);
+			do compensacion=Compensacion_GrillSolera[--c];
+			while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_GrillSolera[c-1]));
+			TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;
+		break;        
 #endif        
 			default:
 			if (TimeoutCompensacion)

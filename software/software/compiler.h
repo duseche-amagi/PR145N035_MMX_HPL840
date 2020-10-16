@@ -9,7 +9,8 @@
 #if (!(	\
     defined(COMPILAR_3340602)||defined(COMPILAR_3340603)||defined(COMPILAR_3340604)|| \
     defined(COMPILAR_3340609)||defined(COMPILAR_3340610)||defined(COMPILAR_3340611)|| \
-    defined(COMPILAR_3340615)||defined(COMPILAR_33406xx)||defined(COMPILAR_3340616) \
+    defined(COMPILAR_3340615)||defined(COMPILAR_33406xx)||defined(COMPILAR_3340616)|| \
+    defined(COMPILAR_33406xx_PM) \
 ))
 //                   Código      Conjunto        Denominación                      Nombre de la Configuración
 	#define COMPILAR_3340602    //3340602      RELOJ TC_WH_H2L_FR_CH_MMX        // Reloj_H2L_MMX
@@ -21,6 +22,7 @@
 //	#define COMPILAR_3340615    //3340615      RELOJ TC-WH-HLP-SABBAT-FR-CR-MMX // Reloj_H2L_MMX_SABBAT
 //	#define COMPILAR_33406xx    //3340616      RELOJ TC-WH-HL-FR-CR-CHEF-MMX    // Reloj_HL_840P_CHEF_MMX
 //	#define COMPILAR_3340616    //33406XX      RELOJ TC-WH-HL-FR-CR-GAS-MMX     // Reloj_HL_840_GAS_MMX
+//	#define COMPILAR_33406xx_PM //33406XX      RELOJ TC-WH-HPL-PM-FR-CR-MMX     // Reloj_HPL_PIZZAMASTER_MMX
 #endif
 
 //€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
@@ -151,10 +153,36 @@
 
 #endif
 
+
+//€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+//€€€€€€€€         33406XX RELOJ TC-WH-HPL-PM-FR-CR-MMX     €€€€€€€€€€€€€
+//€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+#ifdef COMPILAR_33406xx_PM //33406XX_PM     RELOJ TC-WH-HPL-PM-FR-CR-MMX     // Reloj_HPL_PIZZAMASTER_MMX
+
+        #define VERSION_SOFTWARE_MILES		CARACTER_U
+        #define VERSION_SOFTWARE_CENTENAS	CARACTER_0
+        #define VERSION_SOFTWARE_DECENAS	CARACTER_0
+        #define VERSION_SOFTWARE_UNIDADES	CARACTER_0
+
+#define COMPILAR_PIZZAMASTER
+#define COMPILAR_PIROLISIS
+
+#endif
+
+
+
+
+
 #ifdef COMPILAR_SABBAT
 #define SOLO_SBT(...)     __VA_ARGS__
 #else
 #define SOLO_SBT(...)
+#endif
+
+#ifdef COMPILAR_PIZZAMASTER
+#define SOLO_PM(...)     __VA_ARGS__
+#else
+#define SOLO_PM(...)
 #endif
 
 // todo: la cantidad de teclas también debería depender del perfil de compilación

@@ -44,6 +44,28 @@ extern uint8_t EstadoEntradas;
 //0101 -- ESTATICO_HK
 //0110 -- LIBRE --> SABBAT HK   //AMAGI/imarquez 
 //0111 -- OFF
+#ifdef COMPILAR_PIZZAMASTER
+#define	HORNO_OFF_H600				B01101000 //PIN 2345 o SEL 0123: 0111
+#define	ESTATICO_H600				B00101000 //PIN 2345 o SEL 0123: 0110
+#define	HYDROCLEAN_H600				B01001000 //PIN 2345 o SEL 0123: 0101
+#define	PIZZAMASTER					B00001000 //PIN 2345 o SEL 0123: 0100
+#define	SABBAT_DEFROST_O_CHEF_H600	B01100000 //PIN 2345 o SEL 0123: 0011
+#define	TURBO_H600					B00100000 //PIN 2345 o SEL 0123: 0010
+#define	ECO1_H600					B01000000 //PIN 2345 o SEL 0123: 0001
+#define	PIRO_H600					B00000000 //PIN 2345 o SEL 0123: 0000
+
+//TODO: no deben estar definidos
+    #define	HORNO_OFF_HK 	            B10101100
+	#define	SABBAT_DEFROST_O_CHEF_HK    B10101000
+	#define	ESTATICO_HK 	            B10100100
+	#define	TURBO_HK 		            B10100000
+	#define	HYDROCLEAN_HK 	            B10001100
+	#define	ECO1_HK			            B10001000
+	#define	ECO2_HK			            B10000100
+	#define	PIRO_HK 		            B10000000  
+    #define	ECO2_H600					B11000000 
+#else   //COMPILAR_PIZZAMASTER
+
 #ifndef COMPILAR_GAS
 #ifdef COMPILAR_PIROLISIS
 // BITS DE SELECCIÓN                    BX43X21XX 
@@ -85,6 +107,7 @@ extern uint8_t EstadoEntradas;
         //#define HYDROCLEAN_H600             B01101000        
 #endif
 
+#endif  //else por ifdef COMPILAR_PIZZAMASTER
 
 #ifdef  COMPILAR_SABBAT
     #define TIEMPO_CALENTAMIENTO_SABBAT_MAX			10 //Amagi/imarquez
@@ -119,6 +142,15 @@ extern uint8_t EstadoEntradas;
     extern void NotificacionVolteo(void);
     extern void ValidacionesChef(uint8_t tecla);
     extern void StandbyChef(void);
+#endif
+    
+#ifdef COMPILAR_PIZZAMASTER
+    #define TEMPERATURA_CONSIGNA_PIZZAMASTER        340
+
+    void ControlTemperaturaPizzamasterX(void);
+    void ResetControlPizzamaster(void);
+    
+    extern uint8_t f_PizzamasterON;        
 #endif
 
 ////////////////////////////////
