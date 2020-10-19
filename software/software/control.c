@@ -322,9 +322,9 @@ uint8_t ConmutadorFuncionesFiltrado()
 #endif
 
 #ifdef COMPILAR_PIZZAMASTER
-#define PREHEAT_TIME_PM 60//(35*60)         //35 min
+#define PREHEAT_TIME_PM (35*60)         //35 min
 #define ALARM_TIME_PM   90              //90 s
-#define COOK_TIME       60//(1*60*60+25*60) //1:25 horas
+#define COOK_TIME_PM       (1*60*60+25*60) //1:25 horas
 
 uint8_t f_PizzamasterON;
 uint8_t f_PizzaMasterCooldownON;
@@ -2530,7 +2530,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
             if (!TimerPizzamaster)
             {
                 PasosPizzamaster++;
-                TimerPizzamaster = COOK_TIME;
+                TimerPizzamaster = COOK_TIME_PM;
                 TimerAlarmPizzamaster = ALARM_TIME_PM;
                 IniBeepAviso(); //Emitir alarma 1:30 min
             }
@@ -3223,20 +3223,20 @@ void ControlTemperaturaPizzamasterX(void)
 {     
     if (f_Calentando==0)
     {
-        if (!TimerCalentamientoPizzamasterOFF && (TemperaturaHorno<(TemperaturaConsignaHorno-5)) || !f_PrimerCorte)
+        if (!TimerCalentamientoPizzamasterOFF && (TemperaturaHorno<(TEMPERATURA_CONSIGNA_PIZZAMASTER-5)) || !f_PrimerCorte)
             IniCalentamientoPizzamaster();
     }
     else
     {
         //Precalentamiento
-        if(!f_PrimerCorte && (TemperaturaHorno>=TemperaturaConsignaHorno) )
+        if(!f_PrimerCorte && (TemperaturaHorno>=TEMPERATURA_CONSIGNA_PIZZAMASTER) )
         {
             f_PrimerCorte=1;
             StopCalentamientoPizzamaster();
         }            
         
         //En estabilización
-        if (!TimerCalentamientoPizzamasterON && (TemperaturaHorno>(TemperaturaConsignaHorno+5)) && f_PrimerCorte)
+        if (!TimerCalentamientoPizzamasterON && (TemperaturaHorno>(TEMPERATURA_CONSIGNA_PIZZAMASTER+5)) && f_PrimerCorte)
             StopCalentamientoPizzamaster();
     }
 }
