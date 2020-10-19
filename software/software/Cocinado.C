@@ -91,7 +91,7 @@ void ProgramacionX(void)
 	//-Cuando ha terminado una temporización.
 
 	f_ReleON=1;	//Estado por defecto del relé ON
-#elif COMPILAR_PIROLISIS 				
+#ifdef COMPILAR_PIROLISIS 				
 	if(f_FinProgramacionDuracion||f_FinProgramacionFin||f_HoraNoValida||f_AbrirReleBloqueoTeclado||f_ECO_OFF||f_Hydro_OFF||
 	f_FinHydroClean||f_FinPirolisis SOLO_PM(||!f_PizzamasterON))
 #else
