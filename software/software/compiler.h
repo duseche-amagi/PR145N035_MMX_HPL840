@@ -13,7 +13,7 @@
     defined(COMPILAR_33406xx_PM) \
 ))
 //                   Código      Conjunto        Denominación                      Nombre de la Configuración
-	#define COMPILAR_3340602    //3340602      RELOJ TC_WH_H2L_FR_CH_MMX        // Reloj_H2L_MMX
+//	#define COMPILAR_3340602    //3340602      RELOJ TC_WH_H2L_FR_CH_MMX        // Reloj_H2L_MMX
 //	#define COMPILAR_3340603    //3340603      RELOJ TC_WH_HP2L 830_840MMX      // Reloj_H2L_MMX_Piro
 //	#define COMPILAR_3340604    //3340604      RELOJ TC-WH-KAG-MMX              // Reloj_H2L_MMX_B3
 //	#define COMPILAR_3340609    //3340609      RELOJ TC HL ETNA FR CR MMX       // Reloj_ETNA_HL_840
