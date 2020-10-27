@@ -93,7 +93,7 @@ void ProgramacionX(void)
 	f_ReleON=1;	//Estado por defecto del relé ON
 #ifdef COMPILAR_PIROLISIS 				
 	if(f_FinProgramacionDuracion||f_FinProgramacionFin||f_HoraNoValida||f_AbrirReleBloqueoTeclado||f_ECO_OFF||f_Hydro_OFF||
-	f_FinHydroClean||f_FinPirolisis SOLO_PM(||!f_PizzamasterON))
+	f_FinHydroClean||f_FinPirolisis)
 #else
 	if(f_FinProgramacionDuracion||f_FinProgramacionFin||f_HoraNoValida||f_AbrirReleBloqueoTeclado||f_Hydro_OFF||f_FinHydroClean)
 #endif

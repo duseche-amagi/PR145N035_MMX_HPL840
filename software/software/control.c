@@ -335,7 +335,8 @@ uint8_t TimerCalentamientoPizzamasterON;
 uint8_t TimerCalentamientoPizzamasterOFF;
 
 uint32_t TimerLampara;
-uint8_t f_Lampara;
+uint8_t f_LamparaCocinado;
+uint8_t f_LamparaPuerta;
 
 #define TIMEOUT_LUZ_COCINADO    60
 #define TIMEOUT_LUZ_COC_PM      30 
@@ -459,7 +460,7 @@ void CambioFuncion(void)
 #ifdef COMPILAR_PIZZAMASTER
         ResetFuncionECO();
         
-        if (f_Lampara && !BloqueoPuerta)    //Forzar apagar lampar, si se encuentra en proceso de bloqueo de puerta no modificar estado del RELE4
+        if ((f_LamparaPuerta || f_LamparaCocinado) && !BloqueoPuerta)    //Forzar apagar lampar, si se encuentra en proceso de bloqueo de puerta no modificar estado del RELE4
             ResetLamp();
         
         if(NuevoEstadoEntradas==PIZZAMASTER)
@@ -537,7 +538,8 @@ void ResetControlX(void)
         NuevoEstadoReloj=EstadoReloj=EstadoReloj_RESET;
 		TimerEntradaModoTest=(2000/BASE_TIEMPOS);
 #ifdef COMPILAR_PIZZAMASTER
-    f_Lampara = 0;
+    f_LamparaCocinado = 0;        
+    f_LamparaPuerta = 0;
     TimerLampara = 0;
 #endif
 #ifdef COMPILAR_SABBAT
@@ -1620,7 +1622,10 @@ if(EstadoReloj!=NuevoEstadoReloj)
                          && f_VisualizacionTiempoON && !f_FinProgramacionDuracion && !f_FinProgramacionFin)
 #endif
 				{
-					if((TimerContadorTiempoON/60)<10){DisplayH_MM(TimerContadorTiempoON/60,TimerContadorTiempoON%60);}
+					if((TimerContadorTiempoON/60)<10)
+                    {
+                        DisplayH_MM(TimerContadorTiempoON/60,TimerContadorTiempoON%60);
+                    }
 					else{DisplayHHMM(TimerContadorTiempoON/60,HORA_FIJA);}
 				}
 				else
@@ -3263,7 +3268,7 @@ void Lamp1sX(void)
         --TimerLampara;
     else
     {        
-        if (f_Lampara)
+        if (f_LamparaPuerta || f_LamparaCocinado)
             ResetLamp();
     }
            
@@ -3277,12 +3282,12 @@ void LampX(uint8_t Teclado)
     if ((FuncionCocinado == PIZZAMASTER) && (PasosPizzamaster == 1))
         return;    
     
-    if ((Teclado == TECLA_OK) && (f_ReleON) && ((FuncionCocinado !=  PIRO_H600) || ((FuncionCocinado == PIZZAMASTER) && (PasosPizzamaster != 1))))
+    if ((Teclado == TECLA_OK) && !f_HoraNoValida && ((EstadoEntradas !=  HORNO_OFF_H600) && (EstadoEntradas !=  PIRO_H600) || ((EstadoEntradas == PIZZAMASTER) && (PasosPizzamaster > 2))))
     {
         
-        f_Lampara = !f_Lampara;
+        f_LamparaCocinado = !f_LamparaCocinado;
         
-        if (f_Lampara)
+        if (f_LamparaCocinado)
         {
             RELE_BLOQUEO_PUERTA_ON;
             if (FuncionCocinado == PIZZAMASTER)
@@ -3296,20 +3301,29 @@ void LampX(uint8_t Teclado)
         
     }    
     
-    if (!f_PuertaCerrada && !f_Lampara && (f_ReleON) && ((FuncionCocinado !=  PIRO_H600) || ((FuncionCocinado == PIZZAMASTER) && (PasosPizzamaster != 1))))
-    { 
-        f_Lampara = 1;
-        TimerLampara = TIMEOUT_LUZ_PUERTA;
-        RELE_BLOQUEO_PUERTA_ON;        
+    if (!f_PuertaCerrada && !f_HoraNoValida && ((EstadoEntradas !=  HORNO_OFF_H600) && (EstadoEntradas !=  PIRO_H600) || ((EstadoEntradas == PIZZAMASTER) && (PasosPizzamaster > 2))))
+    {
+        if (!f_LamparaPuerta)
+        {            
+            TimerLampara = TIMEOUT_LUZ_PUERTA;
+            RELE_BLOQUEO_PUERTA_ON;
+        }
+        f_LamparaPuerta = 1;
     }
     else
-        if (f_PuertaCerrada && f_Lampara && (f_ReleON) && ((FuncionCocinado !=  PIRO_H600) || ((FuncionCocinado == PIZZAMASTER) && (PasosPizzamaster != 1))))
-            ResetLamp();
+        if (f_PuertaCerrada && f_LamparaPuerta)
+        {
+            f_LamparaPuerta = 0;
+            TimerLampara = 0;
+        }
 }
 
 void ResetLamp(void)
 {
-    f_Lampara = 0;
+    
+    f_LamparaCocinado = 0;
+    if (f_PuertaCerrada)
+        f_LamparaPuerta = 0;
     TimerLampara = 0;
     RELE_BLOQUEO_PUERTA_OFF;
 }
