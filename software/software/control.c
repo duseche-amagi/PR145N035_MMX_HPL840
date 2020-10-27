@@ -336,7 +336,9 @@ uint8_t TimerCalentamientoPizzamasterOFF;
 
 uint32_t TimerLampara;
 uint8_t f_LamparaCocinado;
+uint8_t f_LamparaCocinado_inicial;
 uint8_t f_LamparaPuerta;
+uint8_t f_LamparaPermanente;
 
 #define TIMEOUT_LUZ_COCINADO    60
 #define TIMEOUT_LUZ_COC_PM      30 
@@ -538,8 +540,10 @@ void ResetControlX(void)
         NuevoEstadoReloj=EstadoReloj=EstadoReloj_RESET;
 		TimerEntradaModoTest=(2000/BASE_TIEMPOS);
 #ifdef COMPILAR_PIZZAMASTER
-    f_LamparaCocinado = 0;        
+    f_LamparaCocinado = 0;
+    f_LamparaCocinado_inicial = 0;
     f_LamparaPuerta = 0;
+    f_LamparaPermanente = 0;
     TimerLampara = 0;
 #endif
 #ifdef COMPILAR_SABBAT
@@ -2413,7 +2417,8 @@ if(EstadoReloj!=NuevoEstadoReloj)
 //					else if(!f_PuertaCerrada){NuevoEstadoReloj=EstadoReloj_RESET;TimerRefrigeracion=0;}
 //				}
 //			}
-			if(f_DisplayIntermitente1s)SetLED(LED_BLOQUEO);
+			if(f_DisplayIntermitente1s)
+                SetLED(LED_BLOQUEO);
             if(f_EsperaPasoPorOFF)
             {
 				SetLED(DISPLAY_MILES_G);
@@ -3264,44 +3269,48 @@ void ControlTemperaturaPizzamasterX(void)
 
 void Lamp1sX(void)
 {   
+    if (f_LamparaPermanente)
+        return;
+    
     if (TimerLampara)
         --TimerLampara;
     else
     {        
         if (f_LamparaPuerta || f_LamparaCocinado)
             ResetLamp();
-    }
-           
+    }           
 }
 
 void LampX(uint8_t Teclado)
-{
-    if (FuncionCocinado ==  PIRO_H600)
-        return;
-    
-    if ((FuncionCocinado == PIZZAMASTER) && (PasosPizzamaster == 1))
-        return;    
-    
-    if ((Teclado == TECLA_OK) && !f_HoraNoValida && ((EstadoEntradas !=  HORNO_OFF_H600) && (EstadoEntradas !=  PIRO_H600) || ((EstadoEntradas == PIZZAMASTER) && (PasosPizzamaster > 2))))
+{    
+    if ((Teclado == TECLA_OK) && !f_HoraNoValida && (FuncionCocinado !=  HORNO_OFF_H600) && (FuncionCocinado !=  PIRO_H600))
     {
-        
-        f_LamparaCocinado = !f_LamparaCocinado;
-        
-        if (f_LamparaCocinado)
+        if ((FuncionCocinado ==  PIZZAMASTER) && (PasosPizzamaster > 2))
         {
-            RELE_BLOQUEO_PUERTA_ON;
-            if (FuncionCocinado == PIZZAMASTER)
+            //Tecla OK en pizzamaster luego del precalentamiento
+            f_LamparaCocinado = !f_LamparaCocinado;
+            
+            if (f_LamparaCocinado)
+            {
+                RELE_BLOQUEO_PUERTA_ON;
                 TimerLampara = TIMEOUT_LUZ_COC_PM;
+            }
             else
-                TimerLampara = TIMEOUT_LUZ_COCINADO;
+                ResetLamp();            
         }
         else
-            ResetLamp();
-        
-        
+            if(FuncionCocinado !=  PIZZAMASTER)
+            {
+                //Tecla OK en cualquier cocinado que no sea Pizzamaster y Pirolisis
+                f_LamparaPermanente = !f_LamparaPermanente;
+                if (f_LamparaPermanente)
+                    RELE_BLOQUEO_PUERTA_ON;
+                else
+                    ResetLamp();
+            }
     }    
     
-    if (!f_PuertaCerrada && !f_HoraNoValida && ((EstadoEntradas !=  HORNO_OFF_H600) && (EstadoEntradas !=  PIRO_H600) || ((EstadoEntradas == PIZZAMASTER) && (PasosPizzamaster > 2))))
+    if (!f_PuertaCerrada && !f_HoraNoValida && (FuncionCocinado !=  HORNO_OFF_H600) && (FuncionCocinado !=  PIRO_H600) && (FuncionCocinado != PIZZAMASTER))
     {
         if (!f_LamparaPuerta)
         {            
@@ -3316,14 +3325,33 @@ void LampX(uint8_t Teclado)
             f_LamparaPuerta = 0;
             TimerLampara = 0;
         }
+    
+    if ((f_ReleON || f_ECO_OFF) && (TimerContadorTiempoON>0) && (TimerContadorTiempoON<60) && (FuncionCocinado !=  HORNO_OFF_H600) && (FuncionCocinado !=  PIRO_H600) && (FuncionCocinado != PIZZAMASTER))
+    {
+        //Lampara encendida durante 60s para cualquier cocinado que no sea Pizzamaster y Pirolisis
+        if (!f_LamparaCocinado && !f_LamparaCocinado_inicial)
+        {
+            f_LamparaCocinado = 1;
+            f_LamparaCocinado_inicial = 1;          //Forzamos que solo ocurra una vez el encendido al inicio del cocinado
+            TimerLampara = TIMEOUT_LUZ_COCINADO;
+            RELE_BLOQUEO_PUERTA_ON;            
+        } 
+        
+        if ((Teclado == TECLA_OK) && f_LamparaCocinado)
+            ResetLamp();
+    }
+    
+    if ((TimerContadorTiempoON == 0) && f_LamparaCocinado_inicial)  //Reiniciamos el flag cuando ya no hay cocinado en curso
+        f_LamparaCocinado_inicial = 0;
 }
 
 void ResetLamp(void)
-{
-    
+{    
     f_LamparaCocinado = 0;
     if (f_PuertaCerrada)
         f_LamparaPuerta = 0;
+    if (f_LamparaPermanente)
+        f_LamparaPermanente = 0;
     TimerLampara = 0;
     RELE_BLOQUEO_PUERTA_OFF;
 }
