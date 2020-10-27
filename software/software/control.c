@@ -334,7 +334,14 @@ uint16_t TimerAlarmPizzamaster;
 uint8_t TimerCalentamientoPizzamasterON;
 uint8_t TimerCalentamientoPizzamasterOFF;
 
-#endif
+uint32_t TimerLampara;
+uint8_t f_Lampara;
+
+#define TIMEOUT_LUZ_COCINADO    60
+#define TIMEOUT_LUZ_COC_PM      30 
+#define TIMEOUT_LUZ_PUERTA      15
+
+#endif   
 
 //ECO
 void ResetFuncionECO(void)
@@ -450,8 +457,11 @@ void CambioFuncion(void)
 #endif
         
 #ifdef COMPILAR_PIZZAMASTER
-        ResetFuncionECO();       
-
+        ResetFuncionECO();
+        
+        if (f_Lampara && !BloqueoPuerta)    //Forzar apagar lampar, si se encuentra en proceso de bloqueo de puerta no modificar estado del RELE4
+            ResetLamp();
+        
         if(NuevoEstadoEntradas==PIZZAMASTER)
         {            
             ResetProgramacionX();
@@ -526,7 +536,10 @@ void ResetControlX(void)
 #endif
         NuevoEstadoReloj=EstadoReloj=EstadoReloj_RESET;
 		TimerEntradaModoTest=(2000/BASE_TIEMPOS);
-        
+#ifdef COMPILAR_PIZZAMASTER
+    f_Lampara = 0;
+    TimerLampara = 0;
+#endif
 #ifdef COMPILAR_SABBAT
     ResetControlTemperaturaSabbat();
 #endif
@@ -628,6 +641,9 @@ void ControlX(void)
       TimerEntradaModoTest--;
       if(TimerEntradaModoTest==0){ResetPinesUART();}
     }
+#ifdef COMPILAR_PIZZAMASTER
+    LampX(Teclado);
+#endif
 #ifdef COMPILAR_PIROLISIS
 ////////////// BLOQUEO DE LA PUERTA ////////////////
 	if(TimerEsperaRepeticionBloqueo)
@@ -3241,6 +3257,63 @@ void ControlTemperaturaPizzamasterX(void)
     }
 }
 
+void Lamp1sX(void)
+{   
+    if (TimerLampara)
+        --TimerLampara;
+    else
+    {        
+        if (f_Lampara)
+            ResetLamp();
+    }
+           
+}
+
+void LampX(uint8_t Teclado)
+{
+    if (FuncionCocinado ==  PIRO_H600)
+        return;
+    
+    if ((FuncionCocinado == PIZZAMASTER) && (PasosPizzamaster == 1))
+        return;    
+    
+    if ((Teclado == TECLA_OK) && (f_ReleON) && ((FuncionCocinado !=  PIRO_H600) || ((FuncionCocinado == PIZZAMASTER) && (PasosPizzamaster != 1))))
+    {
+        
+        f_Lampara = !f_Lampara;
+        
+        if (f_Lampara)
+        {
+            RELE_BLOQUEO_PUERTA_ON;
+            if (FuncionCocinado == PIZZAMASTER)
+                TimerLampara = TIMEOUT_LUZ_COC_PM;
+            else
+                TimerLampara = TIMEOUT_LUZ_COCINADO;
+        }
+        else
+            ResetLamp();
+        
+        
+    }    
+    
+    if (!f_PuertaCerrada && !f_Lampara && (f_ReleON) && ((FuncionCocinado !=  PIRO_H600) || ((FuncionCocinado == PIZZAMASTER) && (PasosPizzamaster != 1))))
+    { 
+        f_Lampara = 1;
+        TimerLampara = TIMEOUT_LUZ_PUERTA;
+        RELE_BLOQUEO_PUERTA_ON;        
+    }
+    else
+        if (f_PuertaCerrada && f_Lampara && (f_ReleON) && ((FuncionCocinado !=  PIRO_H600) || ((FuncionCocinado == PIZZAMASTER) && (PasosPizzamaster != 1))))
+            ResetLamp();
+}
+
+void ResetLamp(void)
+{
+    f_Lampara = 0;
+    TimerLampara = 0;
+    RELE_BLOQUEO_PUERTA_OFF;
+}
+
 #endif
 
 void ControlTemperaturaX(void) 
@@ -3764,6 +3837,7 @@ void Control1sX(void)
 #endif    
 #ifdef COMPILAR_PIZZAMASTER
     Control1sPizzamasterX();
+    Lamp1sX();
 #endif     
     word2bytes w;
     w.UINT16=0;
