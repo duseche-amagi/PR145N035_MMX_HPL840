@@ -2699,8 +2699,18 @@ if(EstadoReloj!=NuevoEstadoReloj)
        && !f_FinProgramacionDuracion && !f_FinProgramacionFin){SetLED(LED_CALENTAMIENTO);}
     if(((f_ReleRefrigeracionON || (TimerTestRefrigeracion>0))&& !f_ShowRoom && !f_AbrirReleBloqueoTeclado)||(TimerRefrigeracion>0)){RELE_VENTILADOR_ON;f_PausaTouchRefrigeracion=1;}
     else {RELE_VENTILADOR_OFF;f_PausaTouchRefrigeracion=0;}
+    
+    
+#ifdef COMPILAR_PIZZAMASTER
+    if (f_ReleON && !f_ShowRoom && !f_ECO_OFF && ((FuncionCocinado==TURBO_H600) || (FuncionCocinado==ECO1_H600) || (FuncionCocinado==SABBAT_DEFROST_O_CHEF_H600) || (FuncionCocinado==PIRO_H600)))
+    {
+        RELE_PRINCIPAL_ON;
+        f_PausaTouchPrincipal=1;
+    }
+#else
 	if(f_ReleON && !f_ShowRoom && !f_ECO_OFF){RELE_PRINCIPAL_ON;f_PausaTouchPrincipal=1;}
-	else{RELE_PRINCIPAL_OFF;f_PausaTouchPrincipal=0;}
+#endif
+	else {RELE_PRINCIPAL_OFF;f_PausaTouchPrincipal=0;}
 #endif
 #ifdef COMPILAR_PIROLISIS
 	if((f_PausaTouchPrincipal!=f_PausaTouchPrincipalAnterior)||
@@ -3702,9 +3712,11 @@ void ControlTemperaturaX(void)
 		else
 #ifdef COMPILAR_PIZZAMASTER
         {
-            if ((FuncionCocinado==ESTATICO_H600) && (FuncionCocinado==TURBO_H600) && (FuncionCocinado==ECO1_H600) && (FuncionCocinado==SABBAT_DEFROST_O_CHEF_H600) && (FuncionCocinado==PIRO_H600))
+            if ((FuncionCocinado==TURBO_H600) || (FuncionCocinado==ECO1_H600) || (FuncionCocinado==SABBAT_DEFROST_O_CHEF_H600) || (FuncionCocinado==PIRO_H600))
+            {
                 RELE_PRINCIPAL_ON;
-            f_PausaTouchPrincipal=1;
+                f_PausaTouchPrincipal=1;
+            }
         }	
 #else 
         {RELE_PRINCIPAL_ON;f_PausaTouchPrincipal=1;}   		
