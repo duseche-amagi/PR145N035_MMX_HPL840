@@ -696,6 +696,12 @@ void ControlX(void)
 		ReintentosBloqueo=0;
 		TimerEsperaRepeticionBloqueo=0;
 	}
+    
+#ifdef COMPILAR_PIZZAMASTER
+    if(FuncionCocinado == PIZZAMASTER)
+        TemperaturaConsignaHorno = TEMPERATURA_CONSIGNA_PIZZAMASTER;
+    else
+#endif
 
 #ifdef  COMPILAR_SABBAT
     if(FuncionCocinado== SABBAT_DEFROST_O_CHEF_H600 || FuncionCocinado==SABBAT_DEFROST_O_CHEF_HK)
@@ -2543,6 +2549,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
             if (Teclado == TECLA_OK)
             {
                 //SetLed(LED_HYDROCLEAN);
+                IniBeepCorto();
                 PasosPizzamaster++;
                 TemperaturaConsignaHorno = TEMPERATURA_CONSIGNA_PIZZAMASTER;
                 f_PizzamasterON = 1;
@@ -2567,7 +2574,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
             DisplayPizzamasterTemp(1);
             
             if(!TimerAlarmPizzamaster || (Teclado == TECLA_OK))
-            {
+            {                    
                 PasosPizzamaster++;
                 TimerAlarmPizzamaster = 0;
                 FinBeepAviso();
