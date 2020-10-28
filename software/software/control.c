@@ -3455,9 +3455,11 @@ void ControlTemperaturaX(void)
 		else
 #ifdef COMPILAR_PIZZAMASTER
         {
-            if ((FuncionCocinado==ESTATICO_H600) && (FuncionCocinado==TURBO_H600) && (FuncionCocinado==ECO1_H600) && (FuncionCocinado==SABBAT_DEFROST_O_CHEF_H600) && (FuncionCocinado==PIRO_H600))
+            if ((FuncionCocinado==TURBO_H600) || (FuncionCocinado==ECO1_H600) || (FuncionCocinado==SABBAT_DEFROST_O_CHEF_H600) || (FuncionCocinado==PIRO_H600))
+            {
                 RELE_PRINCIPAL_ON;
-            f_PausaTouchPrincipal=1;
+                f_PausaTouchPrincipal=1;
+            }
         }
 #else
         {RELE_PRINCIPAL_ON;f_PausaTouchPrincipal=1;}			
