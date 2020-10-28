@@ -148,9 +148,9 @@ extern uint8_t EstadoEntradas;
     #define TEMPERATURA_CONSIGNA_PIZZAMASTER        340
 
     void LampX(uint8_t Teclado);
-    void ResetLamp(void);
+    extern void ResetLampX(void);
     void ControlTemperaturaPizzamasterX(void);
-    void ResetControlPizzamaster(void);
+    extern void ResetControlPizzamasterX(void);
     void DisplayPizzamasterTemp(uint8_t blink);
     void DisplayPizzamasterCountdown(void);
     void DisplayPizzamasterStop(void);

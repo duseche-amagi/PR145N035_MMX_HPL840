@@ -114,9 +114,9 @@ int16_t HistoriaTemperaturaHorno[NUMERO_MEDIDAS_HORNO];
 		
 	const uint8_t	Temperatura_EstaticoHK			[]={100,108,117,125,133,142,150,158,167,175,183,192,200};
 	const uint8_t	Compensacion_EstaticoHK			[]={17,18,19,20,21,22,23,24,25,26,27,28,29,30};
-#ifdef COMPILAR_PIZZAMASTER
-    const uint8_t	Temperatura_GrillSolera			[]={0,0};
-	const uint8_t	Compensacion_GrillSolera	    []={0};
+#ifdef COMPILAR_PIZZAMASTER   
+    const uint8_t	Temperatura_GrillSolera         []={ 60, 63, 66, 70, 73, 76, 80, 83, 86, 90, 93, 96, 99,103,106,109,113,116,119,123,126,129,133,136,139,143,152,161,170,179,188,197,206,215,224,233,242};
+    const uint8_t	Compensacion_GrillSolera        []={  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39}; 
 #endif
     
 #endif
