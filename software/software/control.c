@@ -3470,6 +3470,11 @@ void ControlTemperaturaX(void)
                 RELE_PRINCIPAL_ON;
                 f_PausaTouchPrincipal=1;
             }
+            else
+            {
+                RELE_PRINCIPAL_OFF;
+                f_PausaTouchPrincipal=0;
+            }
         }
 #else
         {RELE_PRINCIPAL_ON;f_PausaTouchPrincipal=1;}			
@@ -3716,6 +3721,11 @@ void ControlTemperaturaX(void)
             {
                 RELE_PRINCIPAL_ON;
                 f_PausaTouchPrincipal=1;
+            }
+            else
+            {
+                RELE_PRINCIPAL_OFF;
+                f_PausaTouchPrincipal=0;
             }
         }	
 #else 
