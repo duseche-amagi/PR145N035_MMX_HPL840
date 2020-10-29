@@ -341,6 +341,10 @@ uint8_t f_LamparaCocinado_inicial;
 uint8_t f_LamparaPuerta;
 uint8_t f_LamparaPermanente;
 
+uint8_t f_PauseBloqueoPuerta;
+uint8_t f_PauseBloqueoPuertaPrev;
+uint8_t f_PuertaCerradaPrev;
+
 #define TIMEOUT_LUZ_COCINADO    60
 #define TIMEOUT_LUZ_COC_PM      30 
 #define TIMEOUT_LUZ_PUERTA      15
@@ -408,7 +412,7 @@ void IniEco(uint8_t modoeco)
 	}
 #endif
 void CambioFuncion(void)
-{
+{   
 #ifdef COMPILAR_PIROLISIS
   if((f_PirolisisON) && (EstadoPirolisis==EstadoPirolisis_PIROLISIS_ON))
 	{
@@ -548,6 +552,9 @@ void ResetControlX(void)
     f_LamparaPuerta = 0;
     f_LamparaPermanente = 0;
     TimerLampara = 0;
+    f_PauseBloqueoPuerta = 0;
+    f_PauseBloqueoPuertaPrev = 0;
+    f_PuertaCerradaPrev = f_PuertaCerrada;
 #endif
 #ifdef COMPILAR_SABBAT
     ResetControlTemperaturaSabbat();
@@ -653,52 +660,82 @@ void ControlX(void)
 #ifdef COMPILAR_PIZZAMASTER
     LampX(Teclado);
 #endif
+   
+    
 #ifdef COMPILAR_PIROLISIS
 ////////////// BLOQUEO DE LA PUERTA ////////////////
-	if(TimerEsperaRepeticionBloqueo)
-	{
-		TimerEsperaRepeticionBloqueo--;
-	}
-	else if(BloqueoPuerta==1)//bloquear la puerta
-	{
-		RELE_BLOQUEO_PUERTA_ON;
-		f_PausaTouchBloqueo=1;	
-		if(f_PuertaCerrada)
-		{
-			if(--TimerBloqueoPuertaON==0){BloqueoPuerta=0;RELE_BLOQUEO_PUERTA_OFF;f_PausaTouchBloqueo=0;f_PuertaBloqueada=1;}
-		}
-		if(++TimeOutBloqueoPuerta>(10000/BASE_TIEMPOS)&&(++ReintentosBloqueo<3))
-		{
-			TimerEsperaRepeticionBloqueo=(5000/BASE_TIEMPOS);
-			TimeOutBloqueoPuerta=0;
-			RELE_BLOQUEO_PUERTA_OFF;
-			f_PausaTouchBloqueo=0;
-		}
-		else if(ReintentosBloqueo>2)
-		{
-			BloqueoPuerta=0;RELE_BLOQUEO_PUERTA_OFF;f_PausaTouchBloqueo=0;
-			f_ErrorBloqueoPuerta=1;
-			IniBeepAviso();
-		}
-	}
-	else if(BloqueoPuerta==2)//desbloquear la puerta
-	{
-		RELE_BLOQUEO_PUERTA_ON;
-		f_PausaTouchBloqueo=1;	
-		if(!f_PuertaCerrada)
-		{
-			if(--TimerBloqueoPuertaOFF==0){BloqueoPuerta=0;RELE_BLOQUEO_PUERTA_OFF;f_PausaTouchBloqueo=0;f_PuertaBloqueada=0;}
-		}
-		if(++TimeOutBloqueoPuerta>(10000/BASE_TIEMPOS)){BloqueoPuerta=0;RELE_BLOQUEO_PUERTA_OFF;f_PausaTouchBloqueo=0;}
-	}
-	else
-	{
-		TimerBloqueoPuertaOFF=(1500/BASE_TIEMPOS);
-                TimerBloqueoPuertaON=(600/BASE_TIEMPOS);
-		TimeOutBloqueoPuerta=0;
-		ReintentosBloqueo=0;
-		TimerEsperaRepeticionBloqueo=0;
-	}
+//#ifdef COMPILAR_PIZZAMASTER
+//    //Forzar Pausa al bloqueo de la puerta si se ha cambiado el encoder de posición
+//    if(NuevoEstadoEntradas != HORNO_OFF_H600 && NuevoEstadoEntradas != PIRO_H600)
+//    {
+//        f_PauseBloqueoPuerta = 1;
+//        if (f_PauseBloqueoPuerta != f_PauseBloqueoPuertaPrev)
+//        {            
+//            f_PauseBloqueoPuertaPrev = 1;
+//            RELE_BLOQUEO_PUERTA_OFF;
+//        }
+//    }
+//    else
+//    {        
+//        f_PauseBloqueoPuerta = 0;
+//        if (f_PauseBloqueoPuerta != f_PauseBloqueoPuertaPrev)
+//        {
+//            f_PauseBloqueoPuertaPrev = 0;
+//            if (((EstadoReloj == EstadoReloj_ESPERA_DESBLOQUEO) && !f_ErrorBloqueoPuerta && f_DesbloqueoPuertaReset) ||
+//                ((EstadoReloj == EstadoReloj_PIROLISIS) && (EstadoPirolisis == EstadoPirolisis_ESPERA_DESBLOQUEO) && (f_PuertaBloqueada)) )
+//                RELE_BLOQUEO_PUERTA_ON;
+//        }
+//    }
+//#endif       
+    
+    
+    if (!f_PauseBloqueoPuerta)
+    {
+        if(TimerEsperaRepeticionBloqueo)
+        {
+            TimerEsperaRepeticionBloqueo--;
+        }
+        else if(BloqueoPuerta==1)//bloquear la puerta
+        {
+            RELE_BLOQUEO_PUERTA_ON;
+            f_PausaTouchBloqueo=1;	
+            if(f_PuertaCerrada)
+            {
+                if(--TimerBloqueoPuertaON==0){BloqueoPuerta=0;RELE_BLOQUEO_PUERTA_OFF;f_PausaTouchBloqueo=0;f_PuertaBloqueada=1;}
+            }
+            if(++TimeOutBloqueoPuerta>(10000/BASE_TIEMPOS)&&(++ReintentosBloqueo<3))
+            {
+                TimerEsperaRepeticionBloqueo=(5000/BASE_TIEMPOS);
+                TimeOutBloqueoPuerta=0;
+                RELE_BLOQUEO_PUERTA_OFF;
+                f_PausaTouchBloqueo=0;
+            }
+            else if(ReintentosBloqueo>2)
+            {
+                BloqueoPuerta=0;RELE_BLOQUEO_PUERTA_OFF;f_PausaTouchBloqueo=0;
+                f_ErrorBloqueoPuerta=1;
+                IniBeepAviso();
+            }
+        }
+        else if(BloqueoPuerta==2)//desbloquear la puerta
+        {
+            RELE_BLOQUEO_PUERTA_ON;
+            f_PausaTouchBloqueo=1;	
+            if(!f_PuertaCerrada)
+            {
+                if(--TimerBloqueoPuertaOFF==0){BloqueoPuerta=0;RELE_BLOQUEO_PUERTA_OFF;f_PausaTouchBloqueo=0;f_PuertaBloqueada=0;}
+            }
+            if(++TimeOutBloqueoPuerta>(10000/BASE_TIEMPOS)){BloqueoPuerta=0;RELE_BLOQUEO_PUERTA_OFF;f_PausaTouchBloqueo=0;}
+        }
+        else
+        {
+            TimerBloqueoPuertaOFF=(1500/BASE_TIEMPOS);
+                    TimerBloqueoPuertaON=(600/BASE_TIEMPOS);
+            TimeOutBloqueoPuerta=0;
+            ReintentosBloqueo=0;
+            TimerEsperaRepeticionBloqueo=0;
+        }
+    }
     
 #ifdef COMPILAR_PIZZAMASTER
     if(FuncionCocinado == PIZZAMASTER)
@@ -2450,30 +2487,32 @@ if(EstadoReloj!=NuevoEstadoReloj)
 				//la puerta. Si se detecta que la temperatura es menor de 90ºC se hacen 3 intentos de desbloquear la puerta y si no se desbloquea se indica el error de bloqueo.
 			  	if(TemperaturaHorno<200)
 				{
-					
-					if(!f_DesbloqueoPuertaReset)
-					{
-						RELE_BLOQUEO_PUERTA_ON;//activamos el rele de bloqueo de puerta;
-						f_PausaTouchBloqueo=1;
-						TimeOutBloqueoPuerta=(10000/BASE_TIEMPOS);
-						f_DesbloqueoPuertaReset=1;
-					}
-					else if(!f_PuertaCerrada)//detectamos que la puerta se ha desbloqueado.
-					{
-						if(++TimerBloqueoPuertaOFF==(1500/BASE_TIEMPOS)){ResetDesbloqueoPuerta();}
-					}
-					if(TemperaturaHorno<90)
-					{	
-						if(TimeOutBloqueoPuerta)
-						{
-					  		TimeOutBloqueoPuerta--;
-							if(TimeOutBloqueoPuerta==0)
-							{  
-						  		if(++ReintentosBloqueo>2){f_ErrorBloqueoPuerta=1;IniBeepAviso();}
-								else{TimeOutBloqueoPuerta=(10000/BASE_TIEMPOS);}
-							}
-						}
-					}
+					if (!f_PauseBloqueoPuerta)
+                    {
+                        if(!f_DesbloqueoPuertaReset)
+                        {
+                            RELE_BLOQUEO_PUERTA_ON;//activamos el rele de bloqueo de puerta;
+                            f_PausaTouchBloqueo=1;
+                            TimeOutBloqueoPuerta=(10000/BASE_TIEMPOS);
+                            f_DesbloqueoPuertaReset=1;
+                        }
+                        else if(!f_PuertaCerrada)//detectamos que la puerta se ha desbloqueado.
+                        {
+                            if(++TimerBloqueoPuertaOFF==(1500/BASE_TIEMPOS)){ResetDesbloqueoPuerta();}
+                        }
+                        if(TemperaturaHorno<90)
+                        {	
+                            if(TimeOutBloqueoPuerta)
+                            {
+                                TimeOutBloqueoPuerta--;
+                                if(TimeOutBloqueoPuerta==0)
+                                {  
+                                    if(++ReintentosBloqueo>2){f_ErrorBloqueoPuerta=1;IniBeepAviso();}
+                                    else{TimeOutBloqueoPuerta=(10000/BASE_TIEMPOS);}
+                                }
+                            }
+                        }
+                    }
 				}
 			}
 		break;
@@ -2704,17 +2743,8 @@ if(EstadoReloj!=NuevoEstadoReloj)
        && !f_FinProgramacionDuracion && !f_FinProgramacionFin){SetLED(LED_CALENTAMIENTO);}
     if(((f_ReleRefrigeracionON || (TimerTestRefrigeracion>0))&& !f_ShowRoom && !f_AbrirReleBloqueoTeclado)||(TimerRefrigeracion>0)){RELE_VENTILADOR_ON;f_PausaTouchRefrigeracion=1;}
     else {RELE_VENTILADOR_OFF;f_PausaTouchRefrigeracion=0;}
-    
 
-//#ifdef COMPILAR_PIZZAMASTER // Esto está dentro de un #ifndef COMPILAR_PIROLISIS y nunca se ejecutaría
-//    if (f_ReleON && !f_ShowRoom && !f_ECO_OFF && ((FuncionCocinado==TURBO_H600) || (FuncionCocinado==ECO1_H600) || (FuncionCocinado==SABBAT_DEFROST_O_CHEF_H600) || (FuncionCocinado==PIRO_H600)))
-//    {
-//        RELE_PRINCIPAL_ON;
-//        f_PausaTouchPrincipal=1;
-//    }
-//#else
 	if(f_ReleON && !f_ShowRoom && !f_ECO_OFF){RELE_PRINCIPAL_ON;f_PausaTouchPrincipal=1;}
-//#endif
 	else {RELE_PRINCIPAL_OFF;f_PausaTouchPrincipal=0;}
 #endif // del #ifndef COMPILAR_PIROLISIS
 
@@ -3311,9 +3341,9 @@ void Lamp1sX(void)
 
 void LampX(uint8_t Teclado)
 {    
-    if ((Teclado == TECLA_OK) && !f_HoraNoValida && (FuncionCocinado !=  HORNO_OFF_H600) && (FuncionCocinado !=  PIRO_H600))
+    if ((Teclado == TECLA_OK) && !f_HoraNoValida && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600))
     {
-        if ((FuncionCocinado ==  PIZZAMASTER) && (PasosPizzamaster > 2))
+        if ((NuevoEstadoEntradas ==  PIZZAMASTER) && (PasosPizzamaster > 2))
         {
             //Tecla OK en pizzamaster luego del precalentamiento
             f_LamparaCocinado = !f_LamparaCocinado;
@@ -3327,7 +3357,7 @@ void LampX(uint8_t Teclado)
                 ResetLampX();            
         }
         else
-            if(FuncionCocinado !=  PIZZAMASTER)
+            if(NuevoEstadoEntradas !=  PIZZAMASTER)
             {
                 //Tecla OK en cualquier cocinado que no sea Pizzamaster y Pirolisis
                 f_LamparaPermanente = !f_LamparaPermanente;
@@ -3338,14 +3368,15 @@ void LampX(uint8_t Teclado)
             }
     }    
     
-    if (!f_PuertaCerrada && !f_HoraNoValida && (FuncionCocinado !=  HORNO_OFF_H600) && (FuncionCocinado !=  PIRO_H600) && (FuncionCocinado != PIZZAMASTER))
+    if (!f_PuertaCerrada && !f_HoraNoValida && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600) && (NuevoEstadoEntradas != PIZZAMASTER))
     {
         if (!f_LamparaPuerta)
         {            
             TimerLampara = TIMEOUT_LUZ_PUERTA;
             RELE_BLOQUEO_PUERTA_ON;
         }
-        f_LamparaPuerta = 1;
+        if (f_PuertaCerrada != f_PuertaCerradaPrev)
+            f_LamparaPuerta = 1;
     }
     else
         if (f_PuertaCerrada && f_LamparaPuerta)
@@ -3354,7 +3385,10 @@ void LampX(uint8_t Teclado)
             TimerLampara = 0;
         }
     
-    if ((f_ReleON || f_ECO_OFF) && (TimerContadorTiempoON>0) && (TimerContadorTiempoON<60) && (FuncionCocinado !=  HORNO_OFF_H600) && (FuncionCocinado !=  PIRO_H600) && (FuncionCocinado != PIZZAMASTER))
+    if (f_PuertaCerrada != f_PuertaCerradaPrev)
+        f_PuertaCerradaPrev = f_PuertaCerrada;
+    
+    if ((f_ReleON || f_ECO_OFF) && (TimerContadorTiempoON>0) && (TimerContadorTiempoON<60) && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600) && (NuevoEstadoEntradas != PIZZAMASTER))
     {
         //Lampara encendida durante 60s para cualquier cocinado que no sea Pizzamaster y Pirolisis
         if (!f_LamparaCocinado && !f_LamparaCocinado_inicial)
@@ -3376,7 +3410,7 @@ void LampX(uint8_t Teclado)
 void ResetLampX(void)
 {    
     f_LamparaCocinado = 0;
-    if (f_PuertaCerrada)
+    if (f_LamparaPuerta)
         f_LamparaPuerta = 0;
     if (f_LamparaPermanente)
         f_LamparaPermanente = 0;
@@ -3931,7 +3965,7 @@ void Control1sX(void)
     w.UINT16=0;
   //HYDROCLEAN
 #ifdef COMPILAR_PIROLISIS
-	if(TimerDesbloqueoPuerta)TimerDesbloqueoPuerta--;
+	if(TimerDesbloqueoPuerta && !f_PauseBloqueoPuerta)TimerDesbloqueoPuerta--;
     if(TiempoConmutacion)TiempoConmutacion--;
 	//Esto se pone para que si después de haber alcanzado la temperatura de consigna y haberse estabilizado
 	//se abre la puerta y baja mucha la temperatura del horno se empice a calentar de nuevo de manera estandar.
