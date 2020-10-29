@@ -2705,18 +2705,20 @@ if(EstadoReloj!=NuevoEstadoReloj)
     if(((f_ReleRefrigeracionON || (TimerTestRefrigeracion>0))&& !f_ShowRoom && !f_AbrirReleBloqueoTeclado)||(TimerRefrigeracion>0)){RELE_VENTILADOR_ON;f_PausaTouchRefrigeracion=1;}
     else {RELE_VENTILADOR_OFF;f_PausaTouchRefrigeracion=0;}
     
-    
-#ifdef COMPILAR_PIZZAMASTER
-    if (f_ReleON && !f_ShowRoom && !f_ECO_OFF && ((FuncionCocinado==TURBO_H600) || (FuncionCocinado==ECO1_H600) || (FuncionCocinado==SABBAT_DEFROST_O_CHEF_H600) || (FuncionCocinado==PIRO_H600)))
-    {
-        RELE_PRINCIPAL_ON;
-        f_PausaTouchPrincipal=1;
-    }
-#else
+
+//#ifdef COMPILAR_PIZZAMASTER // Esto está dentro de un #ifndef COMPILAR_PIROLISIS y nunca se ejecutaría
+//    if (f_ReleON && !f_ShowRoom && !f_ECO_OFF && ((FuncionCocinado==TURBO_H600) || (FuncionCocinado==ECO1_H600) || (FuncionCocinado==SABBAT_DEFROST_O_CHEF_H600) || (FuncionCocinado==PIRO_H600)))
+//    {
+//        RELE_PRINCIPAL_ON;
+//        f_PausaTouchPrincipal=1;
+//    }
+//#else
 	if(f_ReleON && !f_ShowRoom && !f_ECO_OFF){RELE_PRINCIPAL_ON;f_PausaTouchPrincipal=1;}
-#endif
+//#endif
 	else {RELE_PRINCIPAL_OFF;f_PausaTouchPrincipal=0;}
-#endif
+#endif // del #ifndef COMPILAR_PIROLISIS
+
+
 #ifdef COMPILAR_PIROLISIS
 	if((f_PausaTouchPrincipal!=f_PausaTouchPrincipalAnterior)||
        (f_PausaTouchCalor!=f_PausaTouchCalorAnterior)||
@@ -3472,9 +3474,13 @@ void ControlTemperaturaX(void)
 		if (f_ShowRoom||f_FinProgramacionDuracion||f_FinProgramacionFin||f_HoraNoValida||f_AbrirReleBloqueoTeclado||f_FinHydroClean||f_FinPirolisis||f_ECO_OFF||
 		(SegundosRetardoCocinado>0)||(MinutosRetardoCocinado>0)){RELE_PRINCIPAL_OFF;f_PausaTouchPrincipal=0;}
 		else
-#ifdef COMPILAR_PIZZAMASTER
+#ifdef COMPILAR_PIZZAMASTER // Este si se ejecuta
         {
-            if ((FuncionCocinado==TURBO_H600) || (FuncionCocinado==ECO1_H600) || (FuncionCocinado==SABBAT_DEFROST_O_CHEF_H600) || (FuncionCocinado==PIRO_H600))
+            if ((FuncionCocinado==TURBO_H600) || 
+                (FuncionCocinado==ECO1_H600) || 
+                (FuncionCocinado==SABBAT_DEFROST_O_CHEF_H600) || 
+                (FuncionCocinado==PIRO_H600)||
+                ((FuncionCocinado==PIZZAMASTER) && f_PizzamasterON && (PasosPizzamaster==1 )) ) // Prender M.Turbo en precalentamiento
             {
                 RELE_PRINCIPAL_ON;
                 f_PausaTouchPrincipal=1;
@@ -3724,22 +3730,22 @@ void ControlTemperaturaX(void)
 		if (f_ShowRoom||f_FinProgramacionDuracion||f_FinProgramacionFin||f_HoraNoValida||f_AbrirReleBloqueoTeclado||f_FinHydroClean||f_FinPirolisis||f_ECO_OFF||
 		(SegundosRetardoCocinado>0)||(MinutosRetardoCocinado>0)){RELE_PRINCIPAL_OFF;f_PausaTouchPrincipal=0;}
 		else
-#ifdef COMPILAR_PIZZAMASTER
-        {
-            if ((FuncionCocinado==TURBO_H600) || (FuncionCocinado==ECO1_H600) || (FuncionCocinado==SABBAT_DEFROST_O_CHEF_H600) || (FuncionCocinado==PIRO_H600))
-            {
-                RELE_PRINCIPAL_ON;
-                f_PausaTouchPrincipal=1;
-            }
-            else
-            {
-                RELE_PRINCIPAL_OFF;
-                f_PausaTouchPrincipal=0;
-            }
-        }	
-#else 
+//#ifdef COMPILAR_PIZZAMASTER // Tampoco pasa por aqui porq esta es la versión sin turbo
+//        {
+//            if ((FuncionCocinado==TURBO_H600) || (FuncionCocinado==ECO1_H600) || (FuncionCocinado==SABBAT_DEFROST_O_CHEF_H600) || (FuncionCocinado==PIRO_H600))
+//            {
+//                RELE_PRINCIPAL_ON;
+//                f_PausaTouchPrincipal=1;
+//            }
+//            else
+//            {
+//                RELE_PRINCIPAL_OFF;
+//                f_PausaTouchPrincipal=0;
+//            }
+//        }	
+//#else 
         {RELE_PRINCIPAL_ON;f_PausaTouchPrincipal=1;}   		
-#endif            
+//#endif            
 
 	//	//U225
 	//	//Esto se pone para que el primer calentamiento que se realiza se haga de una forma más pausada y asi no aumente tanto la diferencia entre la temperatura
