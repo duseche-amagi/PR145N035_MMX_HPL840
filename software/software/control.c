@@ -768,7 +768,7 @@ void ControlX(void)
 				RetardoDesconexionCalentamiento=0;
 				
 			if(!f_PirolisisON && !f_FinPirolisis && !f_HydrocleanON &&(TemperaturaConsignaHorno>=50)&&
-                (FuncionCocinado!=SABBAT_DEFROST_O_CHEF_H600)&&(FuncionCocinado!=SABBAT_DEFROST_O_CHEF_HK) SOLO_PM(&& FuncionCocinado!=PIZZAMASTER))
+                (FuncionCocinado!=SABBAT_DEFROST_O_CHEF_H600)&&(FuncionCocinado!=SABBAT_DEFROST_O_CHEF_HK) SOLO_MPZZ(&& FuncionCocinado!=PIZZAMASTER))
 			{
 
 				f_VisualizacionTemperatura=1;TimerVisualizacion=TIMEOUT_VISUALIZACION_TEMPERATURA;
@@ -997,7 +997,7 @@ void ControlX(void)
 #endif
 	}
 #ifdef COMPILAR_PIROLISIS
-    if((EstadoEntradas!=NuevoEstadoEntradas) && (!f_HoraNoValida) && !f_AbrirReleBloqueoTeclado && (EstadoPirolisis!=EstadoPirolisis_ESPERA_DESBLOQUEO) SOLO_PM(&& !f_PizzaMasterCooldownON))
+    if((EstadoEntradas!=NuevoEstadoEntradas) && (!f_HoraNoValida) && !f_AbrirReleBloqueoTeclado && (EstadoPirolisis!=EstadoPirolisis_ESPERA_DESBLOQUEO) SOLO_MPZZ(&& !f_PizzaMasterCooldownON))
 #else
 	if((EstadoEntradas!=NuevoEstadoEntradas) && (!f_HoraNoValida) && !f_AbrirReleBloqueoTeclado)
 #endif
@@ -1732,7 +1732,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #ifdef COMPILAR_PIROLISIS
 #ifndef COMPILAR_CHEF
 			if((Teclado==TECLA_OK)&&(TemperaturaConsignaHorno>=50)&&(FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)&&
-            (FuncionCocinado!=SABBAT_DEFROST_O_CHEF_H600)&&(FuncionCocinado!=SABBAT_DEFROST_O_CHEF_HK) SOLO_PM(&& FuncionCocinado!=PIZZAMASTER))
+            (FuncionCocinado!=SABBAT_DEFROST_O_CHEF_H600)&&(FuncionCocinado!=SABBAT_DEFROST_O_CHEF_HK) SOLO_MPZZ(&& FuncionCocinado!=PIZZAMASTER))
 			{
 				f_VisualizacionTemperatura=1;TimerVisualizacion=TIMEOUT_VISUALIZACION_TEMPERATURA;
 				IniBeepCorto();	
@@ -3551,11 +3551,11 @@ void ControlTemperaturaX(void)
 		}
 		else{f_RetardoCalentamiento=0;TimerRetardoCalentamiento=0;}
 
-		if ((f_Calentando==0) || f_ShowRoom || !f_ReleON ||(!f_PuertaCerrada && f_PirolisisON)|| f_Hydro_OFF||((ProgramaPiro==3)&&(TimerPirolisis<(15*60))) SOLO_PM(|| f_PizzamasterPreInicio))
+		if ((f_Calentando==0) || f_ShowRoom || !f_ReleON ||(!f_PuertaCerrada && f_PirolisisON)|| f_Hydro_OFF||((ProgramaPiro==3)&&(TimerPirolisis<(15*60))) SOLO_MPZZ(|| f_PizzamasterPreInicio))
 		{RELE_CALOR_OFF;f_PausaTouchCalor=0;}
 		else{RELE_CALOR_ON;f_PausaTouchCalor=1;}
 
-		if(((((f_ReleRefrigeracionON || (TimerTestRefrigeracion>0)) && !f_AbrirReleBloqueoTeclado)||(TimerRefrigeracion>0)|| !f_DesbloqueoPuertaReset)&& !f_ShowRoom) SOLO_PM(|| TemperaturaHorno >= 90 ))
+		if(((((f_ReleRefrigeracionON || (TimerTestRefrigeracion>0)) && !f_AbrirReleBloqueoTeclado)||(TimerRefrigeracion>0)|| !f_DesbloqueoPuertaReset)&& !f_ShowRoom) SOLO_MPZZ(|| TemperaturaHorno >= 90 ))
         {RELE_VENTILADOR_ON;f_PausaTouchRefrigeracion=1;}
 		else
         {RELE_VENTILADOR_OFF;f_PausaTouchRefrigeracion=0;}
@@ -3810,7 +3810,7 @@ void ControlTemperaturaX(void)
 		{RELE_CALOR_OFF;f_PausaTouchCalor=0;}
 		else{RELE_CALOR_ON;f_PausaTouchCalor=1;}
 
-		if(((((f_ReleRefrigeracionON || (TimerTestRefrigeracion>0)) && !f_AbrirReleBloqueoTeclado)||(TimerRefrigeracion>0)|| !f_DesbloqueoPuertaReset)&& !f_ShowRoom) SOLO_PM(|| TemperaturaHorno >= 90 ))
+		if(((((f_ReleRefrigeracionON || (TimerTestRefrigeracion>0)) && !f_AbrirReleBloqueoTeclado)||(TimerRefrigeracion>0)|| !f_DesbloqueoPuertaReset)&& !f_ShowRoom) SOLO_MPZZ(|| TemperaturaHorno >= 90 ))
         {RELE_VENTILADOR_ON;f_PausaTouchRefrigeracion=1;}
 		else																											 				 							
         {RELE_VENTILADOR_OFF;f_PausaTouchRefrigeracion=0;}
@@ -4054,7 +4054,7 @@ void Control1sX(void)
 	else{TimerRetardoRefrigeracion=0;}
 
 #ifdef COMPILAR_PIROLISIS	
-	if((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK) && !f_FinPirolisis && !f_FinProgramacionDuracion && !f_FinProgramacionFin SOLO_PM(&& !f_PizzaMasterCooldownON && !f_PizzamasterPreInicio))//el horno está cocinando.
+	if((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK) && !f_FinPirolisis && !f_FinProgramacionDuracion && !f_FinProgramacionFin SOLO_MPZZ(&& !f_PizzaMasterCooldownON && !f_PizzamasterPreInicio))//el horno está cocinando.
 #else
 	if((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)
 #ifdef COMPILAR_GAS

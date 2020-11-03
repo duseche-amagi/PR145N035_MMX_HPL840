@@ -155,14 +155,14 @@
 
 
 //€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
-//€€€€€€€€         33406XX RELOJ TC-WH-HPL-PM-FR-CR-MMX     €€€€€€€€€€€€€
+//€€€€€€€€         3340626 RELOJ TC-WH-HLP-FR-CR-MPZZ-MMX     €€€€€€€€€€€
 //€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
-#ifdef COMPILAR_33406xx_PM //33406XX_PM     RELOJ TC-WH-HPL-PM-FR-CR-MMX     // Reloj_HPL_PIZZAMASTER_MMX
+#ifdef COMPILAR_3340626_MPZZ //3340626_RELOJ_TC_WH_HLP_FR_CR_MPZZ_MMX
 
         #define VERSION_SOFTWARE_MILES		CARACTER_U
         #define VERSION_SOFTWARE_CENTENAS	CARACTER_0
         #define VERSION_SOFTWARE_DECENAS	CARACTER_0
-        #define VERSION_SOFTWARE_UNIDADES	CARACTER_0
+        #define VERSION_SOFTWARE_UNIDADES	CARACTER_1
 
 #define COMPILAR_PIZZAMASTER
 #define COMPILAR_PIROLISIS
@@ -180,9 +180,9 @@
 #endif
 
 #ifdef COMPILAR_PIZZAMASTER
-#define SOLO_PM(...)     __VA_ARGS__
+#define SOLO_MPZZ(...)     __VA_ARGS__
 #else
-#define SOLO_PM(...)
+#define SOLO_MPZZ(...)
 #endif
 
 // todo: la cantidad de teclas también debería depender del perfil de compilación

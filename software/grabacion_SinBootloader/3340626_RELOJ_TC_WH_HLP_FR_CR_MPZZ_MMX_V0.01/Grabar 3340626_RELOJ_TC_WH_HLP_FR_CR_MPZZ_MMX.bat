@@ -1,11 +1,11 @@
 @echo off																				 
 set borrar=".\unlock.hex"																
-set option=".\33406xx_Reloj_HPL_PIZZAMASTER_Option.hex"											
-set code=".\33406xx_Reloj_HPL_PIZZAMASTER_code.hex"												
-set eeprom=".\33406xx_Reloj_HPL_PIZZAMASTER_eeprom.hex"											
+set option=".\3340626_RELOJ_TC_WH_HLP_FR_CR_MPZZ_MMX_Option.hex"											
+set code=".\3340626_RELOJ_TC_WH_HLP_FR_CR_MPZZ_MMX_code.hex"												
+set eeprom=".\3340626_RELOJ_TC_WH_HLP_FR_CR_MPZZ_MMX_eeprom.hex"											
 set micro=STM8S105x6																	
 set programaPC="c:\STVP\STVP_CmdLine.exe" 												
-TITLE 33406xx_Reloj_HPL_PIZZAMASTER V0.00																
+TITLE 3340626_RELOJ_TC_WH_HLP_FR_CR_MPZZ_MMX V0.01																
 :inicio																				
 cls																					
 color 08																				
