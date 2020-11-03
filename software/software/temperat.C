@@ -115,8 +115,14 @@ int16_t HistoriaTemperaturaHorno[NUMERO_MEDIDAS_HORNO];
 	const uint8_t	Temperatura_EstaticoHK			[]={100,108,117,125,133,142,150,158,167,175,183,192,200};
 	const uint8_t	Compensacion_EstaticoHK			[]={17,18,19,20,21,22,23,24,25,26,27,28,29,30};
 #ifdef COMPILAR_PIZZAMASTER   
-    const uint16_t	Temperatura_GrillSolera         []={ 60, 63, 66, 70, 73, 76, 80, 83, 86, 90, 93, 96, 99,103,106,109,113,116,119,123,126,129,133,136,139,143,152,161,170,179,188,197,206,215,224,233,242};
-    const uint8_t	Compensacion_GrillSolera        []={  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39}; 
+//    const uint16_t	Temperatura_GrillSolera         []={ 60, 63, 66, 70, 73, 76, 80, 83, 86, 90, 93, 96, 99,103,106,109,113,116,119,123,126,129,133,136,139,143,152,161,170,179,188,197,206,215,224,233,242};
+//    const uint8_t	Compensacion_GrillSolera        []={  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39}; 
+    
+    const uint16_t	Temperatura_GrillSoleraPM       []={ 60, 63, 66, 69, 73, 76, 79, 83, 86, 89, 93, 96, 99,102,106,109,112,116,119,122,126,129,133,138,143,148,153,158,163,168,172,177,182,187,192,197,202,207,211,216,221,226,231,236,241,246,250,255,260,265,270,275,280,285,289,294,299};
+    const uint8_t	Compensacion_GrillSoleraPM      []={  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60};
+
+    const uint16_t	Temperatura_PrecalPM            []={ 60, 63, 66, 69, 73, 76, 79, 83, 86, 89, 93, 96, 99,102,106,109,112,116,119,122,126,129,143,157,172,186,201,215,230,244,258,273,287,302,316,331,345,359};
+    const uint8_t	Compensacion_PrecalPM           []={  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10,  9,  8,  7,  6};
 #endif
     
 #endif
@@ -242,9 +248,18 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 
 #ifdef COMPILAR_PIZZAMASTER
 		case PIZZAMASTER:
-			c=sizeof(Compensacion_GrillSolera);
-			do compensacion=Compensacion_GrillSolera[--c];
-			while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_GrillSolera[c-1]));
+            if (PasosPizzamaster != 1)
+            {
+                c=sizeof(Compensacion_GrillSoleraPM);
+                do compensacion=Compensacion_GrillSoleraPM[--c];
+                while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_GrillSoleraPM[c-1]));
+            }
+            else
+            {
+                c=sizeof(Compensacion_PrecalPM);      //Precalentamiento Pizzamaster
+                do compensacion=Compensacion_PrecalPM[--c];
+                while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_PrecalPM[c-1]));
+            }
 			TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;
 		break;        
 #endif        

@@ -465,10 +465,8 @@ void CambioFuncion(void)
 #endif
         
 #ifdef COMPILAR_PIZZAMASTER
-        ResetFuncionECO();
-        
-        ResetControlPizzamasterX();
-        
+        ResetFuncionECO();       
+       
         if ((f_LamparaPuerta || f_LamparaCocinado || f_LamparaPermanente) && !BloqueoPuerta)    //Forzar apagar lampar, si se encuentra en proceso de bloqueo de puerta no modificar estado del RELE4
             ResetLampX();
         
@@ -664,30 +662,29 @@ void ControlX(void)
     
 #ifdef COMPILAR_PIROLISIS
 ////////////// BLOQUEO DE LA PUERTA ////////////////
-//#ifdef COMPILAR_PIZZAMASTER
-//    //Forzar Pausa al bloqueo de la puerta si se ha cambiado el encoder de posición
-//    if(NuevoEstadoEntradas != HORNO_OFF_H600 && NuevoEstadoEntradas != PIRO_H600)
-//    {
-//        f_PauseBloqueoPuerta = 1;
-//        if (f_PauseBloqueoPuerta != f_PauseBloqueoPuertaPrev)
-//        {            
-//            f_PauseBloqueoPuertaPrev = 1;
-//            RELE_BLOQUEO_PUERTA_OFF;
-//        }
-//    }
-//    else
-//    {        
-//        f_PauseBloqueoPuerta = 0;
-//        if (f_PauseBloqueoPuerta != f_PauseBloqueoPuertaPrev)
-//        {
-//            f_PauseBloqueoPuertaPrev = 0;
-//            if (((EstadoReloj == EstadoReloj_ESPERA_DESBLOQUEO) && !f_ErrorBloqueoPuerta && f_DesbloqueoPuertaReset) ||
-//                ((EstadoReloj == EstadoReloj_PIROLISIS) && (EstadoPirolisis == EstadoPirolisis_ESPERA_DESBLOQUEO) && (f_PuertaBloqueada)) )
-//                RELE_BLOQUEO_PUERTA_ON;
-//        }
-//    }
-//#endif       
-    
+#ifdef COMPILAR_PIZZAMASTER
+    //Forzar Pausa al bloqueo de la puerta si se ha cambiado el encoder de posición
+    if(NuevoEstadoEntradas != HORNO_OFF_H600 && NuevoEstadoEntradas != PIRO_H600)
+    {
+        f_PauseBloqueoPuerta = 1;
+        if (f_PauseBloqueoPuerta != f_PauseBloqueoPuertaPrev)
+        {            
+            f_PauseBloqueoPuertaPrev = 1;
+            RELE_BLOQUEO_PUERTA_OFF;
+        }
+    }
+    else
+    {        
+        f_PauseBloqueoPuerta = 0;
+        if (f_PauseBloqueoPuerta != f_PauseBloqueoPuertaPrev)
+        {
+            f_PauseBloqueoPuertaPrev = 0;
+            if (((EstadoReloj == EstadoReloj_ESPERA_DESBLOQUEO) && !f_ErrorBloqueoPuerta && f_DesbloqueoPuertaReset) ||
+                ((EstadoReloj == EstadoReloj_PIROLISIS) && (EstadoPirolisis == EstadoPirolisis_ESPERA_DESBLOQUEO) && (f_PuertaBloqueada)) )
+                RELE_BLOQUEO_PUERTA_ON;
+        }
+    }
+#endif    
     
     if (!f_PauseBloqueoPuerta)
     {
@@ -1025,6 +1022,19 @@ void ControlX(void)
 		//1111 -- PIRO HK
 		 if(++TimerSeleccionFuncion>(200/BASE_TIEMPOS))
 		 {
+#ifdef COMPILAR_PIZZAMASTER
+            if ((EstadoEntradas != NuevoEstadoEntradas) && (EstadoEntradas == PIZZAMASTER) && (TemperaturaHorno >= 90))
+            {
+                PasosPizzamaster = 4;
+                f_PizzamasterON = 0;
+                f_Calentando = 0;
+                TemperaturaConsignaHorno = 0;
+                f_PizzaMasterCooldownON = 1;      //Activar Cooldown
+                NuevoEstadoEntradas = PIZZAMASTER;
+
+            }
+            else
+#endif             
 			//hay que apagar el pitido para que el mando haga caso
 			if(!f_FinProgramacionDuracion && !f_FinProgramacionFin)
 			{
@@ -1287,7 +1297,7 @@ void ControlX(void)
        &&(FuncionCocinado!=HORNO_OFF_GAS)&&(FuncionCocinado==ESTATICO_H600)
 #endif
 #ifdef COMPILAR_PIZZAMASTER
-       &&(!f_PizzaMasterCooldownON)
+       &&!f_PizzaMasterCooldownON
 #endif           
          &&(!f_ProgramacionDuracion || !f_ProgramacionFin)){SetLED(ARO_DRCH_1);SetLED(ARO_DRCH_2);SetLED(ARO_IZD_1);SetLED(ARO_IZD_2);}
 	if(((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK)
@@ -3306,7 +3316,7 @@ void ControlTemperaturaPizzamasterX(void)
     {
         if (f_Calentando==0)
         {
-            if (!TimerCalentamientoPizzamasterOFF && (TemperaturaHorno<(TEMPERATURA_CONSIGNA_PIZZAMASTER-5)) || !f_PrimerCorte)
+            if (!TimerCalentamientoPizzamasterOFF && (TemperaturaHorno<(TEMPERATURA_CONSIGNA_PIZZAMASTER-1)) || !f_PrimerCorte)
                 IniCalentamientoPizzamaster();
         }
         else
@@ -3319,7 +3329,7 @@ void ControlTemperaturaPizzamasterX(void)
             }            
             
             //En estabilización
-            if (!TimerCalentamientoPizzamasterON && (TemperaturaHorno>(TEMPERATURA_CONSIGNA_PIZZAMASTER+5)) && f_PrimerCorte)
+            if (!TimerCalentamientoPizzamasterON && (TemperaturaHorno>(TEMPERATURA_CONSIGNA_PIZZAMASTER+1)) && f_PrimerCorte)
                 StopCalentamientoPizzamaster();
         }
     }
@@ -3343,7 +3353,7 @@ void LampX(uint8_t Teclado)
 {    
     if ((Teclado == TECLA_OK) && !f_HoraNoValida && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600))
     {
-        if ((NuevoEstadoEntradas ==  PIZZAMASTER) && (PasosPizzamaster > 2))
+        if ((NuevoEstadoEntradas ==  PIZZAMASTER) && (PasosPizzamaster == 3))
         {
             //Tecla OK en pizzamaster luego del precalentamiento
             f_LamparaCocinado = !f_LamparaCocinado;
@@ -3541,12 +3551,14 @@ void ControlTemperaturaX(void)
 		}
 		else{f_RetardoCalentamiento=0;TimerRetardoCalentamiento=0;}
 
-		if ((f_Calentando==0) || f_ShowRoom || !f_ReleON ||(!f_PuertaCerrada && f_PirolisisON)|| f_Hydro_OFF||((ProgramaPiro==3)&&(TimerPirolisis<(15*60))))
+		if ((f_Calentando==0) || f_ShowRoom || !f_ReleON ||(!f_PuertaCerrada && f_PirolisisON)|| f_Hydro_OFF||((ProgramaPiro==3)&&(TimerPirolisis<(15*60))) SOLO_PM(|| f_PizzamasterPreInicio))
 		{RELE_CALOR_OFF;f_PausaTouchCalor=0;}
 		else{RELE_CALOR_ON;f_PausaTouchCalor=1;}
 
-		if((((f_ReleRefrigeracionON || (TimerTestRefrigeracion>0)) && !f_AbrirReleBloqueoTeclado)||(TimerRefrigeracion>0)|| !f_DesbloqueoPuertaReset)&& !f_ShowRoom){RELE_VENTILADOR_ON;f_PausaTouchRefrigeracion=1;}
-		else																											 				 							{RELE_VENTILADOR_OFF;f_PausaTouchRefrigeracion=0;}
+		if(((((f_ReleRefrigeracionON || (TimerTestRefrigeracion>0)) && !f_AbrirReleBloqueoTeclado)||(TimerRefrigeracion>0)|| !f_DesbloqueoPuertaReset)&& !f_ShowRoom) SOLO_PM(|| TemperaturaHorno >= 90 ))
+        {RELE_VENTILADOR_ON;f_PausaTouchRefrigeracion=1;}
+		else
+        {RELE_VENTILADOR_OFF;f_PausaTouchRefrigeracion=0;}
 
 
 		//TemperaturaPromedioHorno+=TemperaturaHorno;
@@ -3798,8 +3810,10 @@ void ControlTemperaturaX(void)
 		{RELE_CALOR_OFF;f_PausaTouchCalor=0;}
 		else{RELE_CALOR_ON;f_PausaTouchCalor=1;}
 
-		if((((f_ReleRefrigeracionON || (TimerTestRefrigeracion>0)) && !f_AbrirReleBloqueoTeclado)||(TimerRefrigeracion>0)|| !f_DesbloqueoPuertaReset)&& !f_ShowRoom){RELE_VENTILADOR_ON;f_PausaTouchRefrigeracion=1;}
-		else																											 				 							{RELE_VENTILADOR_OFF;f_PausaTouchRefrigeracion=0;}
+		if(((((f_ReleRefrigeracionON || (TimerTestRefrigeracion>0)) && !f_AbrirReleBloqueoTeclado)||(TimerRefrigeracion>0)|| !f_DesbloqueoPuertaReset)&& !f_ShowRoom) SOLO_PM(|| TemperaturaHorno >= 90 ))
+        {RELE_VENTILADOR_ON;f_PausaTouchRefrigeracion=1;}
+		else																											 				 							
+        {RELE_VENTILADOR_OFF;f_PausaTouchRefrigeracion=0;}
 
 		TemperaturaPromedioHorno+=TemperaturaHorno;
 		NumeroSumasTemperatura++;
