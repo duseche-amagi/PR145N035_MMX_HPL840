@@ -684,10 +684,11 @@ void ControlX(void)
                 RELE_BLOQUEO_PUERTA_ON;
         }
     }
-#endif    
+   
     
     if (!f_PauseBloqueoPuerta)
     {
+#endif         
         if(TimerEsperaRepeticionBloqueo)
         {
             TimerEsperaRepeticionBloqueo--;
@@ -732,9 +733,9 @@ void ControlX(void)
             ReintentosBloqueo=0;
             TimerEsperaRepeticionBloqueo=0;
         }
-    }
-    
-#ifdef COMPILAR_PIZZAMASTER
+#ifdef COMPILAR_PIZZAMASTER        
+    }    
+
     if(FuncionCocinado == PIZZAMASTER)
         TemperaturaConsignaHorno = TEMPERATURA_CONSIGNA_PIZZAMASTER;
     else
@@ -2497,8 +2498,10 @@ if(EstadoReloj!=NuevoEstadoReloj)
 				//la puerta. Si se detecta que la temperatura es menor de 90ºC se hacen 3 intentos de desbloquear la puerta y si no se desbloquea se indica el error de bloqueo.
 			  	if(TemperaturaHorno<200)
 				{
+#ifdef COMPILAR_PIZZAMASTER                    
 					if (!f_PauseBloqueoPuerta)
                     {
+#endif                        
                         if(!f_DesbloqueoPuertaReset)
                         {
                             RELE_BLOQUEO_PUERTA_ON;//activamos el rele de bloqueo de puerta;
@@ -2522,7 +2525,9 @@ if(EstadoReloj!=NuevoEstadoReloj)
                                 }
                             }
                         }
+#ifdef COMPILAR_PIZZAMASTER                         
                     }
+#endif                    
 				}
 			}
 		break;
@@ -3979,7 +3984,7 @@ void Control1sX(void)
     w.UINT16=0;
   //HYDROCLEAN
 #ifdef COMPILAR_PIROLISIS
-	if(TimerDesbloqueoPuerta && !f_PauseBloqueoPuerta)TimerDesbloqueoPuerta--;
+	if(TimerDesbloqueoPuerta SOLO_MPZZ(&& !f_PauseBloqueoPuerta))TimerDesbloqueoPuerta--;
     if(TiempoConmutacion)TiempoConmutacion--;
 	//Esto se pone para que si después de haber alcanzado la temperatura de consigna y haberse estabilizado
 	//se abre la puerta y baja mucha la temperatura del horno se empice a calentar de nuevo de manera estandar.
