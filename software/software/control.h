@@ -145,7 +145,7 @@ extern uint8_t EstadoEntradas;
 #endif
     
 #ifdef COMPILAR_PIZZAMASTER
-    #define TEMPERATURA_CONSIGNA_PIZZAMASTER        340
+    #define TEMPERATURA_CONSIGNA_PIZZAMASTER        335//340
 
     void LampX(uint8_t Teclado);
     extern void ResetLampX(void);

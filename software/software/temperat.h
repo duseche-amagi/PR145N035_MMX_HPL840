@@ -8,3 +8,7 @@
 	extern int16_t VariacionTemperatura;
 	extern uint16_t TemperaturaMinMedida;
 #endif
+    
+#ifdef COMPILAR_PIZZAMASTER
+    extern uint16_t TemperaturaPT1000;
+#endif    

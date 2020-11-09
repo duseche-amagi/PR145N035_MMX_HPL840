@@ -272,7 +272,7 @@ const Tabla_t TablaRecetas[10] =
 #endif
 
 
-#ifdef COMPILAR_GAS
+#if (defined(COMPILAR_GAS)||defined(COMPILAR_PIZZAMASTER))
 #define CONMUTADOR_FUNCIONES (PUERTO_D & B01101100)
 uint8_t EstadoConmutadorAnterior;
 
@@ -322,9 +322,9 @@ uint8_t ConmutadorFuncionesFiltrado()
 #endif
 
 #ifdef COMPILAR_PIZZAMASTER
-#define PREHEAT_TIME_PM (35*60)         //35 min
-#define ALARM_TIME_PM   90              //90 s
-#define COOK_TIME_PM       (1*60*60+25*60) //1:25 horas
+#define PREHEAT_TIME_PM     (35*60)         //35 min
+#define ALARM_TIME_PM       90              //90 s
+#define COOK_TIME_PM        (1*60*60+25*60) //1:25 horas
 
 uint8_t f_PizzamasterPreInicio;
 uint8_t f_PizzamasterON;
@@ -845,7 +845,7 @@ void ControlX(void)
 	
 	f_TimerReloj=0;
 
-#ifdef COMPILAR_GAS
+#if (defined(COMPILAR_GAS)||defined(COMPILAR_PIZZAMASTER))    
         NuevoEstadoEntradas=ConmutadorFuncionesFiltrado();
 #else
 	//EstadoReloj=NuevoEstadoReloj;
@@ -3312,7 +3312,7 @@ void StopCalentamientoPizzamaster(void)
 void IniCalentamientoPizzamaster(void)
 {
     f_Calentando=1;
-    TimerCalentamientoPizzamasterOFF=30;
+    TimerCalentamientoPizzamasterOFF=4*60;
 }
 
 void ControlTemperaturaPizzamasterX(void)
@@ -3462,7 +3462,8 @@ void ControlTemperaturaX(void)
 				if (f_Calentando==0)
 				{ // en periodo de OFF, elementos calefactores apagados
 					//if (TemperaturaHorno<TemperaturaConsignaHorno-InerciaCalentamiento-Histeresis/8) 
-					if (((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8)&&f_NuevaTemperaturaInferior)||((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8)&&!f_NuevaTemperaturaInferior&&(TiempoConmutacion==0)))
+					if (((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8)&&f_NuevaTemperaturaInferior)||
+                        ((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8)&&!f_NuevaTemperaturaInferior&&(TiempoConmutacion==0)))                    
 					{
 						f_Calentando=1;   // Activa el periodo de ON en la histeresis
 						//si hay una pirolisis en curso se ha de ciclar de manera que salgan picos y valles
@@ -3480,10 +3481,13 @@ void ControlTemperaturaX(void)
 					//if (TemperaturaHorno>TemperaturaConsignaHorno-InerciaCalentamiento+Histeresis/8)
 					//if (((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento-SupresionPicoInicial))&&f_NuevaTemperaturaSuperior)||
 					//	((VariacionTemperatura>0)&&!f_NuevaTemperaturaSuperior))//U221-U222-U223-U224
-					if (((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento-SupresionPicoInicial))	&& f_NuevaTemperaturaSuperior && (FuncionCocinado!=TURBO_H600)&&(FuncionCocinado!=TURBO_HK)&&(FuncionCocinado!=ECO2_HK)&&(FuncionCocinado!=ECO1_HK)) ||
-						((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento))						&& f_NuevaTemperaturaSuperior &&((FuncionCocinado==TURBO_H600)||(FuncionCocinado==TURBO_HK)||(FuncionCocinado==ECO2_HK)||(FuncionCocinado==ECO1_HK)))||
-						((VariacionTemperatura>1)&&!f_NuevaTemperaturaSuperior&&(TemperaturaConsignaHorno<=170))||
-						((VariacionTemperatura>2)&&!f_NuevaTemperaturaSuperior&&(TemperaturaConsignaHorno>170 )))
+//					if (((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento-SupresionPicoInicial))	&& f_NuevaTemperaturaSuperior && (FuncionCocinado!=TURBO_H600)&&(FuncionCocinado!=TURBO_HK)&&(FuncionCocinado!=ECO2_HK)&&(FuncionCocinado!=ECO1_HK)) ||
+//						((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento))						&& f_NuevaTemperaturaSuperior &&((FuncionCocinado==TURBO_H600)||(FuncionCocinado==TURBO_HK)||(FuncionCocinado==ECO2_HK)||(FuncionCocinado==ECO1_HK)))||
+//						((VariacionTemperatura>1)&&!f_NuevaTemperaturaSuperior&&(TemperaturaConsignaHorno<=170))||
+//						((VariacionTemperatura>2)&&!f_NuevaTemperaturaSuperior&&(TemperaturaConsignaHorno>170 )))
+
+                    if (((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento-SupresionPicoInicial))	&& f_NuevaTemperaturaSuperior) ||
+                        ((VariacionTemperatura>0)&&!f_NuevaTemperaturaSuperior))
 				 	{
 				 		if(RetardoDesconexionCalentamiento){RetardoDesconexionCalentamiento--;}
 						else if(TiempoConmutacion){}//esto se pone para limitar las conmutaciones del rele
@@ -3606,8 +3610,9 @@ void ControlTemperaturaX(void)
 			if((FuncionCocinado==ESTATICO_HK)||(FuncionCocinado==HYDROCLEAN_HK)||(FuncionCocinado==ESTATICO_H600)||(FuncionCocinado==HYDROCLEAN_H600)||
 			(FuncionCocinado==PIRO_H600)||(FuncionCocinado==PIRO_HK))
 			{
+			if (TemperaturaHornoInercia)//La primera vez que se calcula la inercia TemperaturaHornoInercia vale 0 y sale una inercia muy grande que estropea el algoritmo de regulación, con esto se evita (el relé hace RRRRRRRR si después de reset está caliente el horno)
 				InerciaCalentamiento=TemperaturaHorno-TemperaturaHornoInercia;
-				TemperaturaHornoInercia=TemperaturaHorno;
+			TemperaturaHornoInercia=TemperaturaHorno;
 			}
 			else{InerciaCalentamiento=0;}
 
