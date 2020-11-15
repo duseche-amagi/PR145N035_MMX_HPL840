@@ -3335,20 +3335,20 @@ void ControlTemperaturaPizzamasterX(void)
     {
         if (f_Calentando==0)
         {
-            if (!TimerCalentamientoPizzamasterOFF && (TemperaturaPT1000/*TemperaturaHorno*/<(TEMPERATURA_CONSIGNA_PIZZAMASTER-1)) || !f_PrimerCorte)
+            if (!TimerCalentamientoPizzamasterOFF && (TemperaturaHorno<(TEMPERATURA_CONSIGNA_PIZZAMASTER-1)) || !f_PrimerCorte)
                 IniCalentamientoPizzamaster();
         }
         else
         {
             //Precalentamiento
-            if(!f_PrimerCorte && (TemperaturaPT1000/*TemperaturaHorno*/>=TEMPERATURA_CONSIGNA_PIZZAMASTER) )
+            if(!f_PrimerCorte && (TemperaturaHorno>=TEMPERATURA_CONSIGNA_PIZZAMASTER) )
             {
                 f_PrimerCorte=1;
                 StopCalentamientoPizzamaster();
             }            
             
             //En estabilización
-            if (!TimerCalentamientoPizzamasterON && (TemperaturaPT1000/*TemperaturaHorno*/>(TEMPERATURA_CONSIGNA_PIZZAMASTER+1)) && f_PrimerCorte)
+            if (!TimerCalentamientoPizzamasterON && (TemperaturaHorno>(TEMPERATURA_CONSIGNA_PIZZAMASTER+1)) && f_PrimerCorte)
                 StopCalentamientoPizzamaster();
         }
     }
@@ -3483,8 +3483,7 @@ void ControlTemperaturaX(void)
 				if (f_Calentando==0)
 				{ // en periodo de OFF, elementos calefactores apagados
 					//if (TemperaturaHorno<TemperaturaConsignaHorno-InerciaCalentamiento-Histeresis/8) 
-					if (((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8)&&f_NuevaTemperaturaInferior)||
-                        ((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8)&&!f_NuevaTemperaturaInferior&&(TiempoConmutacion==0)))                    
+					if (((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8)&&f_NuevaTemperaturaInferior)||((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8)&&!f_NuevaTemperaturaInferior&&(TiempoConmutacion==0)))                  
 					{
 						f_Calentando=1;   // Activa el periodo de ON en la histeresis
 						//si hay una pirolisis en curso se ha de ciclar de manera que salgan picos y valles
@@ -3502,13 +3501,10 @@ void ControlTemperaturaX(void)
 					//if (TemperaturaHorno>TemperaturaConsignaHorno-InerciaCalentamiento+Histeresis/8)
 					//if (((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento-SupresionPicoInicial))&&f_NuevaTemperaturaSuperior)||
 					//	((VariacionTemperatura>0)&&!f_NuevaTemperaturaSuperior))//U221-U222-U223-U224
-//					if (((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento-SupresionPicoInicial))	&& f_NuevaTemperaturaSuperior && (FuncionCocinado!=TURBO_H600)&&(FuncionCocinado!=TURBO_HK)&&(FuncionCocinado!=ECO2_HK)&&(FuncionCocinado!=ECO1_HK)) ||
-//						((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento))						&& f_NuevaTemperaturaSuperior &&((FuncionCocinado==TURBO_H600)||(FuncionCocinado==TURBO_HK)||(FuncionCocinado==ECO2_HK)||(FuncionCocinado==ECO1_HK)))||
-//						((VariacionTemperatura>1)&&!f_NuevaTemperaturaSuperior&&(TemperaturaConsignaHorno<=170))||
-//						((VariacionTemperatura>2)&&!f_NuevaTemperaturaSuperior&&(TemperaturaConsignaHorno>170 )))
-
-                    if (((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento-SupresionPicoInicial))	&& f_NuevaTemperaturaSuperior) ||
-                        ((VariacionTemperatura>0)&&!f_NuevaTemperaturaSuperior))
+					if (((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento-SupresionPicoInicial))	&& f_NuevaTemperaturaSuperior && (FuncionCocinado!=TURBO_H600)&&(FuncionCocinado!=TURBO_HK)&&(FuncionCocinado!=ECO2_HK)&&(FuncionCocinado!=ECO1_HK)) ||
+						((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento))						&& f_NuevaTemperaturaSuperior &&((FuncionCocinado==TURBO_H600)||(FuncionCocinado==TURBO_HK)||(FuncionCocinado==ECO2_HK)||(FuncionCocinado==ECO1_HK)))||
+						((VariacionTemperatura>1)&&!f_NuevaTemperaturaSuperior&&(TemperaturaConsignaHorno<=170))||
+						((VariacionTemperatura>2)&&!f_NuevaTemperaturaSuperior&&(TemperaturaConsignaHorno>170 )))
 				 	{
 //				 		if(RetardoDesconexionCalentamiento){RetardoDesconexionCalentamiento--;}
 //						else 
@@ -3586,7 +3582,7 @@ void ControlTemperaturaX(void)
 		{RELE_CALOR_OFF;f_PausaTouchCalor=0;}
 		else
 #ifdef COMPILAR_PIZZAMASTER
-            if (((TemperaturaPT1000>270) && TimerMaxTemp) && (FuncionCocinado == TURBO_H600))
+            if (((TemperaturaPT1000>300) && TimerMaxTemp) && (FuncionCocinado == TURBO_H600))
             {
                 RELE_CALOR_OFF;
                 f_PausaTouchCalor=0;
