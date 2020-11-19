@@ -1028,7 +1028,7 @@ void ControlX(void)
 		 {
              
 #ifdef COMPILAR_PIZZAMASTER
-            ResetLampX();
+            //ResetLampX();
             
             if ((EstadoEntradas != NuevoEstadoEntradas) && (EstadoEntradas == PIZZAMASTER) && (TemperaturaHorno < 90))
             {
@@ -1089,6 +1089,9 @@ void ControlX(void)
 				}
 				else if(NuevoEstadoEntradas==HYDROCLEAN_H600)//HYDROCLEAN H600
 				{
+#ifdef COMPILAR_PIZZAMASTER
+                    ResetLampX();
+#endif
 #ifdef COMPILAR_PIROLISIS
 					if((f_PirolisisON) && (EstadoPirolisis==EstadoPirolisis_PIROLISIS_ON))
 					{
@@ -1258,6 +1261,9 @@ void ControlX(void)
 				}
 				else if(NuevoEstadoEntradas==PIRO_H600)//PIRO H600
 				{
+#ifdef COMPILAR_PIZZAMASTER
+                    ResetLampX();
+#endif                    
 					NuevoEstadoReloj=EstadoReloj_PIROLISIS;
 					f_PirolisisON=1;
 					FuncionCocinado=FUNCION_PIRO_H600;
@@ -1292,7 +1298,9 @@ void ControlX(void)
 #endif
                                   )
 			{
-
+#ifdef COMPILAR_PIZZAMASTER
+                ResetLampX();
+#endif     
 			}
 		}		
 	}
@@ -3356,24 +3364,30 @@ void ControlTemperaturaPizzamasterX(void)
 
 void Lamp1sX(void)
 {   
-    if (f_LamparaPermanente)
-        return;
+//    if (f_LamparaPermanente)
+//        return;
     
     if (TimerRetardoLamp)
         --TimerRetardoLamp;
     
-    if (TimerLampara)
-        --TimerLampara;
-    else
-    {        
-        if (f_LamparaPuerta || f_LamparaCocinado)
-            ResetLampX();
-    }           
+    if (!f_HoraNoValida && ((EstadoReloj == EstadoReloj_NORMAL) || (EstadoReloj == EstadoReloj_PIZZAMASTER)) && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600) && (NuevoEstadoEntradas !=  HYDROCLEAN_H600))
+        if (TimerLampara || f_LamparaPermanente)
+        {
+            RELE_BLOQUEO_PUERTA_ON;
+            if(!f_LamparaPermanente)
+                --TimerLampara;
+        }
+        else
+        {       
+            RELE_BLOQUEO_PUERTA_OFF;
+            if (/*f_LamparaPuerta || */f_LamparaCocinado)
+                ResetLampX();
+        }           
 }
 
 void LampX(uint8_t Teclado)
 {    
-    if ((Teclado == TECLA_OK) && !f_HoraNoValida && (EstadoReloj == EstadoReloj_NORMAL) && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600))
+    if ((Teclado == TECLA_OK) && !f_HoraNoValida && ((EstadoReloj == EstadoReloj_NORMAL) || (EstadoReloj == EstadoReloj_PIZZAMASTER)) && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600) && (NuevoEstadoEntradas !=  HYDROCLEAN_H600))
     {
         if ((NuevoEstadoEntradas ==  PIZZAMASTER) && (PasosPizzamaster == 3))
         {
@@ -3382,7 +3396,7 @@ void LampX(uint8_t Teclado)
             
             if (f_LamparaCocinado)
             {
-                RELE_BLOQUEO_PUERTA_ON;
+                //RELE_BLOQUEO_PUERTA_ON;
                 TimerLampara = TIMEOUT_LUZ_COC_PM;
             }
             else
@@ -3392,10 +3406,16 @@ void LampX(uint8_t Teclado)
             if(NuevoEstadoEntradas !=  PIZZAMASTER)
             {
                 //Tecla OK en cualquier cocinado que no sea Pizzamaster y Pirolisis
+                if (f_LamparaCocinado)
+                {
+                    TimerLampara = 0;
+                    f_LamparaCocinado = 0;
+                    f_LamparaPermanente = 1;
+                }
                 f_LamparaPermanente = !f_LamparaPermanente;
-                if (f_LamparaPermanente)
-                    RELE_BLOQUEO_PUERTA_ON;
-                else
+                if (!f_LamparaPermanente)
+//                    RELE_BLOQUEO_PUERTA_ON;
+//                else
                     ResetLampX();
             }
     }    
@@ -3420,18 +3440,36 @@ void LampX(uint8_t Teclado)
 //            TimerLampara = 0;
 //        }
     
+    if (!f_HoraNoValida && (EstadoReloj == EstadoReloj_NORMAL) && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600) && (NuevoEstadoEntradas != PIZZAMASTER) && (NuevoEstadoEntradas !=  HYDROCLEAN_H600))
+    {
+        if (!f_PuertaCerrada)
+        {
+            if (!f_LamparaPuerta)
+                TimerLampara = TIMEOUT_LUZ_PUERTA;
+            f_LamparaPuerta = 1;
+        }
+        else if (f_LamparaPuerta)
+        {
+            f_LamparaPuerta = 0;
+            f_LamparaPermanente = 0;
+            f_LamparaCocinado = 0;
+            TimerLampara = 0;            
+            //ResetLampX();
+        }
+    }
+    
     if (f_PuertaCerrada != f_PuertaCerradaPrev)
         f_PuertaCerradaPrev = f_PuertaCerrada;
     
-    if ((f_ReleON || f_ECO_OFF) && (TimerContadorTiempoON>0) && (TimerContadorTiempoON<60) && !TimerRetardoLamp && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600) && (NuevoEstadoEntradas != PIZZAMASTER))
+    if ((f_ReleON || f_ECO_OFF) /*&& (TimerContadorTiempoON>0) && (TimerContadorTiempoON<60) && !TimerRetardoLamp*/ && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600) && (NuevoEstadoEntradas !=  HYDROCLEAN_H600) && (NuevoEstadoEntradas != PIZZAMASTER))
     {
         //Lampara encendida durante 60s para cualquier cocinado que no sea Pizzamaster y Pirolisis
-        if (!f_LamparaCocinado /*&& !f_LamparaCocinado_inicial*/)
+        if (!f_LamparaCocinado && (TimerContadorTiempoON == 2)/*&& !f_LamparaCocinado_inicial*/)
         {
             f_LamparaCocinado = 1;
             //f_LamparaCocinado_inicial = 1;          //Forzamos que solo ocurra una vez el encendido al inicio del cocinado
             TimerLampara = TIMEOUT_LUZ_COCINADO;
-            RELE_BLOQUEO_PUERTA_ON;            
+            //RELE_BLOQUEO_PUERTA_ON;            
         } 
         
 //        if ((Teclado == TECLA_OK) && f_LamparaCocinado)
@@ -3445,8 +3483,8 @@ void LampX(uint8_t Teclado)
 void ResetLampX(void)
 {    
     f_LamparaCocinado = 0;
-    if (f_LamparaPuerta)
-        f_LamparaPuerta = 0;
+//    if (f_LamparaPuerta)
+//        f_LamparaPuerta = 0;
     if (f_LamparaPermanente)
         f_LamparaPermanente = 0;
     TimerLampara = 0;
@@ -3550,8 +3588,8 @@ void ControlTemperaturaX(void)
             if ((FuncionCocinado==TURBO_H600) || 
                 (FuncionCocinado==ECO1_H600) || 
                 (FuncionCocinado==SABBAT_DEFROST_O_CHEF_H600) || 
-                (FuncionCocinado==PIRO_H600)||
-                ((FuncionCocinado==PIZZAMASTER) && f_PizzamasterON && (PasosPizzamaster==1 )) ) // Prender M.Turbo en precalentamiento
+                (FuncionCocinado==PIRO_H600) )                      // Prender M.Turbo en precalentamiento
+//                 || ((FuncionCocinado==PIZZAMASTER) && f_PizzamasterON && (PasosPizzamaster==1 )) ) 
             {
                 RELE_PRINCIPAL_ON;
                 f_PausaTouchPrincipal=1;
@@ -4129,6 +4167,9 @@ void Control1sX(void)
 		{
 			TimerHornoOFF=0;
 			f_EventoApagarHorno=0;
+#ifdef COMPILAR_PIZZAMASTER
+            ResetLampX();
+#endif                
 #ifdef COMPILAR_PIROLISIS
 			if(!f_RefrigeracionPiroON)
 			{
