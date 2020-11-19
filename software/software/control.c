@@ -848,7 +848,7 @@ void ControlX(void)
 	
 	f_TimerReloj=0;
 
-#if (defined(COMPILAR_GAS)||defined(COMPILAR_PIZZAMASTER))    
+#if (defined(COMPILAR_GAS)/*||defined(COMPILAR_PIZZAMASTER)*/)    
         NuevoEstadoEntradas=ConmutadorFuncionesFiltrado();
 #else
 	//EstadoReloj=NuevoEstadoReloj;

@@ -252,18 +252,9 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 
 #ifdef COMPILAR_PIZZAMASTER
 		case PIZZAMASTER:
-            if (PasosPizzamaster != 1)
-            {
-                c=sizeof(Compensacion_GrillSoleraPM);
-                do compensacion=Compensacion_GrillSoleraPM[--c];
-                while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_GrillSoleraPM[c-1]));
-            }
-            else
-            {
-                c=sizeof(Compensacion_PrecalPM);      //Precalentamiento Pizzamaster
-                do compensacion=Compensacion_PrecalPM[--c];
-                while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_PrecalPM[c-1]));
-            }
+            c=sizeof(Compensacion_GrillSoleraPM);
+            do compensacion=Compensacion_GrillSoleraPM[--c];
+            while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_GrillSoleraPM[c-1]));
 			TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;
 		break;        
 #endif        
