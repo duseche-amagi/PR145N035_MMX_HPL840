@@ -9,6 +9,6 @@ if "%1%"=="3340611_Reloj_HLB822P" set version=V0.02
 if "%1%"=="3340615_Reloj_H2L_MMX_SABBAT" set version=V0.06
 if "%1%"=="3340616_Reloj_TC-WH-HL-FR-CR-GAS-MMX" set version=V0.05
 if "%1%"=="33406xx_Reloj_TC-WH-HL-FR-CR-CHEF-MMX" set version=V0.02
-if "%1%"=="3340626_RELOJ_TC_WH_HLP_FR_CR_MPZZ_MMX" set version=V0.03
+if "%1%"=="3340626_RELOJ_TC_WH_HLP_FR_CR_MPZZ_MMX" set version=V0.04
 
 rem echo version=%version%

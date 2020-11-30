@@ -3327,7 +3327,7 @@ void DisplayPizzamasterStop(void)
 void StopCalentamientoPizzamaster(void)
 {
 	f_Calentando=0;   // Activa el periodo de OFF en la histeresis
-    TimerCalentamientoPizzamasterOFF=2*60;
+    TimerCalentamientoPizzamasterOFF=60;
     
 }
 
@@ -3343,7 +3343,7 @@ void ControlTemperaturaPizzamasterX(void)
     {
         if (f_Calentando==0)
         {
-            if (!TimerCalentamientoPizzamasterOFF && (TemperaturaHorno<(TEMPERATURA_CONSIGNA_PIZZAMASTER-1)) || !f_PrimerCorte)
+            if (!TimerCalentamientoPizzamasterOFF && (TemperaturaHorno<TEMPERATURA_CONSIGNA_PIZZAMASTER) || !f_PrimerCorte)
                 IniCalentamientoPizzamaster();
         }
         else
@@ -3356,7 +3356,7 @@ void ControlTemperaturaPizzamasterX(void)
             }            
             
             //En estabilización
-            if (!TimerCalentamientoPizzamasterON && (TemperaturaHorno>(TEMPERATURA_CONSIGNA_PIZZAMASTER+1)) && f_PrimerCorte)
+            if (!TimerCalentamientoPizzamasterON && (TemperaturaHorno>TEMPERATURA_CONSIGNA_PIZZAMASTER) && f_PrimerCorte)
                 StopCalentamientoPizzamaster();
         }
     }
