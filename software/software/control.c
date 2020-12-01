@@ -1034,19 +1034,21 @@ void ControlX(void)
             {
                 ResetControlPizzamasterX();
             }
-             
-            if ((EstadoEntradas != NuevoEstadoEntradas) && (EstadoEntradas == PIZZAMASTER) && (TemperaturaHorno >= 90))
-            {
-                PasosPizzamaster = 4;
-                f_PizzamasterON = 0;
-                f_Calentando = 0;
-                TemperaturaConsignaHorno = 0;
-                f_PizzamasterPreInicio = 0;
-                f_PizzaMasterCooldownON = 1;      //Activar Cooldown
-                NuevoEstadoEntradas = PIZZAMASTER;
 
-            }
-            else
+            
+            //Activación cooldown anticipado de pizzamaster (no se ha finalizado completo)
+//            if ((EstadoEntradas != NuevoEstadoEntradas) && (EstadoEntradas == PIZZAMASTER) && (TemperaturaHorno >= 90))
+//            {
+//                PasosPizzamaster = 4;
+//                f_PizzamasterON = 0;
+//                f_Calentando = 0;
+//                TemperaturaConsignaHorno = 0;
+//                f_PizzamasterPreInicio = 0;
+//                f_PizzaMasterCooldownON = 1;      //Activar Cooldown
+//                NuevoEstadoEntradas = PIZZAMASTER;
+//
+//            }
+//            else
 #endif             
 			//hay que apagar el pitido para que el mando haga caso
 			if(!f_FinProgramacionDuracion && !f_FinProgramacionFin)
@@ -3334,7 +3336,7 @@ void StopCalentamientoPizzamaster(void)
 void IniCalentamientoPizzamaster(void)
 {
     f_Calentando=1;
-    TimerCalentamientoPizzamasterON=30;
+    TimerCalentamientoPizzamasterON=60;
 }
 
 void ControlTemperaturaPizzamasterX(void)
@@ -3343,7 +3345,7 @@ void ControlTemperaturaPizzamasterX(void)
     {
         if (f_Calentando==0)
         {
-            if (!TimerCalentamientoPizzamasterOFF && (TemperaturaHorno<TEMPERATURA_CONSIGNA_PIZZAMASTER) || !f_PrimerCorte)
+            if (!TimerCalentamientoPizzamasterOFF && (TemperaturaHorno<=TEMPERATURA_CONSIGNA_PIZZAMASTER) || !f_PrimerCorte)
                 IniCalentamientoPizzamaster();
         }
         else

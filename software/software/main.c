@@ -21,7 +21,8 @@
 
 void main(void)
 {
-	 IniMicro();
+	 
+    IniMicro();
 //	IniFlashX();
 //	port_init();
 	ResetDisplayX();
