@@ -344,7 +344,7 @@ uint8_t f_LamparaPermanente;
 
 uint8_t f_PauseBloqueoPuerta;
 uint8_t f_PauseBloqueoPuertaPrev;
-uint8_t f_PuertaCerradaPrev;
+//uint8_t f_PuertaCerradaPrev;
 
 #define TIMEOUT_LUZ_COCINADO    60
 #define TIMEOUT_LUZ_COC_PM      30 
@@ -554,7 +554,7 @@ void ResetControlX(void)
     TimerLampara = 0;
     f_PauseBloqueoPuerta = 0;
     f_PauseBloqueoPuertaPrev = 0;
-    f_PuertaCerradaPrev = f_PuertaCerrada;
+//    f_PuertaCerradaPrev = f_PuertaCerrada;
     TimerMaxTemp = 60000/BASE_TIEMPOS;
 #endif
 #ifdef COMPILAR_SABBAT
@@ -3329,23 +3329,26 @@ void DisplayPizzamasterStop(void)
 void StopCalentamientoPizzamaster(void)
 {
 	f_Calentando=0;   // Activa el periodo de OFF en la histeresis
-    TimerCalentamientoPizzamasterOFF=60;
+    TimerCalentamientoPizzamasterOFF=85;//60;
     
 }
 
 void IniCalentamientoPizzamaster(void)
 {
     f_Calentando=1;
-    TimerCalentamientoPizzamasterON=60;
+    TimerCalentamientoPizzamasterON=90;//60;
 }
 
 void ControlTemperaturaPizzamasterX(void)
 {     
     if (f_PizzamasterON)
     {
+        if (!f_PuertaCerrada)
+            f_PrimerCorte = 0;
+        
         if (f_Calentando==0)
         {
-            if (!TimerCalentamientoPizzamasterOFF && (TemperaturaHorno<=TEMPERATURA_CONSIGNA_PIZZAMASTER) || !f_PrimerCorte)
+            if (!TimerCalentamientoPizzamasterOFF /*&& (TemperaturaHorno<=TEMPERATURA_CONSIGNA_PIZZAMASTER)*/ || !f_PrimerCorte)
                 IniCalentamientoPizzamaster();
         }
         else
@@ -3358,7 +3361,7 @@ void ControlTemperaturaPizzamasterX(void)
             }            
             
             //En estabilización
-            if (!TimerCalentamientoPizzamasterON && (TemperaturaHorno>TEMPERATURA_CONSIGNA_PIZZAMASTER) && f_PrimerCorte)
+            if (!TimerCalentamientoPizzamasterON /*&& (TemperaturaHorno>TEMPERATURA_CONSIGNA_PIZZAMASTER)*/ && f_PrimerCorte)
                 StopCalentamientoPizzamaster();
         }
     }
@@ -3460,8 +3463,8 @@ void LampX(uint8_t Teclado)
         }
     }
     
-    if (f_PuertaCerrada != f_PuertaCerradaPrev)
-        f_PuertaCerradaPrev = f_PuertaCerrada;
+//    if (f_PuertaCerrada != f_PuertaCerradaPrev)
+//        f_PuertaCerradaPrev = f_PuertaCerrada;
     
     if ((f_ReleON || f_ECO_OFF) /*&& (TimerContadorTiempoON>0) && (TimerContadorTiempoON<60) && !TimerRetardoLamp*/ && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600) && (NuevoEstadoEntradas !=  HYDROCLEAN_H600) && (NuevoEstadoEntradas != PIZZAMASTER))
     {
