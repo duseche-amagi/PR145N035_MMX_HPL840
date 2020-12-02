@@ -334,6 +334,7 @@ uint16_t TimerPizzamaster;
 uint16_t TimerAlarmPizzamaster;
 uint8_t TimerCalentamientoPizzamasterON;
 uint8_t TimerCalentamientoPizzamasterOFF;
+uint16_t TimerEstabilizacionPizzamaster;
 uint8_t TimerRetardoLamp;
 uint32_t TimerLampara;
 uint32_t TimerMaxTemp;
@@ -3266,6 +3267,7 @@ void Control1sPizzamasterX(void)
     if (TimerAlarmPizzamaster)                  TimerAlarmPizzamaster--;    
     if (TimerCalentamientoPizzamasterON)        TimerCalentamientoPizzamasterON--;
     if (TimerCalentamientoPizzamasterOFF)       TimerCalentamientoPizzamasterOFF--;
+    if (TimerEstabilizacionPizzamaster)         TimerEstabilizacionPizzamaster--;
 }
 
 void ResetControlPizzamasterX(void)
@@ -3278,6 +3280,7 @@ void ResetControlPizzamasterX(void)
     f_PizzaMasterCooldownON = 0;
     TimerCalentamientoPizzamasterON = 0;
     TimerCalentamientoPizzamasterOFF = 0;
+    TimerEstabilizacionPizzamaster = 0;
     
     ResetProgramacionX();   //TODO: Rev. Puede no ser necesario
     NuevoEstadoReloj=EstadoReloj_NORMAL;
@@ -3344,25 +3347,46 @@ void ControlTemperaturaPizzamasterX(void)
     if (f_PizzamasterON)
     {
         if (!f_PuertaCerrada)
-            f_PrimerCorte = 0;
-        
-        if (f_Calentando==0)
         {
-            if (!TimerCalentamientoPizzamasterOFF /*&& (TemperaturaHorno<=TEMPERATURA_CONSIGNA_PIZZAMASTER)*/ || !f_PrimerCorte)
-                IniCalentamientoPizzamaster();
+            //f_PrimerCorte = 0;
+            TimerEstabilizacionPizzamaster = 360;//(360*1000)/BASE_TIEMPOS;
+            TimerCalentamientoPizzamasterON = 0;
+            TimerCalentamientoPizzamasterOFF = 0;
+        }
+        
+        if (TimerEstabilizacionPizzamaster)
+        {
+            if (f_Calentando==0)
+            {
+                if (TemperaturaHorno<=TEMPERATURA_CONSIGNA_PIZZAMASTER)
+                    IniCalentamientoPizzamaster();
+            }
+            else
+            {      
+                if (TemperaturaHorno>=TEMPERATURA_CONSIGNA_PIZZAMASTER)
+                    StopCalentamientoPizzamaster();
+            }
         }
         else
-        {
-            //Precalentamiento
-            if(!f_PrimerCorte && (TemperaturaHorno>=TEMPERATURA_CONSIGNA_PIZZAMASTER) )
+        {        
+            if (f_Calentando==0)
             {
-                f_PrimerCorte=1;
-                StopCalentamientoPizzamaster();
-            }            
-            
-            //En estabilización
-            if (!TimerCalentamientoPizzamasterON /*&& (TemperaturaHorno>TEMPERATURA_CONSIGNA_PIZZAMASTER)*/ && f_PrimerCorte)
-                StopCalentamientoPizzamaster();
+                if (!TimerCalentamientoPizzamasterOFF /*&& (TemperaturaHorno<=TEMPERATURA_CONSIGNA_PIZZAMASTER)*/ || !f_PrimerCorte)
+                    IniCalentamientoPizzamaster();
+            }
+            else
+            {
+                //Precalentamiento
+                if(!f_PrimerCorte && (TemperaturaHorno>=TEMPERATURA_CONSIGNA_PIZZAMASTER) )
+                {
+                    f_PrimerCorte=1;
+                    StopCalentamientoPizzamaster();
+                }            
+                
+                //En estabilización
+                if (!TimerCalentamientoPizzamasterON /*&& (TemperaturaHorno>=TEMPERATURA_CONSIGNA_PIZZAMASTER)*/ && f_PrimerCorte)
+                    StopCalentamientoPizzamaster();
+            }
         }
     }
 }
