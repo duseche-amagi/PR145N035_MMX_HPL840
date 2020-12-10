@@ -154,6 +154,8 @@ extern uint8_t EstadoEntradas;
     void DisplayPizzamasterTemp(uint8_t blink);
     void DisplayPizzamasterCountdown(void);
     void DisplayPizzamasterStop(void);
+    void DisplayAvisador(void);
+    void StopPizzamasterCocinado(void);
     
     extern uint8_t f_PizzamasterON;
     extern uint8_t PasosPizzamaster;

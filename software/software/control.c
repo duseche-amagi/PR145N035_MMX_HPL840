@@ -1793,7 +1793,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 			if(Teclado==TECLA_MAS)
 			{	
 #ifdef COMPILAR_PIROLISIS				
-				if(f_HydrocleanON || f_FinHydroClean || f_PirolisisON || f_FinPirolisis){FuncionReloj=FUNCION_AVISADOR;}
+				if(f_HydrocleanON || f_FinHydroClean || f_PirolisisON || f_FinPirolisis SOLO_MPZZ(|| f_PizzamasterON)){FuncionReloj=FUNCION_AVISADOR;}
 #else
 				if(f_HydrocleanON || f_FinHydroClean){FuncionReloj=FUNCION_AVISADOR;}
 #endif
@@ -1843,7 +1843,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 			if(Teclado==TECLA_MENOS)
 			{
 #ifdef COMPILAR_PIROLISIS				
-				if(f_HydrocleanON || f_FinHydroClean || f_PirolisisON || f_FinPirolisis){FuncionReloj=FUNCION_AVISADOR;}
+				if(f_HydrocleanON || f_FinHydroClean || f_PirolisisON || f_FinPirolisis SOLO_MPZZ(|| f_PizzamasterON)){FuncionReloj=FUNCION_AVISADOR;}
 #else
 				if(f_HydrocleanON || f_FinHydroClean){FuncionReloj=FUNCION_AVISADOR;}
 #endif
@@ -1969,6 +1969,10 @@ if(EstadoReloj!=NuevoEstadoReloj)
 				else if(f_PirolisisON || f_FinPirolisis)
 					NuevoEstadoReloj=EstadoReloj_PIROLISIS;
 #endif
+#ifdef COMPILAR_PIZZAMASTER
+				else if(f_PizzamasterON)
+					NuevoEstadoReloj=EstadoReloj_PIZZAMASTER;
+#endif                
 				else
 	  				NuevoEstadoReloj=EstadoReloj_NORMAL;
 			}
@@ -1979,6 +1983,13 @@ if(EstadoReloj!=NuevoEstadoReloj)
                         }
 #endif
 
+#ifdef COMPILAR_PIZZAMASTER
+    if (f_PizzamasterON && !TimerPizzamaster)
+    {
+        NuevoEstadoReloj=EstadoReloj_PIZZAMASTER;
+        StopPizzamasterCocinado();
+    }            
+#endif
 	break;	
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 		case EstadoReloj_PROGRAMACION_DURACION:
@@ -2086,10 +2097,14 @@ if(EstadoReloj!=NuevoEstadoReloj)
 					//PIROLISIS					
 					if(f_PirolisisON || f_FinPirolisis)
 						NuevoEstadoReloj=EstadoReloj_PIROLISIS;
-#endif
+#endif                       
 					//HYDROCLEAN
 					if(f_HydrocleanON || f_FinHydroClean)
-						NuevoEstadoReloj=EstadoReloj_HYDROCLEAN;
+						NuevoEstadoReloj=EstadoReloj_HYDROCLEAN;               
+#ifdef COMPILAR_PIZZAMASTER
+                    else if(f_PizzamasterON)
+						NuevoEstadoReloj=EstadoReloj_PIZZAMASTER;
+#endif                      
 					else
 						NuevoEstadoReloj=EstadoReloj_NORMAL;				
 					TimerReloj=0;
@@ -2147,13 +2162,17 @@ if(EstadoReloj!=NuevoEstadoReloj)
 					//PIROLISIS					
 					if(f_PirolisisON)
 						NuevoEstadoReloj=EstadoReloj_PIROLISIS;
+#ifdef COMPILAR_PIZZAMASTER
+                    else if(f_PizzamasterON)
+						NuevoEstadoReloj=EstadoReloj_PIZZAMASTER;
+#endif                    
  					else if(f_HydrocleanON || f_FinHydroClean)
                                               NuevoEstadoReloj=EstadoReloj_HYDROCLEAN;
 					else
 						NuevoEstadoReloj=EstadoReloj_NORMAL;
 #else
 					if(f_HydrocleanON || f_FinHydroClean)
-                        NuevoEstadoReloj=EstadoReloj_HYDROCLEAN;
+                        NuevoEstadoReloj=EstadoReloj_HYDROCLEAN;                     
 					else
 					  	NuevoEstadoReloj=EstadoReloj_NORMAL;
 #endif
@@ -2166,6 +2185,14 @@ if(EstadoReloj!=NuevoEstadoReloj)
                             SetLED(LED_CHEF);
                         }
 #endif
+            
+#ifdef COMPILAR_PIZZAMASTER
+    if (f_PizzamasterON && !TimerPizzamaster)
+    {
+        NuevoEstadoReloj=EstadoReloj_PIZZAMASTER;
+        StopPizzamasterCocinado();
+    }            
+#endif            
 		break;
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #ifdef COMPILAR_PIROLISIS
@@ -2664,19 +2691,32 @@ if(EstadoReloj!=NuevoEstadoReloj)
             }
             break; 
             
-        case 3://340°C Fixed (2h limit)        //G+S   //Pic Heat
-            DisplayPizzamasterTemp(0);
+        case 3://340°C Fixed (2h limit)        //G+S   //Pic Heat            
+            if (f_Aviso)
+                DisplayAvisador();
+            else
+                DisplayPizzamasterTemp(0);
+
+            if(f_Avisando)
+            {
+                if(f_DisplayIntermitente500ms)
+                    SetLED(LED_AVISADOR);
+            }
             
             if (!TimerPizzamaster)
             {
-                PasosPizzamaster++;
-                f_PizzamasterON = 0;
-                f_Calentando = 0;
-                TemperaturaConsignaHorno = 0;
-                f_PizzaMasterCooldownON = 1;      //Activar Cooldown
-                TimerAlarmPizzamaster = ALARM_TIME_PM;
-                IniBeepAviso(); //Emitir alarma 1:30 min                
+                StopPizzamasterCocinado();     
             }
+            
+            if ((Teclado==TECLA_MAS) || (Teclado==TECLA_MENOS))
+			{
+				NuevoEstadoReloj=EstadoReloj_SELECCION_FUNCION;
+				TimerReloj=(4000/BASE_TIEMPOS);
+				IniBeepCorto();
+			}
+            
+            
+            
             break;   
             
         case 4://Stop
@@ -3286,6 +3326,18 @@ void ResetControlPizzamasterX(void)
     NuevoEstadoReloj=EstadoReloj_NORMAL;
 }
 
+void StopPizzamasterCocinado(void)
+{
+    PasosPizzamaster++;
+    f_PizzamasterON = 0;
+    f_Calentando = 0;
+    TemperaturaConsignaHorno = 0;
+    f_PizzaMasterCooldownON = 1;      //Activar Cooldown
+    TimerAlarmPizzamaster = ALARM_TIME_PM;
+    ResetAvisadorX();
+    IniBeepAviso(); //Emitir alarma 1:30 min    
+}
+
 //0: fijo 1:blink ° 2:blink todo
 void DisplayPizzamasterTemp(uint8_t blink)
 {
@@ -3327,6 +3379,31 @@ void DisplayPizzamasterStop(void)
         DisplayDigito7Segmentos(DISPLAY_CENTENAS,   CARACTER_t);
         DisplayDigito7Segmentos(DISPLAY_DECENAS	,   CARACTER_O);
         DisplayDigito7Segmentos(DISPLAY_UNIDADES,   CARACTER_P);
+}
+
+void DisplayAvisador(void)
+{
+    if(TiempoAviso<10)
+    {
+        char2BCD(SegundosAviso);
+        DisplayDigito7Segmentos(DISPLAY_UNIDADES,unidades);
+        DisplayDigito7Segmentos(DISPLAY_DECENAS ,decenas);
+        char2BCD(TiempoAviso);
+        DisplayDigito7Segmentos(DISPLAY_CENTENAS,CARACTER_GUION_BAJO);
+        DisplayDigito7Segmentos(DISPLAY_MILES,unidades);
+
+        f_Punto=0;
+
+    }
+    else
+    {
+        f_PuntoIntermitente=1;
+        DisplayHHMM(TiempoAviso,HORA_FIJA);
+        f_PuntoIntermitente=0;
+    }                    
+
+    if(f_DisplayIntermitente1s)
+        SetLED(LED_AVISADOR);
 }
 
 void StopCalentamientoPizzamaster(void)
@@ -3424,7 +3501,7 @@ void LampX(uint8_t Teclado)
 {    
     if ((Teclado == TECLA_OK) && !f_HoraNoValida && ((EstadoReloj == EstadoReloj_NORMAL) || (EstadoReloj == EstadoReloj_PIZZAMASTER)) && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600) && (NuevoEstadoEntradas !=  HYDROCLEAN_H600))
     {
-        if ((NuevoEstadoEntradas ==  PIZZAMASTER) && (PasosPizzamaster == 3))
+        if ((NuevoEstadoEntradas ==  PIZZAMASTER) && (PasosPizzamaster == 3) && !f_Avisando)
         {
             //Tecla OK en pizzamaster luego del precalentamiento
             f_LamparaCocinado = !f_LamparaCocinado;
