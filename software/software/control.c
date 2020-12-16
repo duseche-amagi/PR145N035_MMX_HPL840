@@ -325,7 +325,7 @@ uint8_t ConmutadorFuncionesFiltrado()
 #define PREHEAT_TIME_PM     (35*60)         //35 min
 #define ALARM_TIME_PM       90              //90 s
 #define COOK_TIME_PM        (1*60*60+25*60) //1:25 horas
-#define ATENUAR_PICO_TIME   600             //10 min
+#define ATENUAR_PICO_TIME   300             //5 min
 
 uint8_t f_PizzamasterPreInicio;
 uint8_t f_PizzamasterON;
@@ -3409,14 +3409,15 @@ void StopCalentamientoPizzamaster(void)
 void IniCalentamientoPizzamaster(void)
 {
     f_Calentando=1;
-    TimerCalentamientoPizzamasterON=90;//60;
+    if (f_PrimerCorte && !TimerAtenuarPrimerPico)
+        TimerCalentamientoPizzamasterON=90;//60;
 }
 
 void ControlTemperaturaPizzamasterX(void)
 {     
     if (f_PizzamasterON)
     {
-        if (!f_PuertaCerrada)
+        if (!f_PuertaCerrada && f_PrimerCorte && !TimerAtenuarPrimerPico)
         {
             f_PrimerCorte = 0;
             TimerEstabilizacionPizzamaster = 360;
@@ -3424,7 +3425,7 @@ void ControlTemperaturaPizzamasterX(void)
             TimerCalentamientoPizzamasterOFF = 0;
         }
         
-        if (TimerEstabilizacionPizzamaster && (f_PrimerCorte && !TimerAtenuarPrimerPico) )    //Al abrir y cerrar puerta se activa control por temperatura para estabilizarla antes de seguir por control de tiempo. Se ignora al inico del proceso
+        if (TimerEstabilizacionPizzamaster && f_PrimerCorte && !TimerAtenuarPrimerPico )    //Al abrir y cerrar puerta se activa control por temperatura para estabilizarla antes de seguir por control de tiempo. Se ignora al inico del proceso
         {
             if (f_Calentando==0)
             {
