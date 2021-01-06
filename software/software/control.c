@@ -337,6 +337,7 @@ uint16_t TimerAlarmPizzamaster;
 uint8_t TimerCalentamientoPizzamasterON;
 uint8_t TimerCalentamientoPizzamasterOFF;
 uint16_t TimerEstabilizacionPizzamaster;
+uint16_t DisplayContadorPizzamaster;
 uint8_t TimerRetardoLamp;
 uint32_t TimerLampara;
 uint32_t TimerMaxTemp;
@@ -345,15 +346,18 @@ uint8_t f_LamparaCocinado;
 uint8_t f_LamparaPuerta;
 uint8_t f_LamparaPermanente;
 
+uint8_t f_PuertaCerradaPrev;
+uint8_t f_CierrePuertePizzamaster;
+
 uint8_t f_PauseBloqueoPuerta;
 uint8_t f_PauseBloqueoPuertaPrev;
 
-const int8_t Atenuacion1erPico[] = {8, -12, 0};
+const int8_t Atenuacion1erPico[] = {8, -28, 0};
 uint8_t LvlAtenuacion1erPico = 0;
 
 #define LVL_ATENUACION          2
 #define TIMEOUT_LUZ_COCINADO    60
-#define TIMEOUT_LUZ_COC_PM      30 
+#define TIMEOUT_LUZ_COC_PM      45//Cambio de 30 a 45 en V 10 
 #define TIMEOUT_LUZ_PUERTA      15
 #define RETARDO_LUZ_COCINADO    2
 
@@ -2657,7 +2661,8 @@ if(EstadoReloj!=NuevoEstadoReloj)
             break;
             
         case 1://35:00 Countdown               //G+S   //Pic Heat
-            SetLED(LED_CALENTAMIENTO);
+            if(f_DisplayIntermitente1s)
+                SetLED(LED_CALENTAMIENTO);
             DisplayPizzamasterCountdown();
             
             if (!TimerPizzamaster)
@@ -2673,19 +2678,29 @@ if(EstadoReloj!=NuevoEstadoReloj)
         case 2://340°C Blinks + 1:30 alarm     //G+S   //Pic Heat            
             DisplayPizzamasterTemp(1);
             
-            if(!TimerAlarmPizzamaster || (Teclado == TECLA_OK))
-            {                    
+            if(!TimerAlarmPizzamaster || (Teclado == TECLA_OK) || f_CierrePuertePizzamaster)
+            {             
+                if (f_CierrePuertePizzamaster)
+                    f_CierrePuertePizzamaster = 0;
                 PasosPizzamaster++;
                 TimerAlarmPizzamaster = 0;
                 FinBeepAviso();
             }
             break; 
             
-        case 3://340°C Fixed (2h limit)        //G+S   //Pic Heat            
+        case 3://340°C Fixed (2h limit)        //G+S   //Pic Heat       
+            SetLED(LED_CALENTAMIENTO);
+            
             if (f_Aviso)
                 DisplayAvisador();
             else
-                DisplayPizzamasterTemp(0);
+            {
+                //DisplayPizzamasterTemp(0);
+                if((DisplayContadorPizzamaster/60)<10)
+                    DisplayH_MM(DisplayContadorPizzamaster/60,DisplayContadorPizzamaster%60);
+                else
+                    DisplayHHMM(DisplayContadorPizzamaster/60,HORA_FIJA);
+            }                
 
             if(f_Avisando)
             {
@@ -2697,6 +2712,9 @@ if(EstadoReloj!=NuevoEstadoReloj)
             {
                 StopPizzamasterCocinado();     
             }
+            
+            if (f_CierrePuertePizzamaster)
+                    f_CierrePuertePizzamaster = 0;
             
             if ((Teclado==TECLA_MAS) || (Teclado==TECLA_MENOS))
 			{
@@ -3299,6 +3317,9 @@ void Control1sPizzamasterX(void)
     if (TimerCalentamientoPizzamasterOFF)       TimerCalentamientoPizzamasterOFF--;
     if (TimerEstabilizacionPizzamaster)         TimerEstabilizacionPizzamaster--;
     //if (TimerAtenuarPrimerPico && f_PrimerCorte)TimerAtenuarPrimerPico--;
+    
+    if (f_PizzamasterON && (PasosPizzamaster == 3))
+        DisplayContadorPizzamaster++;
 }
 
 void ResetControlPizzamasterX(void)
@@ -3313,6 +3334,7 @@ void ResetControlPizzamasterX(void)
     TimerCalentamientoPizzamasterON = 0;
     TimerCalentamientoPizzamasterOFF = 0;
     TimerEstabilizacionPizzamaster = 0;
+    DisplayContadorPizzamaster = 0;
     //TimerAtenuarPrimerPico = 0;
     LvlAtenuacion1erPico = 0;
     
@@ -3479,6 +3501,20 @@ void ControlTemperaturaPizzamasterX(void)
                     StopCalentamientoPizzamaster(85);
             }
         }
+        
+
+        
+    }
+    
+    //Detección apertura y cierre de la puerta
+    if (f_PuertaCerrada != f_PuertaCerradaPrev)
+    {
+        if (f_PuertaCerrada && (PasosPizzamaster>1) && (PasosPizzamaster<4))
+        {
+            f_CierrePuertePizzamaster = 1;
+            DisplayContadorPizzamaster = 0;
+        }
+        f_PuertaCerradaPrev = f_PuertaCerrada;
     }
 }
 
