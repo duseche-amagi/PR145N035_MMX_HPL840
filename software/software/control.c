@@ -352,7 +352,7 @@ uint8_t f_CierrePuertePizzamaster;
 uint8_t f_PauseBloqueoPuerta;
 uint8_t f_PauseBloqueoPuertaPrev;
 
-const int8_t Atenuacion1erPico[] = {8, -28, 0};
+const int8_t Atenuacion1erPico[] = {8, 0, 0};
 uint8_t LvlAtenuacion1erPico = 0;
 
 #define LVL_ATENUACION          2
@@ -3453,7 +3453,7 @@ void ControlTemperaturaPizzamasterX(void)
             if (f_Calentando==0)
             {
                 if (TemperaturaHorno<=TEMPERATURA_CONSIGNA_PIZZAMASTER)
-                    IniCalentamientoPizzamaster(91);
+                    IniCalentamientoPizzamaster(93);
             }
             else
             {      
@@ -3478,7 +3478,7 @@ void ControlTemperaturaPizzamasterX(void)
                         IniCalentamientoPizzamaster(70);
                     }
                     else
-                        IniCalentamientoPizzamaster(91);
+                        IniCalentamientoPizzamaster(93);
                 }
             }
             else
