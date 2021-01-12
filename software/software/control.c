@@ -2688,9 +2688,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
             }
             break; 
             
-        case 3://340°C Fixed (2h limit)        //G+S   //Pic Heat       
-            SetLED(LED_CALENTAMIENTO);
-            
+        case 3://340°C Fixed (2h limit)        //G+S   //Pic Heat            
             if (f_Aviso)
                 DisplayAvisador();
             else
@@ -3442,13 +3440,13 @@ void ControlTemperaturaPizzamasterX(void)
     {
         if (!f_PuertaCerrada && f_PrimerCorte && (LvlAtenuacion1erPico >= LVL_ATENUACION)/*!TimerAtenuarPrimerPico*/)
         {
-            f_PrimerCorte = 0;
+            //f_PrimerCorte = 0;
             TimerEstabilizacionPizzamaster = 360;
             TimerCalentamientoPizzamasterON = 0;
             TimerCalentamientoPizzamasterOFF = 0;
         }
         
-        if (TimerEstabilizacionPizzamaster && f_PrimerCorte && (LvlAtenuacion1erPico >= LVL_ATENUACION)/*!TimerAtenuarPrimerPico*/ )    //Al abrir y cerrar puerta se activa control por temperatura para estabilizarla antes de seguir por control de tiempo. Se ignora al inico del proceso
+        if (TimerEstabilizacionPizzamaster/* && f_PrimerCorte*/ && (LvlAtenuacion1erPico >= LVL_ATENUACION)/*!TimerAtenuarPrimerPico*/ )    //Al abrir y cerrar puerta se activa control por temperatura para estabilizarla antes de seguir por control de tiempo. Se ignora al inico del proceso
         {
             if (f_Calentando==0)
             {
@@ -3456,7 +3454,8 @@ void ControlTemperaturaPizzamasterX(void)
                     IniCalentamientoPizzamaster(93);
             }
             else
-            {      
+            {
+                SetLED(LED_CALENTAMIENTO);
                 if (TemperaturaHorno>TEMPERATURA_CONSIGNA_PIZZAMASTER)
                     StopCalentamientoPizzamaster(85);
             }
@@ -3499,11 +3498,11 @@ void ControlTemperaturaPizzamasterX(void)
                 //En estabilización
                 if (!TimerCalentamientoPizzamasterON  && f_PrimerCorte && (LvlAtenuacion1erPico >= LVL_ATENUACION))
                     StopCalentamientoPizzamaster(85);
+                
+                if (f_PrimerCorte)                  //Funcionamiento normal del Pictograma de calentamiento
+                    SetLED(LED_CALENTAMIENTO);
             }
         }
-        
-
-        
     }
     
     //Detección apertura y cierre de la puerta
