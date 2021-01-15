@@ -352,10 +352,8 @@ uint8_t f_CierrePuertePizzamaster;
 uint8_t f_PauseBloqueoPuerta;
 uint8_t f_PauseBloqueoPuertaPrev;
 
-const int8_t Atenuacion1erPico[] = {14, 2, 0};
+const int8_t Atenuacion1erPico[] = {14, 5, 0};
 uint8_t LvlAtenuacion1erPico = 0;
-uint8_t Hon = 0;
-uint8_t Hoff = 0;
 
 #define LVL_ATENUACION          2
 #define TIMEOUT_LUZ_COCINADO    60
@@ -2665,7 +2663,11 @@ if(EstadoReloj!=NuevoEstadoReloj)
         case 1://35:00 Countdown               //G+S   //Pic Heat
             if(f_DisplayIntermitente1s)
                 SetLED(LED_CALENTAMIENTO);
+#ifdef COMPILAR_PZZMTEST
+            DisplayTempHyPT1000();
+#else            
             DisplayPizzamasterCountdown();
+#endif
             
             if (!TimerPizzamaster)
             {
@@ -2691,6 +2693,9 @@ if(EstadoReloj!=NuevoEstadoReloj)
             break; 
             
         case 3://340°C Fixed (2h limit)        //G+S   //Pic Heat            
+#ifdef COMPILAR_PZZMTEST
+            DisplayTempHyPT1000();
+#else
             if (f_Aviso)
                 DisplayAvisador();
             else
@@ -2707,6 +2712,8 @@ if(EstadoReloj!=NuevoEstadoReloj)
                 if(f_DisplayIntermitente500ms)
                     SetLED(LED_AVISADOR);
             }
+#endif            
+
             
             if (!TimerPizzamaster)
             {
@@ -3337,8 +3344,6 @@ void ResetControlPizzamasterX(void)
     DisplayContadorPizzamaster = 0;
     //TimerAtenuarPrimerPico = 0;
     LvlAtenuacion1erPico = 0;
-    Hon = 0;
-    Hoff = 0;
     
     ResetProgramacionX();   //TODO: Rev. Puede no ser necesario
     NuevoEstadoReloj=EstadoReloj_NORMAL;
@@ -3391,6 +3396,28 @@ void DisplayPizzamasterCountdown(void)
     DisplayHHMM(TimerPizzamaster, 0);
 }
 
+void DisplayTempHyPT1000(void)
+{
+//Para visualizar temperatura PT1000 y  Compensada (centro horno)            
+    if(f_DisplayIntermitente1s)
+    {
+        int2BCD(TemperaturaHorno);
+        DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_h);
+        DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS, centenas);                
+        DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,  decenas);
+        DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES, unidades);
+        
+    }
+    else
+    {
+        int2BCD(TemperaturaPT1000);
+        DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_P);
+        DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS, centenas);                
+        DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,  decenas);
+        DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES, unidades);
+    }
+}
+
 void DisplayPizzamasterStop(void)
 {
         DisplayDigito7Segmentos(DISPLAY_MILES,      CARACTER_S);
@@ -3427,8 +3454,6 @@ void DisplayAvisador(void)
 void StopCalentamientoPizzamaster(uint8_t time)
 {
 	f_Calentando=0;   // Activa el periodo de OFF en la histeresis
-    Hon=0;
-    Hoff=0;
     TimerCalentamientoPizzamasterON=0;
     TimerCalentamientoPizzamasterOFF=85;//60;
     
@@ -3437,8 +3462,6 @@ void StopCalentamientoPizzamaster(uint8_t time)
 void IniCalentamientoPizzamaster(uint8_t time)
 {
     f_Calentando=1;
-    Hoff=0;
-    Hon=0;
     TimerCalentamientoPizzamasterOFF=0;
     if (f_PrimerCorte && (LvlAtenuacion1erPico >= LVL_ATENUACION)/*!TimerAtenuarPrimerPico*/)
         TimerCalentamientoPizzamasterON=90;//60;
@@ -3461,13 +3484,13 @@ void ControlTemperaturaPizzamasterX(void)
             if (f_Calentando==0)
             {
                 if (TemperaturaHorno<=TEMPERATURA_CONSIGNA_PIZZAMASTER)
-                    IniCalentamientoPizzamaster(93);
+                    IniCalentamientoPizzamaster(30);
             }
             else
             {
                 SetLED(LED_CALENTAMIENTO);
                 if (TemperaturaHorno>TEMPERATURA_CONSIGNA_PIZZAMASTER)
-                    StopCalentamientoPizzamaster(85);
+                    StopCalentamientoPizzamaster(30);
             }
             
             if (TimerEstabilizacionPizzamaster == 1)
@@ -3480,18 +3503,16 @@ void ControlTemperaturaPizzamasterX(void)
         {        
             if (f_Calentando==0)
             {
-                if (!TimerCalentamientoPizzamasterOFF || ((TemperaturaHorno<(TEMPERATURA_CONSIGNA_PIZZAMASTER-Hoff)) && (LvlAtenuacion1erPico >= LVL_ATENUACION)) || !f_PrimerCorte)
+                if (!TimerCalentamientoPizzamasterOFF && (TemperaturaHorno<(TEMPERATURA_CONSIGNA_PIZZAMASTER+3)) || !f_PrimerCorte)
                 {
-                    if (LvlAtenuacion1erPico < LVL_ATENUACION)
-                    {                        
-                        IniCalentamientoPizzamaster(70);
-                    }
-                    else
-                    {
-                        IniCalentamientoPizzamaster(93);
-                        if(!TimerCalentamientoPizzamasterOFF)
-                            Hoff = 1;
-                    }
+//                    if (LvlAtenuacion1erPico < LVL_ATENUACION)
+//                    {                        
+//                        IniCalentamientoPizzamaster(70);
+//                    }
+//                    else
+//                    {
+                        IniCalentamientoPizzamaster(30);
+//                    }
                 }
             }
             else
@@ -3503,18 +3524,16 @@ void ControlTemperaturaPizzamasterX(void)
                     if (LvlAtenuacion1erPico < LVL_ATENUACION)
                     {
                         LvlAtenuacion1erPico++;
-                        StopCalentamientoPizzamaster(60);
+                        StopCalentamientoPizzamaster(45);
                     }
                     else
-                        StopCalentamientoPizzamaster(85);
+                        StopCalentamientoPizzamaster(30);
                 }
                 
                 //En estabilización
-                if ((!TimerCalentamientoPizzamasterON || (TemperaturaHorno>(TEMPERATURA_CONSIGNA_PIZZAMASTER+Hon)))  && f_PrimerCorte && (LvlAtenuacion1erPico >= LVL_ATENUACION))
+                if ((!TimerCalentamientoPizzamasterON && (TemperaturaHorno>(TEMPERATURA_CONSIGNA_PIZZAMASTER-3)))  && f_PrimerCorte && (LvlAtenuacion1erPico >= LVL_ATENUACION))
                 {                    
-                    StopCalentamientoPizzamaster(85);
-                    if (!TimerCalentamientoPizzamasterON)
-                        Hon = 1;
+                    StopCalentamientoPizzamaster(30);
                 }                        
                 
                 if (f_PrimerCorte)                  //Funcionamiento normal del Pictograma de calentamiento

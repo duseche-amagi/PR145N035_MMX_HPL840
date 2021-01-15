@@ -145,7 +145,7 @@ extern uint8_t EstadoEntradas;
 #endif
     
 #ifdef COMPILAR_PIZZAMASTER
-    #define TEMPERATURA_CONSIGNA_PIZZAMASTER        335//340
+    #define TEMPERATURA_CONSIGNA_PIZZAMASTER        338//340
 
     void LampX(uint8_t Teclado);
     extern void ResetLampX(void);
@@ -153,6 +153,7 @@ extern uint8_t EstadoEntradas;
     extern void ResetControlPizzamasterX(void);
     void DisplayPizzamasterTemp(uint8_t blink);
     void DisplayPizzamasterCountdown(void);
+    void DisplayTempHyPT1000(void);
     void DisplayPizzamasterStop(void);
     void DisplayAvisador(void);
     void StopPizzamasterCocinado(void);
