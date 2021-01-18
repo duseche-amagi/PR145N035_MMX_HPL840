@@ -352,7 +352,7 @@ uint8_t f_CierrePuertePizzamaster;
 uint8_t f_PauseBloqueoPuerta;
 uint8_t f_PauseBloqueoPuertaPrev;
 
-const int8_t Atenuacion1erPico[] = {14, 5, 0};
+const int8_t Atenuacion1erPico[] = {18, 8, 0};
 uint8_t LvlAtenuacion1erPico = 0;
 
 #define LVL_ATENUACION          2
@@ -3483,7 +3483,7 @@ void ControlTemperaturaPizzamasterX(void)
         {
             if (f_Calentando==0)
             {
-                if (TemperaturaHorno<=TEMPERATURA_CONSIGNA_PIZZAMASTER)
+                if (TemperaturaHorno<=(TEMPERATURA_CONSIGNA_PIZZAMASTER-18))
                     IniCalentamientoPizzamaster(30);
             }
             else
@@ -3503,7 +3503,7 @@ void ControlTemperaturaPizzamasterX(void)
         {        
             if (f_Calentando==0)
             {
-                if (!TimerCalentamientoPizzamasterOFF && (TemperaturaHorno<(TEMPERATURA_CONSIGNA_PIZZAMASTER+3)) || !f_PrimerCorte)
+                if (!TimerCalentamientoPizzamasterOFF && (TemperaturaHorno<(TEMPERATURA_CONSIGNA_PIZZAMASTER+6)) || !f_PrimerCorte)
                 {
 //                    if (LvlAtenuacion1erPico < LVL_ATENUACION)
 //                    {                        
@@ -3531,7 +3531,7 @@ void ControlTemperaturaPizzamasterX(void)
                 }
                 
                 //En estabilización
-                if ((!TimerCalentamientoPizzamasterON && (TemperaturaHorno>(TEMPERATURA_CONSIGNA_PIZZAMASTER-3)))  && f_PrimerCorte && (LvlAtenuacion1erPico >= LVL_ATENUACION))
+                if ((!TimerCalentamientoPizzamasterON && (TemperaturaHorno>(TEMPERATURA_CONSIGNA_PIZZAMASTER-6)))  && f_PrimerCorte && (LvlAtenuacion1erPico >= LVL_ATENUACION))
                 {                    
                     StopCalentamientoPizzamaster(30);
                 }                        
