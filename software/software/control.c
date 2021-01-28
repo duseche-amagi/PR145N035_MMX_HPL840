@@ -336,7 +336,7 @@ uint16_t TimerAlarmPizzamaster;
 //uint16_t TimerAtenuarPrimerPico;
 uint8_t TimerCalentamientoPizzamasterON;
 uint8_t TimerCalentamientoPizzamasterOFF;
-uint16_t TimerEstabilizacionPizzamaster;
+//uint16_t TimerEstabilizacionPizzamaster;
 uint16_t DisplayContadorPizzamaster;
 uint8_t TimerRetardoLamp;
 uint32_t TimerLampara;
@@ -352,10 +352,14 @@ uint8_t f_CierrePuertePizzamaster;
 uint8_t f_PauseBloqueoPuerta;
 uint8_t f_PauseBloqueoPuertaPrev;
 
-const int8_t Atenuacion1erPico[] = {18, 8, 0};
+const int8_t Atenuacion1erPico[] = {20, 10, 5, 0};
 uint8_t LvlAtenuacion1erPico = 0;
 
-#define LVL_ATENUACION          2
+int16_t TemperaturaHornoInerciaPM;
+int16_t InerciaCalentamientoPM;
+uint8_t TimerInerciaPM;
+
+#define LVL_ATENUACION          3
 #define TIMEOUT_LUZ_COCINADO    60
 #define TIMEOUT_LUZ_COC_PM      45//Cambio de 30 a 45 en V 10 
 #define TIMEOUT_LUZ_PUERTA      15
@@ -3322,11 +3326,19 @@ void Control1sPizzamasterX(void)
     if (TimerAlarmPizzamaster)                  TimerAlarmPizzamaster--;    
     if (TimerCalentamientoPizzamasterON)        TimerCalentamientoPizzamasterON--;
     if (TimerCalentamientoPizzamasterOFF)       TimerCalentamientoPizzamasterOFF--;
-    if (TimerEstabilizacionPizzamaster)         TimerEstabilizacionPizzamaster--;
+    //if (TimerEstabilizacionPizzamaster)         TimerEstabilizacionPizzamaster--;
     //if (TimerAtenuarPrimerPico && f_PrimerCorte)TimerAtenuarPrimerPico--;
     
     if (f_PizzamasterON && (PasosPizzamaster == 3))
         DisplayContadorPizzamaster++;
+    
+    
+    if(++TimerInerciaPM >= 10)
+    {
+        TimerInerciaPM = 0;
+        InerciaCalentamientoPM      = TemperaturaHorno - TemperaturaHornoInerciaPM;
+        TemperaturaHornoInerciaPM   = TemperaturaHorno;
+    }
 }
 
 void ResetControlPizzamasterX(void)
@@ -3340,10 +3352,13 @@ void ResetControlPizzamasterX(void)
     f_ReleRefrigeracionON = 0;
     TimerCalentamientoPizzamasterON = 0;
     TimerCalentamientoPizzamasterOFF = 0;
-    TimerEstabilizacionPizzamaster = 0;
+    //TimerEstabilizacionPizzamaster = 0;
     DisplayContadorPizzamaster = 0;
     //TimerAtenuarPrimerPico = 0;
     LvlAtenuacion1erPico = 0;
+    TemperaturaHornoInerciaPM = TemperaturaHorno;
+    TimerInerciaPM = 0;
+    InerciaCalentamientoPM = 0;
     
     ResetProgramacionX();   //TODO: Rev. Puede no ser necesario
     NuevoEstadoReloj=EstadoReloj_NORMAL;
@@ -3474,72 +3489,73 @@ void ControlTemperaturaPizzamasterX(void)
         if (!f_PuertaCerrada && f_PrimerCorte && (LvlAtenuacion1erPico >= LVL_ATENUACION)/*!TimerAtenuarPrimerPico*/)
         {
             //f_PrimerCorte = 0;
-            TimerEstabilizacionPizzamaster = 360;
-            TimerCalentamientoPizzamasterON = 0;
+            //TimerEstabilizacionPizzamaster = 360;
+            TimerCalentamientoPizzamasterON = 30;
             TimerCalentamientoPizzamasterOFF = 0;
+            LvlAtenuacion1erPico = 0;
         }
         
-        if (TimerEstabilizacionPizzamaster/* && f_PrimerCorte*/ && (LvlAtenuacion1erPico >= LVL_ATENUACION)/*!TimerAtenuarPrimerPico*/ )    //Al abrir y cerrar puerta se activa control por temperatura para estabilizarla antes de seguir por control de tiempo. Se ignora al inico del proceso
+//        if (TimerEstabilizacionPizzamaster/* && f_PrimerCorte*/ && (LvlAtenuacion1erPico >= LVL_ATENUACION)/*!TimerAtenuarPrimerPico*/ )    //Al abrir y cerrar puerta se activa control por temperatura para estabilizarla antes de seguir por control de tiempo. Se ignora al inico del proceso
+//        {
+//            if (f_Calentando==0)
+//            {
+//                if (TemperaturaHorno<=(TEMPERATURA_CONSIGNA_PIZZAMASTER-18))
+//                    IniCalentamientoPizzamaster(30);
+//            }
+//            else
+//            {
+//                SetLED(LED_CALENTAMIENTO);
+//                if (TemperaturaHorno>TEMPERATURA_CONSIGNA_PIZZAMASTER)
+//                    StopCalentamientoPizzamaster(30);
+//            }
+//            
+//            if (TimerEstabilizacionPizzamaster == 1)
+//            {
+//                TimerCalentamientoPizzamasterON = 0;
+//                TimerCalentamientoPizzamasterOFF = 0;
+//            }
+//        }
+//        else
+//        {        
+        if (f_Calentando==0)
         {
-            if (f_Calentando==0)
+            if (!TimerCalentamientoPizzamasterOFF && (TemperaturaHorno<(TEMPERATURA_CONSIGNA_PIZZAMASTER+2)) || !f_PrimerCorte)
             {
-                if (TemperaturaHorno<=(TEMPERATURA_CONSIGNA_PIZZAMASTER-18))
+                    if (LvlAtenuacion1erPico < LVL_ATENUACION)
+                    {                        
+                        IniCalentamientoPizzamaster(70);
+                    }
+                    else
+                    {
                     IniCalentamientoPizzamaster(30);
-            }
-            else
-            {
-                SetLED(LED_CALENTAMIENTO);
-                if (TemperaturaHorno>TEMPERATURA_CONSIGNA_PIZZAMASTER)
-                    StopCalentamientoPizzamaster(30);
-            }
-            
-            if (TimerEstabilizacionPizzamaster == 1)
-            {
-                TimerCalentamientoPizzamasterON = 0;
-                TimerCalentamientoPizzamasterOFF = 0;
+                    }
             }
         }
         else
-        {        
-            if (f_Calentando==0)
+        {
+            //Precalentamiento
+            if( (!f_PrimerCorte || (LvlAtenuacion1erPico < LVL_ATENUACION)) && (TemperaturaHorno>=(TEMPERATURA_CONSIGNA_PIZZAMASTER - Atenuacion1erPico[LvlAtenuacion1erPico])) )
             {
-                if (!TimerCalentamientoPizzamasterOFF && (TemperaturaHorno<(TEMPERATURA_CONSIGNA_PIZZAMASTER+6)) || !f_PrimerCorte)
+                f_PrimerCorte=1;
+                if (LvlAtenuacion1erPico < LVL_ATENUACION)
                 {
-//                    if (LvlAtenuacion1erPico < LVL_ATENUACION)
-//                    {                        
-//                        IniCalentamientoPizzamaster(70);
-//                    }
-//                    else
-//                    {
-                        IniCalentamientoPizzamaster(30);
-//                    }
+                    LvlAtenuacion1erPico++;
+                    StopCalentamientoPizzamaster(45);
                 }
-            }
-            else
-            {
-                //Precalentamiento
-                if( (!f_PrimerCorte || (LvlAtenuacion1erPico < LVL_ATENUACION)) && (TemperaturaHorno>=(TEMPERATURA_CONSIGNA_PIZZAMASTER - Atenuacion1erPico[LvlAtenuacion1erPico])) )
-                {
-                    f_PrimerCorte=1;
-                    if (LvlAtenuacion1erPico < LVL_ATENUACION)
-                    {
-                        LvlAtenuacion1erPico++;
-                        StopCalentamientoPizzamaster(45);
-                    }
-                    else
-                        StopCalentamientoPizzamaster(30);
-                }
-                
-                //En estabilización
-                if ((!TimerCalentamientoPizzamasterON && (TemperaturaHorno>(TEMPERATURA_CONSIGNA_PIZZAMASTER-6)))  && f_PrimerCorte && (LvlAtenuacion1erPico >= LVL_ATENUACION))
-                {                    
+                else
                     StopCalentamientoPizzamaster(30);
-                }                        
-                
-                if (f_PrimerCorte)                  //Funcionamiento normal del Pictograma de calentamiento
-                    SetLED(LED_CALENTAMIENTO);
             }
+            
+            //En estabilización
+            if ((!TimerCalentamientoPizzamasterON && (TemperaturaHorno>(TEMPERATURA_CONSIGNA_PIZZAMASTER-InerciaCalentamientoPM)))  && f_PrimerCorte && (LvlAtenuacion1erPico >= LVL_ATENUACION))
+            {                    
+                StopCalentamientoPizzamaster(30);
+            }                        
+            
+            if (f_PrimerCorte)                  //Funcionamiento normal del Pictograma de calentamiento
+                SetLED(LED_CALENTAMIENTO);
         }
+        //}
     }
     
     //Detección apertura y cierre de la puerta
