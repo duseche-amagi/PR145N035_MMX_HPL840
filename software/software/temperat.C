@@ -118,17 +118,9 @@ int16_t HistoriaTemperaturaHorno[NUMERO_MEDIDAS_HORNO];
 	const uint8_t	Temperatura_EstaticoHK			[]={100,108,117,125,133,142,150,158,167,175,183,192,200};
 	const uint8_t	Compensacion_EstaticoHK			[]={17,18,19,20,21,22,23,24,25,26,27,28,29,30};
 #ifdef COMPILAR_PIZZAMASTER   
-//    const uint16_t	Temperatura_GrillSolera         []={ 60, 63, 66, 70, 73, 76, 80, 83, 86, 90, 93, 96, 99,103,106,109,113,116,119,123,126,129,133,136,139,143,152,161,170,179,188,197,206,215,224,233,242};
-//    const uint8_t	Compensacion_GrillSolera        []={  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39}; 
-
-//Vx.02    
-//    const uint16_t	Temperatura_GrillSoleraPM   []={ 60, 63, 66, 69, 73, 76, 79, 83, 86, 89, 93, 96, 99,102,106,109,112,116,119,122,126,129,148,168,188,208,228,248,268,288,308,327,347};
-//    const uint8_t	Compensacion_GrillSoleraPM      []={  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35};
-
-//Vx.03    
-//    const uint16_t  Temperatura_GrillSoleraPM       []={ 60, 63, 66, 69, 73, 76, 79, 83, 86, 89, 93, 96, 99,102,106,109,112,116,119,122,126,129,137,146,155,164,173,182,191,200,209,217,226,235,244,253,262,271,280,289,298,306,315,324,333,342,351,360,369};
-//    const uint8_t   Compensacion_GrillSoleraPM      []={  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51};    
-   
+	const uint8_t	Temperatura_ECO_H600            []={115,135,138,141,144,147};
+	const int8_t	Compensacion_ECO_H600           []={ 20, 20, 21, 22, 23, 24, 25};
+    
     const uint16_t  Temperatura_GrillSoleraPM       []={ 60, 63, 66, 69, 73, 76, 79, 83, 86, 89, 93, 96, 99,102,106,109,112,116,119,122,126,129,141,153,166,178,191,203,216,228,240,253,265,278,290,303,315,327,340,352,365};
     const uint8_t   Compensacion_GrillSoleraPM      []={  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43};    
     
@@ -190,7 +182,7 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
         case SABBAT_DEFROST_O_CHEF_H600:
 #endif        
         
-#if (!defined(COMPILAR_HLB820)&&!defined(COMPILAR_SINTURBO))
+#if (!defined(COMPILAR_HLB820)&&!defined(COMPILAR_SINTURBO)&&!defined(COMPILAR_PIZZAMASTER))
 		case ECO1_H600:
 		case ECO2_H600:
 #endif
@@ -200,7 +192,7 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 			while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_TurboH600[c-1]));
 			TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;
 		break;
-#if (defined(COMPILAR_HLB820)||defined(COMPILAR_SINTURBO))
+#if (defined(COMPILAR_HLB820)||defined(COMPILAR_SINTURBO)||defined(COMPILAR_PIZZAMASTER))
 		case ECO1_H600:
 		case ECO2_H600:
 			c=sizeof(Compensacion_ECO_H600);
