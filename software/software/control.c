@@ -1046,6 +1046,12 @@ void ControlX(void)
             {
                 ResetControlPizzamasterX();
             }
+            else
+                if ((EstadoEntradas != NuevoEstadoEntradas) && (EstadoEntradas == PIZZAMASTER))
+                    f_PizzamasterPreInicio = 0;
+
+                    
+            
 #endif             
 			//hay que apagar el pitido para que el mando haga caso
 			if(!f_FinProgramacionDuracion && !f_FinProgramacionFin)
@@ -2751,7 +2757,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
             }
             
             if (TemperaturaHorno<90)
-            {                
+            {
                 ResetControlPizzamasterX();
             }
             
