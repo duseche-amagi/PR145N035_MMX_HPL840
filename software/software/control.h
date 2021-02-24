@@ -17,7 +17,9 @@ extern _Bool f_Hydro_OFF;
 extern _Bool f_ECO_OFF;
 extern _Bool f_FinHydroClean;
 extern uint16_t TimerRefrigeracion;
+extern uint16_t TimerForzarDesbloqueoPuerta;
 extern uint8_t EstadoEntradas;
+extern uint8_t NuevoEstadoEntradas;
 
 
 

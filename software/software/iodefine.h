@@ -155,26 +155,3 @@
 #define ENTRADA_SELECCION_CAVIDAD	GPIO_ReadInputPin(GPIOB,GPIO_PIN_5) 
 
 #define TERMICO	DOOR
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

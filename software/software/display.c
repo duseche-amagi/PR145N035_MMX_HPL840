@@ -339,6 +339,16 @@ void DisplayAviso(uint16_t tiempo)
 	}
 }
 
+void Display_Espera()
+{
+    SetLED(DISPLAY_MILES_G);
+    SetLED(DISPLAY_CENTENAS_G);
+    SetLED(DISPLAY_DECENAS_G);
+    SetLED(DISPLAY_UNIDADES_G);
+    SetLED(LED_dp1);
+    SetLED(LED_dp2);
+}
+
 void Display_HMM_Piro(uint16_t segundospiro) 
 {
 	uint8_t c;
