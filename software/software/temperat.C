@@ -120,14 +120,15 @@ int16_t HistoriaTemperaturaHorno[NUMERO_MEDIDAS_HORNO];
 		
 	const uint8_t	Temperatura_EstaticoHK			[]={100,108,117,125,133,142,150,158,167,175,183,192,200};
 	const uint8_t	Compensacion_EstaticoHK			[]={17,18,19,20,21,22,23,24,25,26,27,28,29,30};
-#ifdef COMPILAR_PIZZAMASTER
+
 	//V0.17
 //    const uint8_t	Temperatura_ECO_H600            []={  0};
 //	const int8_t	Compensacion_ECO_H600           []={  7,  7};
     
 	const uint8_t	Temperatura_ECO_H600            []={  0};
-	const int8_t	Compensacion_ECO_H600           []={  12,  12};    
+	const int8_t	Compensacion_ECO_H600           []={  12,  12};
     
+#ifdef COMPILAR_PIZZAMASTER    
     const uint16_t  Temperatura_GrillSoleraPM       []={ 60, 63, 66, 69, 73, 76, 79, 83, 86, 89, 93, 96, 99,102,106,109,112,116,119,122,126,129,141,153,166,178,191,203,216,228,240,253,265,278,290,303,315,327,340,352,365};
     const uint8_t   Compensacion_GrillSoleraPM      []={  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43};    
     
@@ -189,17 +190,17 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
         case SABBAT_DEFROST_O_CHEF_H600:
 #endif        
         
-#if (!defined(COMPILAR_HLB820)&&!defined(COMPILAR_SINTURBO)&&!defined(COMPILAR_PIZZAMASTER))
-		case ECO1_H600:
-		case ECO2_H600:
-#endif
+//#if (!defined(COMPILAR_HLB820)&&!defined(COMPILAR_SINTURBO)&&!defined(COMPILAR_PIZZAMASTER))
+//		case ECO1_H600:
+//		case ECO2_H600:
+//#endif
 		//case PIRO_H600:
 			c=sizeof(Compensacion_TurboH600);
 			do compensacion=Compensacion_TurboH600[--c];
 			while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_TurboH600[c-1]));
 			TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;
 		break;
-#if (defined(COMPILAR_HLB820)||defined(COMPILAR_SINTURBO)||defined(COMPILAR_PIZZAMASTER))
+//#if (defined(COMPILAR_HLB820)||defined(COMPILAR_SINTURBO)||defined(COMPILAR_PIZZAMASTER))
 		case ECO1_H600:
 		case ECO2_H600:
 			c=sizeof(Compensacion_ECO_H600);
@@ -207,7 +208,7 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 			while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_ECO_H600[c-1]));
 			TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;
 		break;
-#endif
+//#endif
 		case PIRO_H600:
 			c=sizeof(Compensacion_PiroH600);
 			do compensacion=Compensacion_PiroH600[--c];
