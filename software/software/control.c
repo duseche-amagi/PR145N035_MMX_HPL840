@@ -157,27 +157,15 @@ uint8_t TimerPuertaCerradaReset;
 	uint8_t EstadoPirolisis;
 	uint16_t TimerPirolisis;
 	uint8_t ProgramaPiro;
-//BL	uint8_t TimerBloqueoPuertaON;
-//BL	uint8_t TimerBloqueoPuertaOFF;
-//BL	uint16_t TimeOutBloqueoPuerta;
-	uint16_t TimerVisualizacionPirolisis;		
-//BL	uint16_t TimerDesbloqueoPuerta=0;
+	uint16_t TimerVisualizacionPirolisis;
 	_Bool f_PirolisisON;
 	_Bool f_FinPirolisis;
-//BL	uint8_t ReintentosBloqueo;
-//BL	uint8_t TimerEsperaRepeticionBloqueo;
-//BL	uint8_t BloqueoPuerta;
-//BL	_Bool f_PuertaBloqueada;
 //	uint16_t RetardoDesconexionCalentamiento;
 //#ifdef COMPILAR_HLB820 
 #if (defined(COMPILAR_HLB820) || defined(COMPILAR_SINTURBO))
 	uint16_t TemperaturaPromedioHorno=0;
 #endif
 	uint8_t NumeroSumasTemperatura=0;
-//BL	#define BLOQUEAR_PUERTA 	BloqueoPuerta=1
-//BL	#define DESBLOQUEAR_PUERTA 	BloqueoPuerta=2
-//BL	_Bool f_DesbloqueoPuertaReset;
-//BL	_Bool f_ErrorBloqueoPuerta;
 	_Bool f_RefrigeracionPiroON;
 //_Bool f_NuevaTemperaturaSuperior;
 //_Bool f_NuevaTemperaturaInferior;
@@ -555,17 +543,11 @@ void ResetControlX(void)
 #ifdef COMPILAR_PIROLISIS
 	//PIRO
 	ResetPiro();
-//BL	TimeOutBloqueoPuerta=0;
-//BL	ReintentosBloqueo=0;
-//BL	TimerEsperaRepeticionBloqueo=0;
 	TimerEsperaLecturaTemperatura=(7000/BASE_TIEMPOS);
-//BL	f_DesbloqueoPuertaReset=1;
 	//f_NuevaTemperaturaConsigna=1;
-//BL	f_ErrorBloqueoPuerta=0;
 	f_RefrigeracionPiroON=0;
 	f_CambioFuncion=1;
 	f_IncrementoTemperaturaCO2=0;
-//BL	f_EsperaPasoPorOFF=1;
     TiempoConmutacion=0;
     
     TimerForzarDesbloqueoPuerta = TIEMPO_DESBLOQUEAR_PUERTA;
@@ -579,8 +561,6 @@ void ResetControlX(void)
     f_LamparaPuerta = 0;
     f_LamparaPermanente = 0;
     TimerLampara = 0;
-//BL PZ    f_PauseBloqueoPuerta = 0;
-//BL PZ    f_PauseBloqueoPuertaPrev = 0;
     TimerMaxTemp = 60000/BASE_TIEMPOS;
 #endif
 #ifdef COMPILAR_SABBAT
@@ -619,21 +599,6 @@ void ResetPinesUART(void)
 	f_EnComprobador=0;
 	GPIO_Init(GPIOD,GPIO_PIN_5,GPIO_MODE_IN_PU_NO_IT);
 }
-
-//BL #ifdef COMPILAR_PIROLISIS
-//BL 	void ResetDesbloqueoPuerta(void)
-//BL 	{
-//BL 		BloqueoPuerta=0;
-//BL 		RELE_BLOQUEO_PUERTA_OFF;
-//BL 		f_PausaTouchBloqueo=0;
-//BL 		f_PuertaBloqueada=0;
-//BL 		TimerEsperaRepeticionBloqueo=0;
-//BL 		NuevoEstadoReloj=EstadoReloj_RESET;
-//BL 		TimerRefrigeracion=0;
-//BL 		TimeOutBloqueoPuerta=0;
-//BL 	    if((NuevoEstadoEntradas==HORNO_OFF_HK)||(NuevoEstadoEntradas==HORNO_OFF_H600)){f_EsperaPasoPorOFF=0;}
-//BL 	}
-//BL #endif
 
 void ControlX(void)
 {
@@ -692,81 +657,9 @@ void ControlX(void)
 #endif
    
     
-#ifdef COMPILAR_PIROLISIS
-////////////// BLOQUEO DE LA PUERTA ////////////////
+#ifdef COMPILAR_PIROLISIS     
+
 #ifdef COMPILAR_PIZZAMASTER
-    //Forzar Pausa al bloqueo de la puerta si se ha cambiado el encoder de posición
-//BL PZ    if(NuevoEstadoEntradas != HORNO_OFF_H600 && NuevoEstadoEntradas != PIRO_H600)
-//BL PZ    {
-//BL PZ        f_PauseBloqueoPuerta = 1;
-//BL PZ        if (f_PauseBloqueoPuerta != f_PauseBloqueoPuertaPrev)
-//BL PZ        {            
-//BL PZ            f_PauseBloqueoPuertaPrev = 1;
-//BL PZ            RELE_BLOQUEO_PUERTA_OFF;
-//BL PZ        }
-//BL PZ    }
-//BL PZ    else
-//BL PZ    {        
-//BL PZ        f_PauseBloqueoPuerta = 0;
-//BL PZ        if (f_PauseBloqueoPuerta != f_PauseBloqueoPuertaPrev)
-//BL PZ        {
-//BL PZ            f_PauseBloqueoPuertaPrev = 0;
-//BL PZ            if (((EstadoReloj == EstadoReloj_ESPERA_DESBLOQUEO) && !f_ErrorBloqueoPuerta && f_DesbloqueoPuertaReset) ||
-//BL PZ                ((EstadoReloj == EstadoReloj_PIROLISIS) && (EstadoPirolisis == EstadoPirolisis_ESPERA_DESBLOQUEO) && (f_PuertaBloqueada)) )
-//BL PZ                RELE_BLOQUEO_PUERTA_ON;
-//BL PZ        }
-//BL PZ    }
-//BL PZ   
-//BL PZ    
-//BL PZ    if (!f_PauseBloqueoPuerta)
-//BL PZ    {
-#endif         
-//BL        if(TimerEsperaRepeticionBloqueo)
-//BL        {
-//BL            TimerEsperaRepeticionBloqueo--;
-//BL        }
-//BL        else if(BloqueoPuerta==1)//bloquear la puerta
-//BL        {
-//BL            RELE_BLOQUEO_PUERTA_ON;
-//BL            f_PausaTouchBloqueo=1;	
-//BL            if(f_PuertaCerrada)
-//BL            {
-//BL                if(--TimerBloqueoPuertaON==0){BloqueoPuerta=0;RELE_BLOQUEO_PUERTA_OFF;f_PausaTouchBloqueo=0;f_PuertaBloqueada=1;}
-//BL            }
-//BL            if(++TimeOutBloqueoPuerta>(10000/BASE_TIEMPOS)&&(++ReintentosBloqueo<3))
-//BL            {
-//BL                TimerEsperaRepeticionBloqueo=(5000/BASE_TIEMPOS);
-//BL                TimeOutBloqueoPuerta=0;
-//BL                RELE_BLOQUEO_PUERTA_OFF;
-//BL                f_PausaTouchBloqueo=0;
-//BL            }
-//BL            else if(ReintentosBloqueo>2)
-//BL            {
-//BL                BloqueoPuerta=0;RELE_BLOQUEO_PUERTA_OFF;f_PausaTouchBloqueo=0;
-//BL                f_ErrorBloqueoPuerta=1;
-//BL                IniBeepAviso();
-//BL            }
-//BL        }
-//BL        else if(BloqueoPuerta==2)//desbloquear la puerta
-//BL        {
-//BL            RELE_BLOQUEO_PUERTA_ON;
-//BL            f_PausaTouchBloqueo=1;	
-//BL            if(!f_PuertaCerrada)
-//BL            {
-//BL                if(--TimerBloqueoPuertaOFF==0){BloqueoPuerta=0;RELE_BLOQUEO_PUERTA_OFF;f_PausaTouchBloqueo=0;f_PuertaBloqueada=0;}
-//BL            }
-//BL            if(++TimeOutBloqueoPuerta>(10000/BASE_TIEMPOS)){BloqueoPuerta=0;RELE_BLOQUEO_PUERTA_OFF;f_PausaTouchBloqueo=0;}
-//BL        }
-//BL        else
-//BL        {
-//BL            TimerBloqueoPuertaOFF=(1500/BASE_TIEMPOS);
-//BL                    TimerBloqueoPuertaON=(600/BASE_TIEMPOS);
-//BL            TimeOutBloqueoPuerta=0;
-//BL            ReintentosBloqueo=0;
-//BL            TimerEsperaRepeticionBloqueo=0;
-//BL        }
-#ifdef COMPILAR_PIZZAMASTER        
-//BL PZ    }    
 
     if(FuncionCocinado == PIZZAMASTER)
         TemperaturaConsignaHorno = TEMPERATURA_CONSIGNA_PIZZAMASTER;
@@ -1021,13 +914,7 @@ void ControlX(void)
 		}
 		if(f_ShowRoom)
 			TimerMuestraDemo=60;
-//BL #ifdef COMPILAR_PIROLISIS                
-//BL 		if(f_ErrorBloqueoPuerta)
-//BL 		{
-//BL 			f_ErrorBloqueoPuerta=0;
-//BL 			FinBeepAviso();
-//BL 		}
-//BL #endif
+
 #ifdef COMPILAR_PIROLISIS             
 		if(BloqueoPuerta.Error)
 		{
@@ -1454,10 +1341,11 @@ if(EstadoReloj!=NuevoEstadoReloj)
 	else
 		TimerTermicoOFF=0;
 #endif
-    
 
-    
-	switch(EstadoReloj)
+	static uint16_t PausaControl=1100/BASE_TIEMPOS;
+	if (PausaControl)
+		PausaControl--;
+    else switch(EstadoReloj)
 	{
 //////////////////////////////////////////////////////////////////////////////////////////////////////
 		//RESET:En este estado con el reloj se pueden hacer 4 cosas
@@ -1471,31 +1359,6 @@ if(EstadoReloj!=NuevoEstadoReloj)
 				NuevoEstadoReloj=EstadoReloj_RESET;        
 #endif
 		case EstadoReloj_RESET:
-//BL #ifdef COMPILAR_PIROLISIS
-//BL 			if(f_PuertaCerrada && f_EsperaPasoPorOFF)//lo primero de todo miramos si la puerta está bloqueada. Podemos tener señal de puerta bloqueada si se ha bloqueado
-//BL             // la puerta de verdad o si hay una funcion que no sea OFF ni Piro seleccionada
-//BL 			{
-//BL 				//Se va a desbloquear la puerta si el mando está en modo OFF o Pirolisis
-//BL 				if((NuevoEstadoEntradas==HORNO_OFF_HK)||(NuevoEstadoEntradas==HORNO_OFF_H600)||(NuevoEstadoEntradas==PIRO_HK)||(NuevoEstadoEntradas==PIRO_H600))//horno apagado o pirolisis
-//BL 				{
-//BL 					if(TimerPuertaCerradaReset<(200/BASE_TIEMPOS)){TimerPuertaCerradaReset++;}
-//BL 					else
-//BL 					{
-//BL 						NuevoEstadoReloj=EstadoReloj_ESPERA_DESBLOQUEO;
-//BL 						break;
-//BL 					}
-//BL 				}
-//BL 				else
-//BL 					TimerPuertaCerradaReset=0;
-//BL 			}
-//BL             else 
-//BL             if((NuevoEstadoEntradas==HORNO_OFF_HK)||(NuevoEstadoEntradas==HORNO_OFF_H600))//estamos en modo OFF o modo Piro y la puerta está desbloqueada
-//BL             {
-//BL                 f_EsperaPasoPorOFF=0;
-//BL             }
-//BL 			if(!f_EsperaPasoPorOFF)
-//BL             {
-//BL #endif
 #ifdef COMPILAR_PIROLISIS
 			if (f_EsperaPasoPorOFF || BloqueoPuerta.Cerrado)
             {
@@ -1969,13 +1832,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 				if (FuncionReloj==FUNCION_DURACION)		NuevoEstadoReloj=EstadoReloj_PROGRAMACION_DURACION;
 				if (FuncionReloj==FUNCION_HORA_FIN)		NuevoEstadoReloj=EstadoReloj_PROGRAMACION_FIN;
 				if (FuncionReloj==FUNCION_CAMBIO_HORA)	NuevoEstadoReloj=EstadoReloj_CAMBIO_HORA;
-//BL #ifdef COMPILAR_PIROLISIS
-//BL 				if (FuncionReloj==FUNCION_BLOQUEO)
-//BL 				{
-//BL 					if(f_PuertaBloqueada){BloqueoPuerta=2;}//desbloquear puerta
-//BL 					else				 {BloqueoPuerta=1;}//bloquear puerta	
-//BL 				}
-//BL #endif
+
 #ifdef COMPILAR_PIROLISIS                
                 if (FuncionReloj==FUNCION_BLOQUEO)
                 {
@@ -1992,23 +1849,6 @@ if(EstadoReloj!=NuevoEstadoReloj)
 				if (FuncionReloj==FUNCION_HORA_FIN)	SetLED(LED_HORA_FIN);		
 			}
 #ifdef COMPILAR_PIROLISIS
-//BL			if(FuncionReloj==FUNCION_BLOQUEO)
-//BL			{
-//BL				DisplayDigito7Segmentos(DISPLAY_MILES,CARACTER_ESPACIO);
-//BL				DisplayDigito7Segmentos(DISPLAY_CENTENAS,CARACTER_o);
-//BL				if(!f_PuertaBloqueada)
-//BL				{
-//BL                                        if(f_DisplayIntermitente500ms){SetLED(LED_BLOQUEO);}
-//BL					DisplayDigito7Segmentos(DISPLAY_UNIDADES,CARACTER_F);
-//BL					DisplayDigito7Segmentos(DISPLAY_DECENAS ,CARACTER_F);
-//BL				}
-//BL				else
-//BL				{
-//BL					SetLED(LED_BLOQUEO);
-//BL					DisplayDigito7Segmentos(DISPLAY_UNIDADES,CARACTER_ESPACIO);
-//BL					DisplayDigito7Segmentos(DISPLAY_DECENAS ,CARACTER_n);
-//BL				}
-//BL			}
 			if(FuncionReloj==FUNCION_BLOQUEO)
 			{
 				DisplayDigito7Segmentos(DISPLAY_MILES,CARACTER_ESPACIO);
@@ -2335,7 +2175,6 @@ if(EstadoReloj!=NuevoEstadoReloj)
 						if(ProgramaPiro==3)TimerPirolisis=120*60;
 						//f_ProgramacionDuracion=1;	
 						EstadoPirolisis=EstadoPirolisis_PIROLISIS_ON;
-//BL						BLOQUEAR_PUERTA;
                         BloquearPuerta();                        
 					}
 				if(f_Aviso)
@@ -2368,7 +2207,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 							DisplayHHMM(TiempoAviso,HORA_FIJA);
 							f_PuntoIntermitente=0;
 						}
-						if(f_DisplayIntermitente1s/*//BL || !f_PuertaBloqueada*/)
+						if(f_DisplayIntermitente1s)
 							SetLED(LED_AVISADOR);
 					}
 					else{Display_HMM_Piro(TimerPirolisis);}
@@ -2390,19 +2229,6 @@ if(EstadoReloj!=NuevoEstadoReloj)
 					if(((TemperaturaHorno<250)||!TimerForzarDesbloqueoPuerta)&&((((NuevoEstadoEntradas==HORNO_OFF_H600)||(NuevoEstadoEntradas==HORNO_OFF_HK)||(NuevoEstadoEntradas==PIRO_H600)||(NuevoEstadoEntradas==PIRO_HK))&&!f_PirolisisCancelada)||
 					(((NuevoEstadoEntradas==HORNO_OFF_H600)||(NuevoEstadoEntradas==HORNO_OFF_HK))&&f_PirolisisCancelada)))
 					{
-//BL						if(TimerDesbloqueoPuerta==0)
-//BL						{
-//BL							DESBLOQUEAR_PUERTA;
-//BL							TimerDesbloqueoPuerta=(5*60);
-//BL						}	
-//BL						if(!f_PuertaBloqueada)
-//BL						{
-//BL							EstadoPirolisis=EstadoPirolisis_ESPERA_RESET_PIRO;
-//BL							TimerDesbloqueoPuerta=0;
-//BL							//ResetPiro();
-//BL							//EstadoReloj=NuevoEstadoReloj=EstadoReloj_NORMAL;
-//BL							//TemperaturaConsignaHornoAnterior=TemperaturaConsignaHorno=LeeTemperaturaConsigna();
-//BL						}
 						if(!BloqueoPuerta.Cerrado)
 						{
 							EstadoPirolisis=EstadoPirolisis_ESPERA_RESET_PIRO;
@@ -2603,82 +2429,6 @@ if(EstadoReloj!=NuevoEstadoReloj)
 			}
 		break;
 #ifdef COMPILAR_PIROLISIS
-//BL		case EstadoReloj_ESPERA_DESBLOQUEO:
-//BL//			if(f_DisplayIntermitente1s)SetLED(LED_BLOQUEO);
-//BL//			if(TimerEsperaLecturaTemperatura)
-//BL//			{
-//BL//				TimerEsperaLecturaTemperatura--;
-//BL//				if(TimerEsperaLecturaTemperatura==0)f_DesbloqueoPuertaReset=0;
-//BL//			}
-//BL//			else
-//BL//			{
-//BL//				if(TemperaturaHorno<200)
-//BL//				{
-//BL//					if(!f_DesbloqueoPuertaReset)
-//BL//					{
-//BL//						DESBLOQUEAR_PUERTA;
-//BL//						f_DesbloqueoPuertaReset=1;
-//BL//					}
-//BL//					else if(!f_PuertaCerrada){NuevoEstadoReloj=EstadoReloj_RESET;TimerRefrigeracion=0;}
-//BL//				}
-//BL//			}
-//BL			if(f_DisplayIntermitente1s)
-//BL                SetLED(LED_BLOQUEO);
-//BL            if(f_EsperaPasoPorOFF)
-//BL            {
-//BL				SetLED(DISPLAY_MILES_G);
-//BL				SetLED(DISPLAY_CENTENAS_G);
-//BL				SetLED(DISPLAY_DECENAS_G);
-//BL				SetLED(DISPLAY_UNIDADES_G);
-//BL				SetLED(LED_dp1);
-//BL				SetLED(LED_dp2);
-//BL            }
-//BL			if(TimerEsperaLecturaTemperatura)
-//BL			{
-//BL				TimerEsperaLecturaTemperatura--;
-//BL				if(TimerEsperaLecturaTemperatura==0)f_DesbloqueoPuertaReset=0;
-//BL			}
-//BL			else
-//BL			{
-//BL			  	TimerEsperaRepeticionBloqueo=200;//esto se pone solo para que la funcion de bloqueo de puerta no haga nada y lo podamos controlar
-//BL												 //desde aquí.
-//BL			  	//Cuando se detecta que la temperatura es menor de 200 grados se deja conmutado el rele de bloqueo de puerta. Se deja así hasta que se detecta que se ha desbloqueado
-//BL				//la puerta. Si se detecta que la temperatura es menor de 90ºC se hacen 3 intentos de desbloquear la puerta y si no se desbloquea se indica el error de bloqueo.
-//BL			  	if(TemperaturaHorno<200)
-//BL				{
-//BL PZ #ifdef COMPILAR_PIZZAMASTER                    
-//BL PZ 					if (!f_PauseBloqueoPuerta)
-//BL PZ                     {
-//BL PZ #endif                        
-//BL                        if(!f_DesbloqueoPuertaReset)
-//BL                        {
-//BL                            RELE_BLOQUEO_PUERTA_ON;//activamos el rele de bloqueo de puerta;
-//BL                            f_PausaTouchBloqueo=1;
-//BL                            TimeOutBloqueoPuerta=(10000/BASE_TIEMPOS);
-//BL                            f_DesbloqueoPuertaReset=1;
-//BL                        }
-//BL                        else if(!f_PuertaCerrada)//detectamos que la puerta se ha desbloqueado.
-//BL                        {
-//BL                            if(++TimerBloqueoPuertaOFF==(1500/BASE_TIEMPOS)){ResetDesbloqueoPuerta();}
-//BL                        }
-//BL                        if(TemperaturaHorno<90)
-//BL                        {	
-//BL                            if(TimeOutBloqueoPuerta)
-//BL                            {
-//BL                                TimeOutBloqueoPuerta--;
-//BL                                if(TimeOutBloqueoPuerta==0)
-//BL                                {  
-//BL                                    if(++ReintentosBloqueo>2){f_ErrorBloqueoPuerta=1;IniBeepAviso();}
-//BL                                    else{TimeOutBloqueoPuerta=(10000/BASE_TIEMPOS);}
-//BL                                }
-//BL                            }
-//BL                        }
-//BL PZ #ifdef COMPILAR_PIZZAMASTER                         
-//BL PZ                     }
-//BL PZ #endif                    
-//BL				}
-//BL			}
-//BL		break;
         #ifdef COMPILAR_SABBAT        
         case EstadoReloj_SABBAT :
             
@@ -2867,8 +2617,6 @@ if(EstadoReloj!=NuevoEstadoReloj)
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #ifdef COMPILAR_PIROLISIS
-//BL 	if((f_ErrorBloqueoPuerta && f_DisplayIntermitente500ms)||f_PuertaBloqueada)
-//BL		SetLED(LED_BLOQUEO);
  	if(((BloqueoPuerta.Error || BloqueoPuerta.Fallo) && f_DisplayIntermitente500ms)||(BloqueoPuerta.Cerrado && !BloqueoPuerta.Fallo))
 		SetLED(LED_BLOQUEO);    
     
@@ -3903,11 +3651,6 @@ void ControlTemperaturaX(void)
                     f_PausaTouchCalor=1;
                 }
 
-//BL if(((((f_ReleRefrigeracionON || (TimerTestRefrigeracion>0)) && !f_AbrirReleBloqueoTeclado)||(TimerRefrigeracion>0)|| !f_DesbloqueoPuertaReset)&& !f_ShowRoom) SOLO_MPZZ(|| TemperaturaHorno >= 90 ))         
-//BL         {RELE_VENTILADOR_ON;f_PausaTouchRefrigeracion=1;}
-//BL 		else
-//BL         {RELE_VENTILADOR_OFF;f_PausaTouchRefrigeracion=0;}
-
         ////// Control del ventilador de refrigeracion ///////
         static uint8_t PausaRefrigeracion=2000/BASE_TIEMPOS;
         if (PausaRefrigeracion)				PausaRefrigeracion--;
@@ -4192,10 +3935,6 @@ void ControlTemperaturaX(void)
 		{RELE_CALOR_OFF;f_PausaTouchCalor=0;}
 		else{RELE_CALOR_ON;f_PausaTouchCalor=1;}
 
-//BL		if(((((f_ReleRefrigeracionON || (TimerTestRefrigeracion>0)) && !f_AbrirReleBloqueoTeclado)||(TimerRefrigeracion>0)|| !f_DesbloqueoPuertaReset)&& !f_ShowRoom))
-//BL        {RELE_VENTILADOR_ON;f_PausaTouchRefrigeracion=1;}
-//BL		else																											 				 							
-//BL        {RELE_VENTILADOR_OFF;f_PausaTouchRefrigeracion=0;}
 	////// Control del ventilador de refrigeracion ///////
 	static uint8_t PausaRefrigeracion=2000/BASE_TIEMPOS;
 	if (PausaRefrigeracion)				PausaRefrigeracion--;
@@ -4390,7 +4129,6 @@ void Control1sX(void)
     w.UINT16=0;
   //HYDROCLEAN
 #ifdef COMPILAR_PIROLISIS
-//BL	if(TimerDesbloqueoPuerta SOLO_MPZZ(&& !f_PauseBloqueoPuerta))TimerDesbloqueoPuerta--;
     if(TiempoConmutacion)TiempoConmutacion--;
 	//Esto se pone para que si después de haber alcanzado la temperatura de consigna y haberse estabilizado
 	//se abre la puerta y baja mucha la temperatura del horno se empice a calentar de nuevo de manera estandar.
