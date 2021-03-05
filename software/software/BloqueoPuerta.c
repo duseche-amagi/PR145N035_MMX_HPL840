@@ -33,6 +33,12 @@ BloqueoPuerta_t BloqueoPuerta={
 
 uint8_t BloqueoPuertaLegible(void)
 {//Según el circuito del horno el bloqueo solo se puede leer en las posiciones de piro y off, en el resto solo mide si la puerta está cerrada.
+    if(DelayConmutador)
+    {
+        DelayConmutador--;
+        return 0;
+    }
+    
 	switch(NuevoEstadoEntradas/*ConmutadorEstado*/){
 	default:			return 0;
 	case HORNO_OFF_HK:

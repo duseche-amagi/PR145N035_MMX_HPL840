@@ -20,6 +20,8 @@ extern uint16_t TimerRefrigeracion;
 extern uint16_t TimerForzarDesbloqueoPuerta;
 extern uint8_t EstadoEntradas;
 extern uint8_t NuevoEstadoEntradas;
+extern uint8_t EstadoEntradasAnterior;
+extern uint8_t DelayConmutador;
 
 
 

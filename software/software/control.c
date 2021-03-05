@@ -194,6 +194,8 @@ _Bool f_ModoECO_ON;
 _Bool f_ECO_OFF;
 
 uint8_t NuevoEstadoEntradas;
+uint8_t EstadoEntradasAnterior;
+uint8_t DelayConmutador;
 _Bool f_Punto;
 _Bool f_PuntoIntermitente;
 _Bool f_TimerReloj;
@@ -265,7 +267,7 @@ const Tabla_t TablaRecetas[10] =
 #endif
 
 
-#if (defined(COMPILAR_GAS)||defined(COMPILAR_PIZZAMASTER))
+#if (defined(COMPILAR_GAS)/*||defined(COMPILAR_PIZZAMASTER)*/)
 #define CONMUTADOR_FUNCIONES (PUERTO_D & B01101100)
 uint8_t EstadoConmutadorAnterior;
 
@@ -822,6 +824,14 @@ void ControlX(void)
 	if(TimerFunciones)TimerFunciones--;
 	if(TimerTestRefrigeracion)TimerTestRefrigeracion--;
 	if(TimerVisualizacion)TimerVisualizacion--;
+    
+#ifdef COMPILAR_PIROLISIS
+    if( EstadoEntradasAnterior!= NuevoEstadoEntradas) 
+    {
+        DelayConmutador=50; 
+        EstadoEntradasAnterior=NuevoEstadoEntradas;
+    }    
+#endif    
 
 #ifndef COMPILAR_PIROLISIS
 	if(EstadoReloj!=NuevoEstadoReloj)
