@@ -8,6 +8,7 @@
 
 #ifdef COMPILAR_PIROLISIS
 
+uint16_t DelayConmutador= 600;
 //Después de reset esperar un tiempo para que se estabilice todo
 //Esperar que el conmutador esté en un estado donde pueda leer el estado de la puerta (piro o 0).
 //Bucle:
@@ -33,8 +34,7 @@ BloqueoPuerta_t BloqueoPuerta={
 
 uint8_t BloqueoPuertaLegible(void)
 {//Según el circuito del horno el bloqueo solo se puede leer en las posiciones de piro y off, en el resto solo mide si la puerta está cerrada.
-    if(DelayConmutador)
-    {
+    if(DelayConmutador) {
         DelayConmutador--;
         return 0;
     }

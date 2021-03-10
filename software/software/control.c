@@ -194,8 +194,6 @@ _Bool f_ModoECO_ON;
 _Bool f_ECO_OFF;
 
 uint8_t NuevoEstadoEntradas;
-uint8_t EstadoEntradasAnterior;
-uint8_t DelayConmutador;
 _Bool f_Punto;
 _Bool f_PuntoIntermitente;
 _Bool f_TimerReloj;
@@ -601,6 +599,7 @@ void ResetPinesUART(void)
 	f_EnComprobador=0;
 	GPIO_Init(GPIOD,GPIO_PIN_5,GPIO_MODE_IN_PU_NO_IT);
 }
+extern uint16_t DelayConmutador;
 
 void ControlX(void)
 {
@@ -775,8 +774,9 @@ void ControlX(void)
 #if (defined(COMPILAR_GAS)/*||defined(COMPILAR_PIZZAMASTER)*/)    
         NuevoEstadoEntradas=ConmutadorFuncionesFiltrado();
 #else
-	//EstadoReloj=NuevoEstadoReloj;
+	static uint8_t EstadoEntradasAnterior=0; //EstadoReloj=NuevoEstadoReloj;
 	NuevoEstadoEntradas=(PUERTO_D & B01101100);
+    
 #endif
         
 #ifndef COMPILAR_PIROLISIS
@@ -826,9 +826,8 @@ void ControlX(void)
 	if(TimerVisualizacion)TimerVisualizacion--;
     
 #ifdef COMPILAR_PIROLISIS
-    if( EstadoEntradasAnterior!= NuevoEstadoEntradas) 
-    {
-        DelayConmutador=50; 
+    if( EstadoEntradasAnterior!= NuevoEstadoEntradas) {
+        DelayConmutador=600; 
         EstadoEntradasAnterior=NuevoEstadoEntradas;
     }    
 #endif    
@@ -1372,7 +1371,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #ifdef COMPILAR_PIROLISIS
 			if (f_EsperaPasoPorOFF || BloqueoPuerta.Cerrado)
             {
-				if((NuevoEstadoEntradas==HORNO_OFF_HK)||(NuevoEstadoEntradas==HORNO_OFF_H600))//estamos en modo OFF o modo Piro y la puerta está desbloqueada
+				if((NuevoEstadoEntradas==HORNO_OFF_HK)||(NuevoEstadoEntradas==HORNO_OFF_H600)&&!DelayConmutador)//estamos en modo OFF o modo Piro y la puerta está desbloqueada
 					f_EsperaPasoPorOFF=0;
                   Display_Espera();
                 break;            
