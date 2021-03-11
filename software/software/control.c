@@ -827,7 +827,7 @@ void ControlX(void)
     
 #ifdef COMPILAR_PIROLISIS
     if( EstadoEntradasAnterior!= NuevoEstadoEntradas) {
-        DelayConmutador=600; 
+        //DelayConmutador=600; 
         EstadoEntradasAnterior=NuevoEstadoEntradas;
     }    
 #endif    
@@ -961,7 +961,7 @@ void ControlX(void)
 		//1110 -- ECO2 HK
 		//1111 -- PIRO HK
 		 if(++TimerSeleccionFuncion>(200/BASE_TIEMPOS))
-		 {
+		 {            
              
 #ifdef COMPILAR_PIZZAMASTER            
             if ((EstadoEntradas != NuevoEstadoEntradas) && (EstadoEntradas == PIZZAMASTER) && (TemperaturaHorno < 90))
@@ -1241,6 +1241,11 @@ void ControlX(void)
 #endif     
 			}
 		}		
+#ifdef COMPILAR_PIROLISIS
+     //Cancelar retado si desde el inicio ya el conmutador se encuentra en OFF
+     if ((EstadoEntradas==HORNO_OFF_H600)&&(EstadoEntradas==HORNO_OFF_HK)&&f_EsperaPasoPorOFF&&(DelayConmutador>498))
+         DelayConmutador = 0;
+#endif   
 	}
 #ifdef COMPILAR_ETNA
 		if((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)&&(!f_ProgramacionDuracion || !f_ProgramacionFin))
