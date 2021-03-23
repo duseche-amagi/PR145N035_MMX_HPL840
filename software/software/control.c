@@ -774,8 +774,9 @@ void ControlX(void)
 #if (defined(COMPILAR_GAS)/*||defined(COMPILAR_PIZZAMASTER)*/)    
         NuevoEstadoEntradas=ConmutadorFuncionesFiltrado();
 #else
-	static uint8_t EstadoEntradasAnterior=0; //EstadoReloj=NuevoEstadoReloj;
-	NuevoEstadoEntradas=(PUERTO_D & B01101100);
+    static uint8_t EstadoEntradasAnterior=0;
+	//EstadoReloj=NuevoEstadoReloj;
+    NuevoEstadoEntradas=(PUERTO_D & B01101100);
     
 #endif
         
@@ -825,13 +826,6 @@ void ControlX(void)
 	if(TimerTestRefrigeracion)TimerTestRefrigeracion--;
 	if(TimerVisualizacion)TimerVisualizacion--;
     
-#ifdef COMPILAR_PIROLISIS
-    if( EstadoEntradasAnterior!= NuevoEstadoEntradas) {
-        //DelayConmutador=600; 
-        EstadoEntradasAnterior=NuevoEstadoEntradas;
-    }    
-#endif    
-
 #ifndef COMPILAR_PIROLISIS
 	if(EstadoReloj!=NuevoEstadoReloj)
 		EstadoReloj=NuevoEstadoReloj;
@@ -933,7 +927,7 @@ void ControlX(void)
         if(BloqueoPuerta.Fallo && (EstadoReloj==EstadoReloj_FALLO))
 		{
 			FinBeepAviso();
-		}         
+		}       
 #endif        
 	}
 #ifdef COMPILAR_PIROLISIS
@@ -961,8 +955,7 @@ void ControlX(void)
 		//1110 -- ECO2 HK
 		//1111 -- PIRO HK
 		 if(++TimerSeleccionFuncion>(200/BASE_TIEMPOS))
-		 {            
-             
+		 {     
 #ifdef COMPILAR_PIZZAMASTER            
             if ((EstadoEntradas != NuevoEstadoEntradas) && (EstadoEntradas == PIZZAMASTER) && (TemperaturaHorno < 90))
             {
@@ -1240,12 +1233,7 @@ void ControlX(void)
                 ResetLampX();
 #endif     
 			}
-		}		
-#ifdef COMPILAR_PIROLISIS
-     //Cancelar retado si desde el inicio ya el conmutador se encuentra en OFF
-     if ((EstadoEntradas==HORNO_OFF_H600)&&(EstadoEntradas==HORNO_OFF_HK)&&f_EsperaPasoPorOFF&&(DelayConmutador>498))
-         DelayConmutador = 0;
-#endif   
+		} 
 	}
 #ifdef COMPILAR_ETNA
 		if((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)&&(!f_ProgramacionDuracion || !f_ProgramacionFin))
@@ -1355,8 +1343,8 @@ if(EstadoReloj!=NuevoEstadoReloj)
 	else
 		TimerTermicoOFF=0;
 #endif
-
-	static uint16_t PausaControl=1100/BASE_TIEMPOS;
+    
+    static uint16_t PausaControl=1100/BASE_TIEMPOS;	
 	if (PausaControl)
 		PausaControl--;
     else switch(EstadoReloj)
@@ -2631,6 +2619,16 @@ if(EstadoReloj!=NuevoEstadoReloj)
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #ifdef COMPILAR_PIROLISIS
+    if (EstadoEntradasAnterior!= NuevoEstadoEntradas) {
+        EstadoEntradasAnterior=NuevoEstadoEntradas;
+        //Cancelar retardo si desde el inicio ya el conmutador se encuentra en OFF
+        if (((NuevoEstadoEntradas==HORNO_OFF_H600)  ||
+             (NuevoEstadoEntradas==HORNO_OFF_HK)    ||
+             (NuevoEstadoEntradas==PIRO_H600)       ||
+             (NuevoEstadoEntradas==PIRO_HK))        &&f_EsperaPasoPorOFF&&(DelayConmutador>499))
+            DelayConmutador = 0; 
+    }
+
  	if(((BloqueoPuerta.Error || BloqueoPuerta.Fallo) && f_DisplayIntermitente500ms)||(BloqueoPuerta.Cerrado && !BloqueoPuerta.Fallo))
 		SetLED(LED_BLOQUEO);    
     

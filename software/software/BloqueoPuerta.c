@@ -35,17 +35,18 @@ BloqueoPuerta_t BloqueoPuerta={
 uint8_t BloqueoPuertaLegible(void)
 {//Según el circuito del horno el bloqueo solo se puede leer en las posiciones de piro y off, en el resto solo mide si la puerta está cerrada.
 	switch(NuevoEstadoEntradas/*ConmutadorEstado*/){
-	default:			return 0;
+	default:			
+        return 0;
 	case HORNO_OFF_HK:
 	case HORNO_OFF_H600:
+	case PIRO_HK:
+	case PIRO_H600:        
         if(DelayConmutador) {
             DelayConmutador--;
             return 0;
         }
         else
             return 1;
-	case PIRO_HK:
-	case PIRO_H600:		return 1;
 	}
 }
 
@@ -58,7 +59,6 @@ void MotorBloqueoPuertaON(void)
 }
 void MotorBloqueoPuertaOFF(void)
 {
-    
 	BloqueoPuerta.TiempoMotorAdicional=0;
 	f_PausaTouchBloqueo=0;
     if (BloqueoPuertaLegible())
@@ -142,12 +142,12 @@ void BloqueoPuertaX(void)
 			if(++BloqueoPuerta.TiempoMotorAdicional>=1500/BASE_TIEMPOS)
 				BloqueoPuertaFin(0);
 		}else if(++BloqueoPuerta.TiempoMotorActivo>(10000/BASE_TIEMPOS))
-			if (TemperaturaHorno>90)
+//			if (TemperaturaHorno>90)
 				BloqueoPuertaRetry(5*60*(1000/BASE_TIEMPOS));
-			else if (--BloqueoPuerta.Intentos)
-				BloqueoPuertaRetry(5*60*(1000/BASE_TIEMPOS));
-			else
-				BloqueoPuertaError();
+//			else if (--BloqueoPuerta.Intentos)
+//				BloqueoPuertaRetry(5*60*(1000/BASE_TIEMPOS));
+//			else
+//				BloqueoPuertaError();
 		motor=1;
 	}
 	if (motor)	MotorBloqueoPuertaON();
