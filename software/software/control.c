@@ -957,7 +957,7 @@ void ControlX(void)
 		 if(++TimerSeleccionFuncion>(200/BASE_TIEMPOS))
 		 {     
 #ifdef COMPILAR_PIZZAMASTER            
-            if ((EstadoEntradas != NuevoEstadoEntradas) && (EstadoEntradas == PIZZAMASTER) && (TemperaturaHorno < 90))
+            if ((EstadoEntradas != NuevoEstadoEntradas) && (EstadoEntradas == PIZZAMASTER) && /*(TemperaturaHorno < 90)&&*/(PasosPizzamaster!=4))
             {
                 ResetControlPizzamasterX();
             }
@@ -3224,7 +3224,7 @@ void ResetControlPizzamasterX(void)
     TemperaturaHornoInerciaPM = TemperaturaHorno;
     TimerInerciaPM = 0;
     InerciaCalentamientoPM = 0;
-    
+    TimerContadorTiempoON = 0;
     ResetProgramacionX(); 
     NuevoEstadoReloj=EstadoReloj_NORMAL;
 }
