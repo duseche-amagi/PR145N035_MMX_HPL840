@@ -21,7 +21,6 @@
 
 void main(void)
 {
-	 
     IniMicro();
 //	IniFlashX();
 //	port_init();

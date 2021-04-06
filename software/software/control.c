@@ -116,11 +116,11 @@ uint16_t TimerContadorTiempoON;
 uint16_t TimerRetardoRefrigeracion;//cuenta en segundos
 uint16_t TimerRefrigeracion;
 uint16_t TimerTestRefrigeracion;
-uint16_t TimerForzarDesbloqueoPuerta;
 uint16_t TimerHornoOFF;
 uint8_t FuncionReloj;
 uint8_t EstadoEntradas;
 #ifdef COMPILAR_PIROLISIS
+    uint16_t TimerForzarDesbloqueoPuerta;
 	uint16_t TemperaturaConsignaHorno;
 	uint16_t TemperaturaConsignaHornoAnterior;
 uint8_t SupresionPicoInicial;
@@ -508,8 +508,6 @@ void ResetControlX(void)
 {
 #ifdef COMPILAR_PIROLISIS    
     NuevoEstadoReloj=EstadoReloj=EstadoReloj_DESBLOQUEAR_PUERTA;
-#else
-    NuevoEstadoReloj=EstadoReloj=EstadoReloj_RESET;
 #endif
     
 	f_HoraNoValida=1;
@@ -553,7 +551,10 @@ void ResetControlX(void)
     TimerForzarDesbloqueoPuerta = TIEMPO_DESBLOQUEAR_PUERTA;
     f_EsperaPasoPorOFF=1;
     
-#endif        
+#endif
+#ifndef COMPILAR_PIROLISIS
+    NuevoEstadoReloj=EstadoReloj=EstadoReloj_RESET;
+#endif
     TimerEntradaModoTest=(2000/BASE_TIEMPOS);
 #ifdef COMPILAR_PIZZAMASTER
     f_LamparaCocinado = 0;
@@ -599,7 +600,10 @@ void ResetPinesUART(void)
 	f_EnComprobador=0;
 	GPIO_Init(GPIOD,GPIO_PIN_5,GPIO_MODE_IN_PU_NO_IT);
 }
+
+#ifdef COMPILAR_PIROLISIS
 extern uint16_t DelayConmutador;
+#endif
 
 void ControlX(void)
 {
@@ -774,7 +778,9 @@ void ControlX(void)
 #if (defined(COMPILAR_GAS)/*||defined(COMPILAR_PIZZAMASTER)*/)    
         NuevoEstadoEntradas=ConmutadorFuncionesFiltrado();
 #else
+#ifdef COMPILAR_PIROLISIS        
     static uint8_t EstadoEntradasAnterior=0;
+#endif    
 	//EstadoReloj=NuevoEstadoReloj;
     NuevoEstadoEntradas=(PUERTO_D & B01101100);
     
@@ -1344,10 +1350,13 @@ if(EstadoReloj!=NuevoEstadoReloj)
 		TimerTermicoOFF=0;
 #endif
     
+#ifdef COMPILAR_PIROLISIS     
     static uint16_t PausaControl=1100/BASE_TIEMPOS;	
 	if (PausaControl)
 		PausaControl--;
-    else switch(EstadoReloj)
+    else
+#endif
+    switch(EstadoReloj)
 	{
 //////////////////////////////////////////////////////////////////////////////////////////////////////
 		//RESET:En este estado con el reloj se pueden hacer 4 cosas

@@ -338,7 +338,7 @@ void DisplayAviso(uint16_t tiempo)
 		}
 	}
 }
-
+#ifdef COMPILAR_PIROLISIS
 void Display_Espera()
 {
     SetLED(DISPLAY_MILES_G);
@@ -348,6 +348,7 @@ void Display_Espera()
     SetLED(LED_dp1);
     SetLED(LED_dp2);
 }
+#endif
 
 void Display_HMM_Piro(uint16_t segundospiro) 
 {

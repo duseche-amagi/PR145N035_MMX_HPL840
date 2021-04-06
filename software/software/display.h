@@ -225,8 +225,9 @@ extern void InterrupcionDisplayX(void);
 extern void DisplayX(void);
 extern void Display1sX(void);
 extern void DisplayDuracion(void);
-extern void Display_Espera();
 extern void Display_HMM_Piro(uint16_t segundospiro);
 extern void DisplayNumeroHEX(uint16_t numero);
 
-
+#ifdef COMPILAR_PIROLISIS
+extern void Display_Espera();
+#endif
