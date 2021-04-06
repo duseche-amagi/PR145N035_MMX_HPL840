@@ -1,11 +1,11 @@
 @echo off																				 
 set borrar=".\unlock.hex"																
-set option=".\3340611_Reloj_HLB822P_Option.hex"											
-set code=".\3340611_Reloj_HLB822P_code.hex"												
-set eeprom=".\3340611_Reloj_HLB822P_eeprom.hex"											
+set option=".\3340602_Reloj_H2L_MMX_Option.hex"											
+set code=".\3340602_Reloj_H2L_MMX_code.hex"												
+set eeprom=".\3340602_Reloj_H2L_MMX_eeprom.hex"											
 set micro=STM8S105x6																	
 set programaPC="c:\STVP\STVP_CmdLine.exe" 												
-TITLE 3340611_Reloj_HLB822P V0.02																
+TITLE 3340602_Reloj_H2L_MMX V0.19																
 :inicio																				
 cls																					
 color 08																				

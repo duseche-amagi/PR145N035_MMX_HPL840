@@ -1,5 +1,5 @@
 //----------------------------------------------------------------------------------------
-// display.c --> el software escribe los datos a mostrar en MapaDisplay, la tarea de 
+// display.c --> el software escribe los datos a mostrar en MapaDisplay, la tarea de
 // DisplayX hace intermitencias, InterrupcionDisplayX lleva el estado lógico al hardware
 // Hay 6 bancos pero se pueden usar como 4 porque 1-4 y 5-6 no tienen segmentos comunes
 //----------------------------------------------------------------------------------------
@@ -28,8 +28,8 @@ static uint8_t Banco;
   signed char CicloDisplay;
 uint8_t EstadoBancos;
 
-const uint8_t IndiceSegmento[]=	
-{//Parte de EstadoLED que hay que leer en cada ciclo	
+const uint8_t IndiceSegmento[]=
+{//Parte de EstadoLED que hay que leer en cada ciclo
 	0,	 //1
 	1,	 //2
 	2,	 //3
@@ -50,7 +50,7 @@ const uint8_t IndiceSegmento[]=
 	//18
 	//19
 	//20
-};	
+};
 const uint16_t MaskSegmento[]=
 {//
 	0xFFFF 	,//1
@@ -106,9 +106,9 @@ void InterrupcionDisplayX(void)
 {
 	//unsigned char c;
 	uint16_t i;
-	
-#ifndef COMPILAR_TEST_MANUAL
-	if(f_Test && !f_EncenderArcos) return;	
+
+#if defined(COMPILAR_TEST_COMPROBADOR)&&!defined(COMPILAR_TEST_MANUAL)
+	if(f_Test && !f_EncenderArcos) return;
 #endif
 	if (--CicloDisplay<0)CicloDisplay=sizeof(IndiceSegmento)-1;
 	Banco=IndiceSegmento[CicloDisplay];
@@ -143,7 +143,7 @@ void InterrupcionDisplayX(void)
 	}
 
 	if(Banco==0){BA1_ON;}
-		else if(Banco==1){BA2_ON;}	
+		else if(Banco==1){BA2_ON;}
 		else if(Banco==2){BA3_ON;}
 		else if(Banco==3){BA4_ON;}
         else if(Banco==4){BA5_ON;}
@@ -151,7 +151,7 @@ void InterrupcionDisplayX(void)
 	if(f_DisplayCicloON)
 	{
 		if (i & CTEBITSET0)	SEG_A_ON;else SEG_A_OFF;//a
-		if (i & CTEBITSET1)	SEG_B_ON;else SEG_B_OFF;//b 
+		if (i & CTEBITSET1)	SEG_B_ON;else SEG_B_OFF;//b
 		if (i & CTEBITSET2)	SEG_C_ON;else SEG_C_OFF;//c
 		if (i & CTEBITSET3)	SEG_D_ON;else SEG_D_OFF;//d
 		if (i & CTEBITSET4)	SEG_E_ON;else SEG_E_OFF;//e
@@ -249,7 +249,7 @@ void DisplayHHMM(uint16_t tiempo,uint8_t edicion)
 //pasándolo a horas y minutos
 {
 	uint16_t t;
-	
+
 	t=0;
 	while(tiempo>=60)
 	{
@@ -296,9 +296,9 @@ void DisplayH_MM(uint16_t tiempo,uint8_t segundos)
 //pasándolo a horas y minutos
 {
 	//unsigned int t;
-	
+
 	int2BCD(tiempo);
-	
+
 	DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,unidades);
 	DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
 	int2BCD(segundos);
@@ -311,7 +311,7 @@ void DisplayAviso(uint16_t tiempo)
 //pasándolo a horas y minutos
 {
 	uint16_t t;
-	
+
 	t=0;
 	while(tiempo>=60)
 	{
@@ -350,10 +350,10 @@ void Display_Espera()
 }
 #endif
 
-void Display_HMM_Piro(uint16_t segundospiro) 
+void Display_HMM_Piro(uint16_t segundospiro)
 {
 	uint8_t c;
-	
+
 	c=(segundospiro/60);
 	DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_ESPACIO);
 	DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,c/60);
@@ -370,5 +370,5 @@ void DisplayNumeroHEX(uint16_t numero)
 	DisplayDigito7Segmentos(DISPLAY_HORAS_MILES		,numero/0x1111);
 	DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS	,(0xFFF & numero)/0x111);
 	DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS	,(0x0FF	& numero)/0x11);
-	DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES	, 0x00F	& numero);	
+	DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES	, 0x00F	& numero);
 }

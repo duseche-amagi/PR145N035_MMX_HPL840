@@ -48,7 +48,7 @@
 			TimerEsperaRele=0;
 			TimerDisplay=0;
 			RELE_CALOR_ON;
-			RELE_VENTILADOR_OFF;	
+			RELE_VENTILADOR_OFF;
 		}
 	}
 	//se conecta el rele1(RELE CALOR) a la entrada de conmutador
@@ -60,12 +60,12 @@
 			////////////////// TEST DE RELES ////////////////////
 			switch(TestReles)
 			{
-				
+
 			}
 			////////////////// TEST DE SYNC ////////////////////
 			if(SegundosActual>1){Errores&=TEST_RELES_SYNC_OK;}
 			////////////////// TEST DE TOUCH ////////////////////
-			if(((ValorReposo[0]<118)&&(ValorReposo[0]>97))&&((ValorReposo[1]<98)&&(ValorReposo[1]>80))&&((ValorReposo[2]<104)&&(ValorReposo[2]>85))) 
+			if(((ValorReposo[0]<118)&&(ValorReposo[0]>97))&&((ValorReposo[1]<98)&&(ValorReposo[1]>80))&&((ValorReposo[2]<104)&&(ValorReposo[2]>85)))
 				Errores&=TEST_RELES_TOUCH_OK;
 			////////////////// TEST DE DISPLAY ////////////////////
 			switch(TestDisplay)
@@ -88,7 +88,7 @@
 					SetLED(LED_HORA_FIN);
 					SetLED(LED_PIROLISIS);
 					if(++TimerDisplay>(3000/BASE_TIEMPOS)){TestDisplay++;TimerDisplay=0;}
-				break;	
+				break;
 				case 1:
 					SetLED(LED_DURACION);
 					if(++TimerDisplay>TIEMPO_LED_ON){TimerDisplay=0;TestDisplay++;}
@@ -141,12 +141,12 @@
 					SetLED(LED_PIROLISIS);
 					if(++TimerDisplay>TIEMPO_LED_ON){TimerDisplay=0;TestDisplay=1;}
 				break;
-			
+
 				case 12:
 					DisplayDigito7Segmentos(DISPLAY_UNIDADES,CARACTER_H);
 					DisplayDigito7Segmentos(DISPLAY_DECENAS ,CARACTER_S);
 					DisplayDigito7Segmentos(DISPLAY_CENTENAS,CARACTER_U);
-					DisplayDigito7Segmentos(DISPLAY_MILES,CARACTER_P);	
+					DisplayDigito7Segmentos(DISPLAY_MILES,CARACTER_P);
 				break;
 				case 13:
 				break;
@@ -156,7 +156,7 @@
 			if(EstadoEntradasTest==B00001100)
 			{
 				TestDisplay=12;
-				ErroresHydro&=B11111110;	
+				ErroresHydro&=B11111110;
 				IniBeepCorto();
 			}
 			else if(EstadoEntradasTest==B00001001)
@@ -165,7 +165,7 @@
 				ErroresHydro&=B11111101;
 				IniBeepCorto();
 			}
-			else if(EstadoEntradasTest==B00000101)		 
+			else if(EstadoEntradasTest==B00000101)
 			{
 				TestDisplay=12;
 				ErroresHydro&=B11111011;
@@ -182,7 +182,7 @@
 				DisplayDigito7Segmentos(DISPLAY_CENTENAS,CARACTER_1);
 				DisplayDigito7Segmentos(DISPLAY_MILES,CARACTER_b);
 				IniBeepOK();
-//				f_TestOK=1;	
+//				f_TestOK=1;
 			}
 			else
 			{
@@ -195,8 +195,8 @@
 			}
 		}
 		if(TimerTest>(60000/BASE_TIEMPOS))f_TestManual=0;
-	}		
-#else
+	}
+#elif defined(COMPILAR_TEST_COMPROBADOR)
 	uint8_t Comando;
 	uint8_t Parametro_1;
 	uint8_t Parametro_2;
@@ -208,13 +208,13 @@
 	_Bool f_Test;
 	_Bool f_EnComprobador;
 	_Bool f_EncenderArcos;
-	
+
 	uint8_t BancoArcoON;
 
 
 	void IniTestX(void)
 	{
-		f_Test=0;	
+		f_Test=0;
 		Comando=0;
 		Parametro_1=0;
 		Parametro_2=0;
@@ -241,7 +241,7 @@
 				DatoEnvio=COMANDO_SYNC;
 				ParametroEnvio_1=FrecuenciaRed;
 				ParametroEnvio_2=0;
-			break;		
+			break;
 			case COMANDO_TOUCH:
 				DatoEnvio=COMANDO_TOUCH;
 				valortouch.UINT16=ValorInstantaneo[Parametro_1];
@@ -253,7 +253,7 @@
 				DatoEnvio=COMANDO_SEL0;
 				if(SEL0==4)ParametroEnvio_1=1;
 				else ParametroEnvio_1=0;
-				
+
 			break;
 			case COMANDO_SEL1:
 				DatoEnvio=COMANDO_SEL1;
@@ -278,7 +278,7 @@
 #ifdef COMPILAR_PIROLISIS
 				ParametroEnvio_1=TemperaturaHorno;
 #else
-				ParametroEnvio_1=0;				
+				ParametroEnvio_1=0;
 #endif
 			break;
 			case COMANDO_POTENC:
@@ -286,8 +286,8 @@
 #ifdef COMPILAR_PIROLISIS
 				ParametroEnvio_1=LeeTemperaturaConsigna();
 #else
-				ParametroEnvio_1=0;				
-#endif	
+				ParametroEnvio_1=0;
+#endif
 			break;
 			case COMANDO_DOOR:
 				DatoEnvio=COMANDO_DOOR;
@@ -316,9 +316,9 @@
 				if(Parametro_2 & CTEBITSET7){BA5_ON;}//BANCO5
 				DatoEnvio=COMANDO_DISPLAY;
 				ParametroEnvio_1=RESPUESTA_ACK;
-			default:						
+			default:
 
-			break;							
+			break;
 		}
 		Comando=0;
 	}
