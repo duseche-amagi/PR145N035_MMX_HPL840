@@ -2,6 +2,7 @@
 #define COMPILER_H
 #include "stm8s.h"
 
+#define COMPILAR_TEST_COMPROBADOR
 
 //€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
 //€€€€€€€€      SELECCIONAR UNO DE ESTOS HORNOS, EL RESTO DEJARLOS COMENTADOS       €€€€€€€€€€€€€
@@ -31,7 +32,7 @@
         #define VERSION_SOFTWARE_MILES		CARACTER_U
         #define VERSION_SOFTWARE_CENTENAS	CARACTER_0
         #define VERSION_SOFTWARE_DECENAS	CARACTER_1
-        #define VERSION_SOFTWARE_UNIDADES	CARACTER_8
+        #define VERSION_SOFTWARE_UNIDADES	CARACTER_9
 
 #endif
 
@@ -46,7 +47,7 @@
 		#define VERSION_SOFTWARE_UNIDADES	CARACTER_7
 
 #define COMPILAR_PIROLISIS
-
+#undef COMPILAR_TEST_COMPROBADOR
 #endif
 
 //€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€

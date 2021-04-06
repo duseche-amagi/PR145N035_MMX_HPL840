@@ -41,6 +41,7 @@ uint8_t ExtraeBufferRX(void)
 
 void RecepcionX(void)
 {
+#if defined(COMPILAR_TEST_COMPROBADOR)&&!defined(COMPILAR_TEST_MANUAL)
 	if(!f_EnComprobador)return;
 	while (FrenteBufferRX!=ColaBufferRX)
 	{
@@ -50,7 +51,7 @@ void RecepcionX(void)
 		{
 			IndiceRX=0;
 		}
-								
+
 		if (IndiceRX>5)
 		{
 			crc=CRC_INICIAL;
@@ -60,7 +61,7 @@ void RecepcionX(void)
 			}
 			if (crc==DatosRX[5])
 			{
-#ifndef COMPILAR_TEST_MANUAL				
+#if defined(COMPILAR_TEST_COMPROBADOR)&&!defined(COMPILAR_TEST_MANUAL)
 				Comando=DatosRX[2];
 				Parametro_1=DatosRX[3];
 				Parametro_2=DatosRX[4];
@@ -71,10 +72,11 @@ void RecepcionX(void)
 		}
 	}
 	//UART2_ITConfig(UART2_IT_RXNE,ENABLE);
+#endif
 }
 void TransmisionX(void)
 {
-#ifndef COMPILAR_TEST_MANUAL
+#if defined(COMPILAR_TEST_COMPROBADOR)&&!defined(COMPILAR_TEST_MANUAL)
 		if(!f_EnComprobador)return;
 		if ((FrenteBufferTX==ColaBufferTX) && (DatoEnvio>0))
 		{
@@ -89,13 +91,13 @@ void TransmisionX(void)
 			CalculaCRC8(3);
 			CalculaCRC8(DatoEnvio);
 			CalculaCRC8(ParametroEnvio_1);
-			CalculaCRC8(ParametroEnvio_2);	
+			CalculaCRC8(ParametroEnvio_2);
 			InsertaBufferTX(crc);
-			UART2_ITConfig(UART2_IT_TXE,ENABLE); 
+			UART2_ITConfig(UART2_IT_TXE,ENABLE);
 			DatoEnvio=0;
-		  	
+
 		}
-#endif		
+#endif
 }
 //void TransmisionX(void)
 //{

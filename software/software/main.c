@@ -38,7 +38,7 @@ void main(void)
 #endif
 #ifdef COMPILAR_TEST_MANUAL
 	IniTestManualX();
-#else
+#elif defined(COMPILAR_TEST_COMPROBADOR)
 	IniTestX();
 #endif
 	enableInterrupts();
@@ -50,18 +50,20 @@ void main(void)
 			f_20ms=0;
 			//FlashX();
 			//IniTestX();
-			TecladoX();	 
+			TecladoX();
 			BeepX();
 			TouchX();
 			RecepcionX();
 #ifdef COMPILAR_TEST_MANUAL
 			if(f_TestManual)TestManualX();
-#else
+#elif defined(COMPILAR_TEST_COMPROBADOR)
 			if(f_Test)
 			{
 				TestX();
 				if(f_EncenderArcos)DisplayX();
 			}
+#else
+			if (0){}
 #endif
 			else
 			{
@@ -70,26 +72,28 @@ void main(void)
 			}
 			TransmisionX();
 #ifdef COMPILAR_PIROLISIS
+#if defined(COMPILAR_TEST_COMPROBADOR)
 			if(!f_Test)
+	#endif
 				ControlTemperaturaX();
 #endif
-		   	if (f_1s)				  
-		   	{						  
-		   		f_1s=0;				  
+		   	if (f_1s)
+		   	{
+		   		f_1s=0;
 		   		AvisadorX();
 #ifdef COMPILAR_TEST_MANUAL
 				if (!f_TestManual)
 #else
-		   		if (!f_Test)		  
+		   		if (!f_Test)
 #endif
 		   			ProgramacionX();
-		   		Display1sX();		  
+		   		Display1sX();
 		   		Control1sX();
 #ifdef COMPILAR_PIROLISIS
 		   		MedidaTemperaturaX();
 #endif
-		   		ECOX();		  
-		   		RelojX();			  
+		   		ECOX();
+		   		RelojX();
 		   	}
 		}
 	}

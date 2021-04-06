@@ -1,6 +1,6 @@
 @echo off
 set version=""
-if "%1%"=="3340602_Reloj_H2L_MMX" set version=V0.18
+if "%1%"=="3340602_Reloj_H2L_MMX" set version=V0.19
 if "%1%"=="3340603_Reloj_H2L_MMX_PIRO" set version=V0.17
 if "%1%"=="3340604_Reloj_H2L_MMX_B3" set version=V0.17
 if "%1%"=="3340609_Reloj_ETNA_HL_840" set version=V0.02

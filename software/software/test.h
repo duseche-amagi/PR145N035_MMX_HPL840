@@ -4,8 +4,8 @@
 #ifdef COMPILAR_TEST_MANUAL
 	extern void IniTestManualX(void);
 	extern void TestManualX(void);
-	extern _Bool f_TestManual; 
-#else 
+	extern _Bool f_TestManual;
+#elif defined(COMPILAR_TEST_COMPROBADOR)
 
 	#define COMANDO_INI_TEST 	0xFF
 	#define COMANDO_SYNC		0x01
@@ -36,4 +36,7 @@
 
 	extern void IniTestX(void);
 	extern void TestX(void);
+#else
+	#define f_Test			0
+	#define f_EnComprobador	0
 #endif
