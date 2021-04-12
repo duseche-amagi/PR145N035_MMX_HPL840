@@ -3238,8 +3238,8 @@ void ResetControlPizzamasterX(void)
     TimerInerciaPM = 0;
     InerciaCalentamientoPM = 0;
     TimerContadorTiempoON = 0;
-    ResetProgramacionX(); 
-    NuevoEstadoReloj=EstadoReloj_NORMAL;
+    ResetProgramacionX();
+    //NuevoEstadoReloj=EstadoReloj_NORMAL;
 }
 
 void StopPizzamasterCocinado(void)
@@ -3694,10 +3694,17 @@ void ControlTemperaturaX(void)
                 && !(f_PirolisisON && (!BloqueoPuerta.Cerrado || !TimerPirolisis))	//y no está esperando que se bloquee la puerta y seleccione la duración en una pirolisis
                 && !f_FinPirolisis 													//y no está esperando que pasen el conmutador de piro a 0
                 && !BloqueoPuerta.Fallo                                             //y no ha habido un fallo del circuito de bloqueo
-#endif            
+#endif
+#ifdef COMPILAR_PIZZAMASTER
+                && (FuncionCocinado!=PIZZAMASTER)
+#endif
                 && !f_FinProgramacionDuracion && !f_FinProgramacionFin 				//y no ha terminado la función por tiempo
                 && !MinutosRetardoCocinado && !SegundosRetardoCocinado)				//y no hay inicio diferido
             f_ReleRefrigeracionON=1;												//si se cumple todo (es decir, está la función activa) entonces activar refrigeración
+#ifdef COMPILAR_PIZZAMASTER
+        else if (((FuncionCocinado==PIZZAMASTER) && (PasosPizzamaster > 0) && (PasosPizzamaster < 4)) || f_PizzaMasterCooldownON)
+            f_ReleRefrigeracionON=1;
+#endif            
         else if (TemperaturaHorno<90)												//Cuando la temperatura baja de 90 dejar de refrigerar
             f_ReleRefrigeracionON=0;
     
@@ -4227,15 +4234,15 @@ void Control1sX(void)
 	}
 	else{TimerRetardoRefrigeracion=0;}
 
-#ifdef COMPILAR_PIZZAMASTER
-    if (!f_HoraNoValida && !f_AbrirReleBloqueoTeclado && !f_HydrocleanON && (FuncionCocinado==PIZZAMASTER))
-    {
-        if ((PasosPizzamaster > 0) && (PasosPizzamaster < 4))
-            f_ReleRefrigeracionON=1;
-        else
-            f_ReleRefrigeracionON=0;    //Se activa solo por control de temperatura
-    }
-#endif    
+//#ifdef COMPILAR_PIZZAMASTER
+//    if (!f_HoraNoValida && !f_AbrirReleBloqueoTeclado && !f_HydrocleanON && (FuncionCocinado==PIZZAMASTER))
+//    {
+//        if ((PasosPizzamaster > 0) && (PasosPizzamaster < 4))
+//            f_ReleRefrigeracionON=1;
+//        else
+//            f_ReleRefrigeracionON=0;    //Se activa solo por control de temperatura
+//    }
+//#endif    
 
 #ifdef COMPILAR_PIROLISIS	
 	if((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK) && !f_FinPirolisis && !f_FinProgramacionDuracion && !f_FinProgramacionFin SOLO_MPZZ(&& !f_PizzaMasterCooldownON && !f_PizzamasterPreInicio))//el horno está cocinando.
