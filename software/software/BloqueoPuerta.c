@@ -41,7 +41,7 @@ uint8_t BloqueoPuertaLegible(void)
 	case HORNO_OFF_H600:
 	case PIRO_HK:
 	case PIRO_H600:        
-        if(DelayConmutador) {
+        if(DelayConmutador && !TimerEntradaModoTest) {
             DelayConmutador--;
             return 0;
         }

@@ -5,7 +5,7 @@ set code=".\3340603_Reloj_H2L_MMX_PIRO_code.hex"
 set eeprom=".\3340603_Reloj_H2L_MMX_PIRO_eeprom.hex"											
 set micro=STM8S105x6																	
 set programaPC="c:\STVP\STVP_CmdLine.exe" 												
-TITLE 3340603_Reloj_H2L_MMX_PIRO V0.21																
+TITLE 3340603_Reloj_H2L_MMX_PIRO V0.22																
 :inicio																				
 cls																					
 color 08																				

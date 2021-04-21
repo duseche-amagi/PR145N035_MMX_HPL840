@@ -216,6 +216,7 @@ extern void ResetFuncionECO(void);
 extern void ResetHydroclean(void);
 #ifdef COMPILAR_PIROLISIS
 extern byte8bits ControlCalentamiento;
+extern uint8_t TimerEntradaModoTest;
 #define f_NuevaTemperaturaSuperior		ControlCalentamiento.BIT.BIT0
 #define f_NuevaTemperaturaInferior		ControlCalentamiento.BIT.BIT1
 #define f_CambioFuncion					ControlCalentamiento.BIT.BIT2
