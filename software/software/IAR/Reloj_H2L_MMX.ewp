@@ -3202,7 +3202,7 @@
         <debug>0</debug>
         <option>
           <name>GenDeviceSelectMenu</name>
-          <state>STM8S105S6	STM8S105S6</state>
+          <state>STM8S105S4	STM8S105S4</state>
         </option>
         <option>
           <name>GenCodeModel</name>
@@ -4796,7 +4796,7 @@
         <debug>0</debug>
         <option>
           <name>GenDeviceSelectMenu</name>
-          <state>STM8S105S6	STM8S105S6</state>
+          <state>STM8S105S4	STM8S105S4</state>
         </option>
         <option>
           <name>GenCodeModel</name>
@@ -7984,7 +7984,7 @@
         <debug>0</debug>
         <option>
           <name>GenDeviceSelectMenu</name>
-          <state>STM8S105S6	STM8S105S6</state>
+          <state>STM8S105S4	STM8S105S4</state>
         </option>
         <option>
           <name>GenCodeModel</name>

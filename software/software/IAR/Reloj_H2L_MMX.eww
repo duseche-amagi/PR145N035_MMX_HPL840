@@ -79,6 +79,18 @@
         <project>Reloj_H2L_MMX</project>
         <configuration>33406xx_TC-WH-HL-FR-CR-CHEF_MMX_bootloader</configuration>
       </member>
+      <member>
+        <project>Reloj_H2L_MMX</project>
+        <configuration>3340626_RELOJ_TC_WH_HLP_FR_CR_MPZZ_MMX</configuration>
+      </member>
+      <member>
+        <project>Reloj_H2L_MMX</project>
+        <configuration>3340626_RELOJ_TC_WH_HLP_FR_CR_MPZZ_MMX_Debug</configuration>
+      </member>
+      <member>
+        <project>Reloj_H2L_MMX</project>
+        <configuration>3340603_Reloj_H2L_MMX_PIRO_Debug</configuration>
+      </member>
     </batchDefinition>
   </batchBuild>
 </workspace>

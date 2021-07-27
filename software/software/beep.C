@@ -4,7 +4,7 @@
 #include "iodefine.h"
 #include "main.h"
 #include "micro.h"
-
+#include "beep.h"
 
 
 //1 beeps largo de 3s ON, 100ms OFF
@@ -24,12 +24,12 @@
 #define TIEMPO_OFF_BEEP_AVISO			(100/BASE_TIEMPOS)
 
 #define NUMERO_BEEPS_PIROLISIS		(3)
-#define TIEMPO_ON_BEEP_PIROLISIS 	(100/BASE_TIEMPOS)		
+#define TIEMPO_ON_BEEP_PIROLISIS 	(100/BASE_TIEMPOS)
 #define TIEMPO_OFF_BEEP_PIROLISIS	(100/BASE_TIEMPOS)
 
 //60 beeps cada 20 segundos-->360 en 2 minutos, 3 por segundo, 1 cada 0.340s, 220ms ON, 120ms OFF
 #define TIEMPO_ON_BEEP_PRECALENTAMIENTO		(5)
-#define TIEMPO_OFF_BEEP_PRECALENTAMIENTO	(200/BASE_TIEMPOS)		
+#define TIEMPO_OFF_BEEP_PRECALENTAMIENTO	(200/BASE_TIEMPOS)
 #define NUMERO_BEEPS_PRECALENTAMIENTO		(100/BASE_TIEMPOS)
 
 //1 beeps seguidos de 220ms ON, 120ms OFF
@@ -47,7 +47,9 @@
 #define TIEMPO_ON_BEEP_TEST_OCULTO		(200/BASE_TIEMPOS)
 #define TIEMPO_OFF_BEEP_TEST_OCULTO		(100/BASE_TIEMPOS)
 
-
+#if 1
+__tiny FlagsBeep_t FlagsBeep;
+#else
 _Bool f_BeepAviso;
 _Bool f_BeepOK;
 _Bool f_BeepBloqueo;
@@ -56,8 +58,7 @@ _Bool f_BeepPrecalentamiento; //cuenta el numero de veces que se repite el pitid
 _Bool f_BeepTestOculto;
 _Bool f_BeepON;
 _Bool f_BeepHydro;
-
-
+#endif
 static uint8_t TiempoON;
 static uint8_t TiempoOFF;
 static uint16_t  NumeroBeeps;
@@ -70,14 +71,15 @@ void ResetBeepX(void)
 	TiempoOFF=0;
 	NumeroBeeps=0;
 	TimeoutBeep=0;
-	f_BeepAviso=0;
-	f_BeepOK=0;
-	f_BeepBloqueo=0;
-	f_BeepTecla=0;
-	f_BeepON=0;
-	f_BeepHydro=0;
+	FlagsBeep.Todos=0;
+//	f_BeepAviso=0;
+//	f_BeepOK=0;
+//	f_BeepBloqueo=0;
+//	f_BeepTecla=0;
+//	f_BeepON=0;
+//	f_BeepHydro=0;
 	EstadoBeepHydro=0;
-	f_BeepPrecalentamiento=0;
+//	f_BeepPrecalentamiento=0;
 
 	BeepOFF();
 }
@@ -146,7 +148,7 @@ void BeepX(void)
 		f_BeepTestOculto=0;
 		TiempoON=TIEMPO_ON_BEEP_TEST_OCULTO;
 		TiempoOFF=TIEMPO_OFF_BEEP_TEST_OCULTO;
-		NumeroBeeps=NUMERO_BEEPS_TEST_OCULTO;	
+		NumeroBeeps=NUMERO_BEEPS_TEST_OCULTO;
 	}
 	if(f_BeepHydro)
 	{
@@ -157,7 +159,7 @@ void BeepX(void)
 				TiempoOFF=(200/BASE_TIEMPOS);
 				NumeroBeeps=2;
 				EstadoBeepHydro++;
-			break;			  
+			break;
 			case 1:
 				if((NumeroBeeps==0) && 	(TimeoutBeep==0))
 				{
