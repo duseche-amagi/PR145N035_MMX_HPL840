@@ -49,7 +49,7 @@
 		#define VERSION_SOFTWARE_UNIDADES	CARACTER_2
 
 #define COMPILAR_PIROLISIS
-#undef COMPILAR_TEST_COMPROBADOR
+//#undef COMPILAR_TEST_COMPROBADOR
 #endif
 
 //€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
