@@ -54,6 +54,8 @@ void main(void)
 			BeepX();
 			TouchX();
 			RecepcionX();
+                        GasX();
+                       
 #ifdef COMPILAR_TEST_MANUAL
 			if(f_TestManual)TestManualX();
 #elif defined(COMPILAR_TEST_COMPROBADOR)

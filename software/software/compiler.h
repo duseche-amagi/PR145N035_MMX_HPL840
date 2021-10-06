@@ -154,6 +154,19 @@
 
 #endif
 
+//€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+//€€€€€€€€         3340630 RELOJ TC-WH-HL-GAS-ETRON-MMX    €€€€€€€€€€€€€
+//€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+#ifdef COMPILAR_3340630 //33406XX      RELOJ TC-WH-HL-FR-CR-GAS-MMX
+
+        #define VERSION_SOFTWARE_MILES		CARACTER_U
+        #define VERSION_SOFTWARE_CENTENAS	CARACTER_0
+        #define VERSION_SOFTWARE_DECENAS	CARACTER_0
+        #define VERSION_SOFTWARE_UNIDADES	CARACTER_6
+
+#define COMPILAR_GAS_ETRON
+
+#endif
 
 //€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
 //€€€€€€€€         3340626 RELOJ TC-WH-HLP-FR-CR-MPZZ-MMX     €€€€€€€€€€€

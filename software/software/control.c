@@ -4412,3 +4412,132 @@ void Control1sX(void)
 		}
 	}
 }
+
+//Espacio de pruebas GasX()
+//f_ReleON= 1 estado por defecto
+//RL1 ON= Relé  cerrado        
+//RL1 OFF = Relé abierto
+
+
+#ifdef COMPILAR_GAS_ETRON
+uint16_t TimerSignal; //Timer de 3 segundos para espera de activacion conmutador a pin 4
+uint16_t TimerMissSignal; 
+_Bool f_pregas;
+_Bool f_gasON;
+_Bool f_error1;
+_Bool f_eblink;
+
+  
+void Error_Mensaje(void){
+  
+  if (f_error1){   //Display con mensaje fijo
+    DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_E);
+    //DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,SEGMENTO_E);
+    DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
+    DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,CARACTER_0);
+    DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,CARACTER_1);
+  }      
+    if ((f_eblink) && (f_DisplayIntermitente1s)){   //Parpadeo 
+    DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_E);
+    //DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,SEGMENTO_E);
+    DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
+    DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,CARACTER_0);
+    DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,CARACTER_1);
+   }
+}
+
+
+//if(FuncionCocinado!=ESTATICO_ H600)
+
+
+void GasX(void){    //Se hace un monitoreo constante del estado del conmutador
+  
+
+/* #ifdef COMPILAR_GAS_ETRON
+  uint16_t TimerSignal; //Timer de 3 segundos para espera de activacion conmutador a pin 4
+uint16_t TimerMissSignal; 
+_Bool f_pregas;
+_Bool f_gasON;
+_Bool f_error1;
+_Bool f_eblink;
+  */
+
+  if(FuncionCocinado!=HORNO_OFF_GAS){ //Si el conmutador ha sido activado 
+    if(FuncionCocinado==HORNO_PRE_GAS){  //Se evalua si se detecto pines 1,2,3
+      TimerSignal = (3000/BASE_TIEMPOS); //Inicio conteo
+        do{     // mientras se encuentra activo timer de espera
+          TimerSignal--;  
+        }while (TimerSignal!=0); //el bucle termina
+      f_pregas = 1; 
+      f_ReleON = 0; //Abro RL1
+      f_ReleRefrigeracionON = 0; //Cierro RL2 
+    }
+    
+  //En el caso de la programación total, al no estar en marcha el RL2, no funcionará el motor de
+//refrigeración y no habrá detección de señal en Pin 4. En este caso no aparece el mensaje
+//de error. El procedimiento anterior se pondrá en marcha en cuanto la programación de
+//tiempo inicie el proceso.
+  /*if (f_ReleRefrigeracionON){  //Si no se pone en marcha RL2
+  f_error1 = 0;  //No es posible la deteccion de pin 4 
+  }*/
+  
+    if ((TimerSignal==0) && (FuncionCocinado==HORNO_ON_GAS)){  //Al detectar pin 1,2,3,4
+    f_ReleON = 1; //Cierro RL1 e inicia cocinado 
+    f_gasON = 1; //Funcion de gas activa
+    TimerMissSignal = (3000/BASE_TIEMPOS); //Se inicia timer de deteccion de funcion gas activa
+        do{     // mientras se encuentra activo timer de funcion de gas activa
+          TimerMissSignal--;  
+        }while (TimerMissSignal!=0); //el bucle termina 
+    }else if ((TimerSignal==0) && (FuncionCocinado==HORNO_PRE_GAS)){   //Agotado tiempo de espera para pin 4 
+    f_ReleON = 0;  //Se abre RL1 
+    f_error1= 1;  //se detecta error 
+    Error_Mensaje();  
+    }else if ((f_error1) && (FuncionCocinado==HORNO_ON_GAS)) { //Si se logra detectar pin 4 
+        f_eblink = 1;
+        f_error1 = 0;
+        Error_Mensaje();
+     }/*else {
+    
+  }
+ 
+    
+    if (FuncionCocinado==HORNO_PRE_GAS) && (f_gasON) && (TimerMissSignal==0){
+        f_ReleON = 0; //Abre RL1
+        f_error1 = 1;
+        Error_Mensaje();
+        if (f_error1) && (FuncionCocinado==HORNO_ON_GAS) { //Si se logra detectar pin 4 
+        f_eblink = 1;
+        f_error1 = 0;
+        Error_Mensaje();
+        }
+        }*/
+  
+     /* if ((f_eblink) && (tecla==TECLA_OK)){   //Se da paso de gas por parte del usuario 
+        f_eblink = 0;
+        f_ReleON = 1; //Se cierra RL1
+       }
+  */
+    
+    //uint8_t tecla
+    
+    
+//Si durante un funcionamiento ya iniciado con señal en J9 Pin 1,2,3,4, desaparece la señal en
+//Pin4 durante 3 segundos (y solamente esa señal, manteniéndose Pin1,2,3), se actúa como
+//indicado en puntos 5,6 y 7.   
+    
+    
+  }else {
+     f_eblink = 0;
+     f_error1 = 0;
+     f_pregas  = 0;
+     f_gasON  = 0;
+     Error_Mensaje();
+  }
+   
+
+}
+
+#endif
+
+
+

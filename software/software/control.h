@@ -6,6 +6,8 @@ extern void ResetSCI(void);
 extern void ResetControlTemperaturaX(void);
 extern void ControlTemperaturaX(void);
 extern void ECOX(void);
+extern void GasX(void);
+extern void Error_Mensaje(void);
 extern _Bool f_Punto;
 extern _Bool f_PuntoIntermitente;
 extern _Bool f_ShowRoom;
@@ -67,9 +69,26 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
 	#define	HYDROCLEAN_HK 	            B10001100
 	#define	ECO1_HK			            B10001000
 	#define	ECO2_HK			            B10000100
-	#define	PIRO_HK 		            B10000000  
-    #define	ECO2_H600					B11000000 
-#else   //COMPILAR_PIZZAMASTER
+	#define	PIRO_HK 	                    B10000000  
+    #define	ECO2_H600			        B11000000 
+//#else   //COMPILAR_PIZZAMASTER
+
+//prueba
+#endif
+
+#ifdef COMPILAR_GAS_ETRON             
+
+//#elifdef COMPILAR_GAS_ETRON                   
+#define HORNO_OFF_GAS                       B01101100           
+#define ESTATICO_ H600                      B00101100
+#define HORNO_PRE_GAS                       B01100000
+#define HORNO_ON_GAS                        B01101000
+
+#else
+
+#endif
+
+
 
 #ifndef COMPILAR_GAS
 #ifdef COMPILAR_PIROLISIS
@@ -110,7 +129,6 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
         #define HORNO_OFF_HK                B01001100
         #define HORNO_OFF_GAS               B01100100
         //#define HYDROCLEAN_H600             B01101000        
-#endif
 
 #endif  //else por ifdef COMPILAR_PIZZAMASTER
 
