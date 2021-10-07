@@ -54,7 +54,7 @@ void main(void)
 			BeepX();
 			TouchX();
 			RecepcionX();
-                        //GasX();
+                        GasX();
                        
 #ifdef COMPILAR_TEST_MANUAL
 			if(f_TestManual)TestManualX();

@@ -10,7 +10,7 @@
 #if (!(	\
     defined(COMPILAR_3340602)||defined(COMPILAR_3340603)||defined(COMPILAR_3340604)|| \
     defined(COMPILAR_3340609)||defined(COMPILAR_3340610)||defined(COMPILAR_3340611)|| \
-    defined(COMPILAR_3340615)||defined(COMPILAR_33406xx)||defined(COMPILAR_3340616)|| \
+    defined(COMPILAR_3340615)||defined(COMPILAR_33406xx)||defined(COMPILAR_3340616)|| defined(COMPILAR_3340630)|| \
     defined(COMPILAR_33406xx_PM) \
 ))
 //                   Código      Conjunto        Denominación                      Nombre de la Configuración
