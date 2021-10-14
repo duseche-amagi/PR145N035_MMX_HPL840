@@ -54,7 +54,7 @@ void main(void)
 			BeepX();
 			TouchX();
 			RecepcionX();
-                        GasX();
+                        
                        
 #ifdef COMPILAR_TEST_MANUAL
 			if(f_TestManual)TestManualX();
@@ -70,7 +70,10 @@ void main(void)
 			else
 			{
 				ControlX();//Desde aquí se puede activar el test;
-		   		DisplayX();
+#ifdef COMPILAR_GAS_ETRON
+		   		GasX();
+#endif
+                                DisplayX();
 			}
 			TransmisionX();
 #ifdef COMPILAR_PIROLISIS
