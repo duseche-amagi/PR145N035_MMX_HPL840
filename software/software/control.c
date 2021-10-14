@@ -1557,7 +1557,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 			}
 			break;
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
-		case EstadoReloj_f://Horno en reposo mostrando la hora
+		case EstadoReloj_NORMAL://Horno en reposo mostrando la hora
 
 
                 if(f_Aviso)//si hay tiempo de aviso se muestra siempre el aviso	restante
