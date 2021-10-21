@@ -19288,7 +19288,7 @@
         </option>
         <option>
           <name>IccGenerateDebugInfo</name>
-          <state>0</state>
+          <state>1</state>
         </option>
         <option>
           <name>IccOutputFile</name>
@@ -19481,7 +19481,7 @@
         </option>
         <option>
           <name>AsmDebugInfo</name>
-          <state>0</state>
+          <state>1</state>
         </option>
         <option>
           <name>AsmListFile</name>

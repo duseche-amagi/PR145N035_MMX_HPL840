@@ -367,17 +367,11 @@ uint8_t TimerInerciaPM;
 #endif  
 
 #ifdef COMPILAR_GAS_ETRON
-uint16_t TimerSignal= (60000/BASE_TIEMPOS);  //Tiempo de deteccion de senal  
-uint16_t TimerMissSignal = (20000/BASE_TIEMPOS); //Tiempo de perdida de senal
-_Bool f_RL1;
-_Bool f_RL2;
-_Bool f_pregas;
-_Bool f_timeoutdone;
-_Bool f_gasON;
-_Bool f_gasOFF;
-_Bool f_error1;
-_Bool f_eblink;
-_Bool f_signal4;
+#define E01_TIMEUOT (3000/BASE_TIEMPOS)
+uint16_t TimerSignal_P4= E01_TIMEUOT;  //Tiempo de deteccion de senal
+_Bool f_PREGAS;
+_Bool f_E01_GAS;
+_Bool f_E01_GAS_Blink;
 #endif 
 
 //ECO
@@ -512,6 +506,16 @@ void CambioFuncion(void)
         if(NuevoEstadoEntradas==PRE_GAS){
           EstadoEntradas=NuevoEstadoEntradas;
           NuevoEstadoReloj=EstadoReloj_PRE_GAS;  
+        }
+        
+        if((NuevoEstadoEntradas==HORNO_ON_GAS)){
+          if(f_E01_GAS || f_E01_GAS_Blink){
+            EstadoEntradas=PRE_GAS;
+            //EstadoEntradas=NuevoEstadoEntradas;
+            NuevoEstadoReloj=EstadoReloj_PRE_GAS; 
+          }/*else
+            EstadoEntradas=NuevoEstadoEntradas;
+            NuevoEstadoReloj=EstadoReloj_NORMAL;*/
         }
 #endif
 #ifdef COMPILAR_PIROLISIS      
@@ -815,7 +819,7 @@ void ControlX(void)
 #endif
 
 #ifndef COMPILAR_PIROLISIS
-#ifndef COMPILAR_GAS
+#if (!defined(COMPILAR_GAS) && !defined(COMPILAR_GAS_ETRON))
 	if(ENTRADA_SELECCION_CAVIDAD)
     {
         NuevoEstadoEntradas+=B10000000;
@@ -875,6 +879,9 @@ void ControlX(void)
 #ifdef COMPILAR_GAS
                            ||(FuncionCocinado==HORNO_OFF_GAS)||(FuncionCocinado!=ESTATICO_H600)
 #endif
+#ifdef COMPILAR_GAS_ETRON
+                           ||(FuncionCocinado==HORNO_OFF_GAS)||(FuncionCocinado!=ESTATICO_H600)||(FuncionCocinado!=PRE_GAS)||(FuncionCocinado!=HORNO_ON_GAS)
+#endif
                              )	{f_AbrirReleBloqueoTeclado=1;}
 			else							{TimerSeguridadNinos=(2000/BASE_TIEMPOS);}
 		}
@@ -897,6 +904,9 @@ void ControlX(void)
 #ifdef COMPILAR_GAS
                            ||(FuncionCocinado==HORNO_OFF_GAS)||(FuncionCocinado!=ESTATICO_H600)
 #endif
+#ifdef COMPILAR_GAS_ETRON
+                           ||(FuncionCocinado==HORNO_OFF_GAS)||(FuncionCocinado!=ESTATICO_H600)||(FuncionCocinado!=PRE_GAS)||(FuncionCocinado!=HORNO_ON_GAS)
+#endif
                                                ))
 		{
 			TimerSeguridadNinos--;
@@ -907,6 +917,10 @@ void ControlX(void)
 #ifdef COMPILAR_GAS
                         ||(FuncionCocinado!=HORNO_OFF_GAS)||(FuncionCocinado==ESTATICO_H600)
 #endif
+#ifdef COMPILAR_GAS_ETRON
+                        ||(FuncionCocinado!=HORNO_OFF_GAS)||(FuncionCocinado==ESTATICO_H600)||(FuncionCocinado==PRE_GAS)||(FuncionCocinado==HORNO_ON_GAS)
+#endif
+
                           )
 			TimerSeguridadNinos=(2000/BASE_TIEMPOS);
 	}
@@ -967,7 +981,11 @@ void ControlX(void)
 #ifdef COMPILAR_PIROLISIS
     if((EstadoEntradas!=NuevoEstadoEntradas) && (!f_HoraNoValida) && !f_AbrirReleBloqueoTeclado && (EstadoPirolisis!=EstadoPirolisis_ESPERA_DESBLOQUEO) && (EstadoReloj!=EstadoReloj_FALLO) SOLO_MPZZ(&& !f_PizzaMasterCooldownON))
 #else
-	if((EstadoEntradas!=NuevoEstadoEntradas) && (!f_HoraNoValida) && !f_AbrirReleBloqueoTeclado)
+#ifdef COMPILAR_GAS_ETRON
+	if((EstadoEntradas!=NuevoEstadoEntradas) && (!f_HoraNoValida) && !f_AbrirReleBloqueoTeclado && (!(EstadoEntradas == HORNO_ON_GAS && NuevoEstadoEntradas==PRE_GAS && !f_E01_GAS)) && (!(NuevoEstadoEntradas==HORNO_ON_GAS && EstadoEntradas == PRE_GAS && f_E01_GAS)) )
+#else
+        if((EstadoEntradas!=NuevoEstadoEntradas) && (!f_HoraNoValida) && !f_AbrirReleBloqueoTeclado)
+#endif
 #endif
         
 	{
@@ -1014,7 +1032,7 @@ void ControlX(void)
             else                 
 #endif
                 
-#ifndef COMPILAR_GAS
+#if (!defined(COMPILAR_GAS) && !defined(COMPILAR_GAS_ETRON))
 				if(NuevoEstadoEntradas==HYDROCLEAN_HK)//HYDROCLEAN HK
 				{
 //#ifdef COMPILAR_PIROLISIS
@@ -1160,7 +1178,7 @@ void ControlX(void)
 
 				}
 #endif
-#ifndef COMPILAR_GAS
+#if (!defined(COMPILAR_GAS) && !defined(COMPILAR_GAS_ETRON))
 				else if(NuevoEstadoEntradas==ECO1_HK)//ECO1 HK
 				{
 #ifndef COMPILAR_PIROLISIS
@@ -1246,6 +1264,9 @@ void ControlX(void)
 				else
 #endif
 				{
+/*#ifdef COMPILAR_GAS_ETRON                                  
+                                  if ((NuevoEstadoEntradas!=PRE_GAS) && (NuevoEstadoEntradas!=HORNO_ON_GAS))
+#endif  */                                  
 					CambioFuncion();
 					if(!f_Aviso && !f_Avisando)CancelarEdicionAvisador();
 					else f_EditandoAviso=0;
@@ -1261,14 +1282,21 @@ void ControlX(void)
 #endif
 			}
                                     
-#ifdef COMPILAR_GAS_ETRON
-                         else if (NuevoEstadoEntradas==PRE_GAS){
-                            CambioFuncion();
-                          }          
-#endif      
+/*#ifdef COMPILAR_GAS_ETRON
+            else if ((NuevoEstadoEntradas==PRE_GAS)||(NuevoEstadoEntradas==HORNO_ON_GAS)){
+                if ((NuevoEstadoEntradas==PRE_GAS) && ((FuncionCocinado!=HORNO_ON_GAS) || (FuncionCocinado==HORNO_ON_GAS)&& f_E01_GAS))
+                    CambioFuncion();
+
+                if ((NuevoEstadoEntradas==HORNO_ON_GAS) && (FuncionCocinado==PRE_GAS) && !f_E01_GAS)
+                    CambioFuncion();
+            }
+#endif*/      
 			else if((NuevoEstadoEntradas==HORNO_OFF_H600)||(NuevoEstadoEntradas==HORNO_OFF_HK)
 #ifdef COMPILAR_GAS
                            ||(NuevoEstadoEntradas==HORNO_OFF_GAS)||(NuevoEstadoEntradas!=ESTATICO_H600)
+#endif
+#ifdef COMPILAR_GAS_ETRON
+                           ||(NuevoEstadoEntradas==HORNO_OFF_GAS)||(NuevoEstadoEntradas!=ESTATICO_H600)||(NuevoEstadoEntradas!=PRE_GAS)||(NuevoEstadoEntradas!=HORNO_ON_GAS)
 #endif
                                   )
 			{
@@ -1291,17 +1319,20 @@ void ControlX(void)
 #ifdef COMPILAR_GAS
        &&(FuncionCocinado!=HORNO_OFF_GAS)&&(FuncionCocinado==ESTATICO_H600)
 #endif
+#ifdef COMPILAR_GAS_ETRON
+       &&(FuncionCocinado!=HORNO_OFF_GAS) && (FuncionCocinado!=PRE_GAS) && ((FuncionCocinado==ESTATICO_H600) || ((FuncionCocinado==HORNO_ON_GAS) && (!f_E01_GAS)))
+#endif
+           
 #ifdef COMPILAR_PIZZAMASTER
        &&!f_PizzaMasterCooldownON
 #endif           
          &&(!f_ProgramacionDuracion || !f_ProgramacionFin)){SetLED(ARO_DRCH_1);SetLED(ARO_DRCH_2);SetLED(ARO_IZD_1);SetLED(ARO_IZD_2);}
+    
 	if(((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK)
-#ifdef COMPILAR_GAS
-            ||(FuncionCocinado==HORNO_OFF_GAS)
-#endif
-              )
-#ifndef COMPILAR_GAS
-           && (f_ModoECO_ON)
+#if (defined(COMPILAR_GAS) || defined(COMPILAR_GAS_ETRON))
+            ||(FuncionCocinado==HORNO_OFF_GAS))
+#else
+          ) && (f_ModoECO_ON)
 #endif
              )
 
@@ -1672,13 +1703,16 @@ if(EstadoReloj!=NuevoEstadoReloj)
 
 #else
                 if((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)
-#ifdef COMPILAR_GAS
+#ifdef COMPILAR_GAS_ETRON
+                   &&(FuncionCocinado!=HORNO_OFF_GAS)&&((FuncionCocinado==ESTATICO_H600) || (FuncionCocinado==HORNO_ON_GAS))
+#else
+                   
+    #ifdef COMPILAR_GAS
                    &&(FuncionCocinado!=HORNO_OFF_GAS)&&(FuncionCocinado==ESTATICO_H600)
-#endif
-
-#ifndef COMPILAR_GAS
+    #else
                        &&(FuncionCocinado!=HYDROCLEAN_H600)&&(FuncionCocinado!=HYDROCLEAN_HK)
-#endif
+    #endif
+#endif                           
                          && f_VisualizacionTiempoON && !f_FinProgramacionDuracion && !f_FinProgramacionFin)
 #endif
 				{
@@ -2661,25 +2695,32 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #endif  //pizzamaster
 #endif  //pirolisis 
         
+#ifdef COMPILAR_GAS_ETRON        
         case EstadoReloj_PRE_GAS:
-#ifdef COMPILAR_GAS_ETRON
-      if (f_error1){   //Display con mensaje fijo
-        DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_E);
-        DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
-        DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,CARACTER_0);
-        DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,CARACTER_1);
-      }
-      
-      if ((f_eblink) && (f_DisplayIntermitente1s)){   //Display con Parpadeo 
-        DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_E);
-        DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
-        DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,CARACTER_0);
-        DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,CARACTER_1);
-   }
-   
-   if(Teclado==TECLA_OK){
-     NuevoEstadoReloj=EstadoReloj_NORMAL;
-   }
+            
+            if (!f_E01_GAS && !f_E01_GAS_Blink && f_PREGAS){//TODO: no hay especificacion definida para este caso, por ahora mostramos -- --                
+                DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,    CARACTER_GUION_BAJO);
+                DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS, CARACTER_GUION_BAJO);
+                DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,  CARACTER_GUION_BAJO);
+                DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES, CARACTER_GUION_BAJO);                
+            } else if (f_E01_GAS && !f_E01_GAS_Blink){   //Display con mensaje fijo
+                DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_E);
+                DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
+                DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,CARACTER_0);
+                DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,CARACTER_1);
+            } else if ((f_E01_GAS_Blink) && (f_DisplayIntermitente1s)){   //Display con Parpadeo 
+                DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_E);
+                DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
+                DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,CARACTER_0);
+                DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,CARACTER_1);
+            }
+
+            if((Teclado==TECLA_OK) && (f_E01_GAS_Blink)){
+                f_E01_GAS = 0;
+                f_E01_GAS_Blink = 0;
+                TimerSignal_P4 = E01_TIMEUOT;
+                NuevoEstadoReloj=EstadoReloj_NORMAL;
+            }
       
       break;
 #endif
@@ -2769,18 +2810,19 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #ifdef COMPILAR_GAS
        &&(FuncionCocinado!=HORNO_OFF_GAS)
 #endif
+#ifdef COMPILAR_GAS_ETRON
+       &&(FuncionCocinado!=HORNO_OFF_GAS) && (FuncionCocinado!=PRE_GAS)
+#endif
 #ifdef COMPILAR_CHEF
        &&(!f_VisualizacionChef)
 #endif
        && !f_FinProgramacionDuracion && !f_FinProgramacionFin){SetLED(LED_CALENTAMIENTO);}
-#ifdef COMPILAR_GAS_ETRON
-       if(((f_ReleRefrigeracionON || f_RL2 || (TimerTestRefrigeracion>0))&& !f_ShowRoom && !f_AbrirReleBloqueoTeclado)||(TimerRefrigeracion>0)){RELE_VENTILADOR_ON;f_PausaTouchRefrigeracion=1;}
-#else
+    
        if(((f_ReleRefrigeracionON || (TimerTestRefrigeracion>0))&& !f_ShowRoom && !f_AbrirReleBloqueoTeclado)||(TimerRefrigeracion>0)){RELE_VENTILADOR_ON;f_PausaTouchRefrigeracion=1;}
-#endif
        else {RELE_VENTILADOR_OFF;f_PausaTouchRefrigeracion=0;}
+    
 #ifdef COMPILAR_GAS_ETRON
-	if(f_ReleON && !f_ShowRoom && !f_ECO_OFF || f_RL1){RELE_PRINCIPAL_ON;f_PausaTouchPrincipal=1;}
+        if(f_ReleON && !f_ShowRoom && !f_ECO_OFF && !f_PREGAS){RELE_PRINCIPAL_ON;f_PausaTouchPrincipal=1;}
 #else
         if(f_ReleON && !f_ShowRoom && !f_ECO_OFF){RELE_PRINCIPAL_ON;f_PausaTouchPrincipal=1;}
 #endif        
@@ -2811,37 +2853,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 		}
 #endif
 #endif
-              
-#ifdef  COMPILAR_GAS_ETRON      
-  if(FuncionCocinado!=HORNO_OFF_GAS){     //Si el conmutador ha sido activado 
-    if(FuncionCocinado==PRE_GAS){  //Deteccion de pines 1,2,3
-      f_RL1 = 0;//Abro RL1
-      f_RL2 = 0;//Cierro RL2 
-      //f_ReleON = 0; //Abro RL1
-      //f_ReleRefrigeracionON = 0; //Cierro RL2 
-    }               
-    if ((f_pregas) && (FuncionCocinado==HORNO_ON_GAS)){  // Deteccio de pines 1,2,3,4 en el tiempo establecido
-      //f_ReleON = 1; //Cierro RL1 e inicia cocinado 
-      f_RL1 = 1; //Cierro RL1 e inicia cocinado
-    }else if ((f_pregas) && (FuncionCocinado==PRE_GAS)||(f_gasOFF)){   //Agotado tiempo de espera para pin 4 
-      f_RL1 = 0; //Se abre RL1 
-      //f_ReleON = 0;  //Se abre RL1 
-      //Error_Mensaje();  //Mensaje de error correspondiente 
-    }else if ((f_error1) && (FuncionCocinado==HORNO_ON_GAS)) { //Reaparece pin 4. Revisar
-        f_RL1 = 0; //Se abre RL1  
-     }
- 
-    if (Teclado==TECLA_OK){   //Se da paso de gas por parte del usuario 
-        f_eblink = 0;
-        f_RL1 = 1; //Se cierra RL1
-        //f_ReleON = 1; //Se cierra RL1
-       }   
     
-}
-  
-   
-#endif
-
 }//final controlx
 
 //#endif
@@ -3778,9 +3790,14 @@ void ControlTemperaturaX(void)
         if (PausaRefrigeracion)				f_ReleRefrigeracionON=0;else			//Después de reset no activar la refrigeración, hay que dar tiempo a leer la temperatura
 #ifdef COMPILAR_PIROLISIS            
         if (BloqueoPuerta.TiempoMotorActivo)f_ReleRefrigeracionON=0;else			//El relé de refrigeración y el de bloqueo no se pueden activar a la vez porque la fuente no puede dar tanta corriente
-#endif            
+#endif
+#ifdef COMPILAR_GAS_ETRON
+        if ((FuncionCocinado==PRE_GAS) || (FuncionCocinado==HORNO_ON_GAS))          //El relé de refrigeración siempre activo en funciones de Gas
+            f_ReleRefrigeracionON=1;
+        else  
+#endif
         if (TemperaturaHorno>95)			f_ReleRefrigeracionON=1;else			//Si está caliente --> refrigerar
-        if (TimerTestRefrigeracion>0)		f_ReleRefrigeracionON=1;else			//Si está hacindo el test de ventilador --> refrigerar
+        if (TimerTestRefrigeracion>0)		f_ReleRefrigeracionON=1;else			//Si está hacindo el test de ventilador --> refrigerar            
         if(((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK))		//Si el conmutador no está en 0
                 && !f_HoraNoValida 													//y el horno ha sido puesto en hora
                 && !f_ShowRoom														//y no está en modo showroom
@@ -4309,7 +4326,7 @@ void Control1sX(void)
 		&& (MinutosRetardoCocinado==0) && (SegundosRetardoCocinado==0) && !f_FinPirolisis SOLO_MPZZ(&& (FuncionCocinado!=PIZZAMASTER)))
 #else
 	if(((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)
-#ifdef COMPILAR_GAS
+#if (defined(COMPILAR_GAS) || defined(COMPILAR_GAS_ETRON))
                     &&(FuncionCocinado!=HORNO_OFF_GAS)&&(FuncionCocinado==ESTATICO_H600)
 #endif
                       ) && !f_HoraNoValida && !f_AbrirReleBloqueoTeclado && !f_HydrocleanON
@@ -4347,6 +4364,9 @@ void Control1sX(void)
 #ifdef COMPILAR_GAS
            &&(FuncionCocinado!=HORNO_OFF_GAS)&&(FuncionCocinado==ESTATICO_H600)
 #endif
+#ifdef COMPILAR_GAS
+           &&(FuncionCocinado!=HORNO_OFF_GAS)&&((FuncionCocinado==ESTATICO_H600)||(FuncionCocinado==HORNO_ON_GAS))
+#endif               
              )//el horno está cocinando.
 #endif
 	{
@@ -4399,11 +4419,11 @@ void Control1sX(void)
                     else if(TimerContadorTiempoON>=(45*60))
                     //PIROLISIS
                     {
-    #if (defined(COMPILAR_PIROLISIS) || defined(COMPILAR_GAS))
+    #if (defined(COMPILAR_PIROLISIS) || defined(COMPILAR_GAS)) || (defined(COMPILAR_GAS_ETRON))
                         if(f_PuertaCerrada)
     #endif
                             TimerRefrigeracion=(55*60);
-    #if (defined(COMPILAR_PIROLISIS) || defined(COMPILAR_GAS))
+    #if (defined(COMPILAR_PIROLISIS) || defined(COMPILAR_GAS)) || (defined(COMPILAR_GAS_ETRON))
                         else
                             TimerRefrigeracion=(30*60);
     #endif
@@ -4434,6 +4454,9 @@ void Control1sX(void)
 #ifdef COMPILAR_GAS
             ||(FuncionCocinado==HORNO_OFF_GAS)||(FuncionCocinado!=ESTATICO_H600)
 #endif
+#ifdef COMPILAR_GAS_ETRON
+            ||(FuncionCocinado==HORNO_OFF_GAS)||(FuncionCocinado==PRE_GAS)||(FuncionCocinado!=ESTATICO_H600)||(FuncionCocinado!=HORNO_ON_GAS)
+#endif                
               || !f_ReleON) && !f_HydrocleanON)
 #endif
 	{
@@ -4498,6 +4521,9 @@ void Control1sX(void)
 #ifdef COMPILAR_GAS
            &&(EstadoEntradas!=HORNO_OFF_GAS)&&(EstadoEntradas==ESTATICO_H600)
 #endif
+#ifdef COMPILAR_GAS_ETRON
+           &&(EstadoEntradas!=HORNO_OFF_GAS)&&((EstadoEntradas==ESTATICO_H600) || (FuncionCocinado==PRE_GAS) || (FuncionCocinado==HORNO_ON_GAS))
+#endif
              )
 //	if(EstadoEntradas!=HORNO_OFF)
 	{
@@ -4512,77 +4538,37 @@ void Control1sX(void)
 
    
 #ifdef COMPILAR_GAS_ETRON
-
-/*
-void Error_Mensaje(void){
-  
-    if (f_error1){   //Display con mensaje fijo
-    DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_E);
-    //DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,SEGMENTO_E);
-    DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
-    DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,CARACTER_0);
-    DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,CARACTER_1);
-  }      
-    if ((f_eblink) && (f_DisplayIntermitente1s)){   //Parpadeo 
-    DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_E);
-    //DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,SEGMENTO_E);
-    DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
-    DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,CARACTER_0);
-    DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,CARACTER_1);
-   }
-}
- */ 
-
 void GasX(void){    //Se hace un monitoreo constante del estado del conmutador
-   
-  if(FuncionCocinado!=HORNO_OFF_GAS){ //Si el conmutador ha sido activado 
-    if(FuncionCocinado==PRE_GAS){  //Se evalua si se detecto pines 1,2,3
-     TimerSignal--;  
-        if(TimerSignal==0){ //Finalizado tiempo de deteccion
-        f_pregas = 1; 
-        TimerSignal = (60000/BASE_TIEMPOS);
+
+    f_PREGAS = 0;
+    
+    if(FuncionCocinado!=HORNO_OFF_GAS){                 //Si el conmutador ha sido activado
+        
+        if ((FuncionCocinado==PRE_GAS || ((EstadoEntradas==HORNO_ON_GAS) && (NuevoEstadoEntradas==PRE_GAS))) && (!f_E01_GAS)) {   //Se evalua si se detecto pines 1,2,3
+            TimerSignal_P4--;  
+            if(TimerSignal_P4==0){                      //Finalizado tiempo de deteccion
+                f_E01_GAS = 1; 
+                TimerSignal_P4 = E01_TIMEUOT;
+            }
         }
+       
+        if ((NuevoEstadoEntradas==HORNO_ON_GAS) && (f_E01_GAS)){  //Deteccion pines 1,2,3,4
+            f_E01_GAS_Blink = 1;
+        }
+        
+        if ((FuncionCocinado==PRE_GAS) || (NuevoEstadoEntradas==PRE_GAS)){
+            f_PREGAS = 1;
+        }else{
+            f_PREGAS = 0;
+        }
+        
     }
-
-     if ((f_pregas) && (FuncionCocinado==HORNO_ON_GAS)){  //Deteccion pines 1,2,3,4
-      TimerMissSignal--; 
-       f_gasON = 1; //Funcion de gas activa
-       if (TimerMissSignal==0){ //el bucle termina 
-        f_timeoutdone = 1;
-        TimerMissSignal = (20000/BASE_TIEMPOS); 
-       }  
-     }else {
-         f_error1= 1;
-       }
-    
-      
-      if ((!f_gasON) && (FuncionCocinado==HORNO_ON_GAS)) { //Si aparece pin 4 
-        f_eblink = 1; //Blinkeo error 
-        f_error1 = 0;
-        f_signal4 = 1; //Recuperada senal pin 4 
-     }
-    
-  
-    
-    if ((f_timeoutdone) && (FuncionCocinado!=HORNO_ON_GAS) && (FuncionCocinado==PRE_GAS)){ //Desaparace pin 4 luego de un funcionamiento ya iniciado 
-      f_gasOFF = 1;
+    else {
+        f_E01_GAS_Blink = 0;
+        f_E01_GAS = 0;
+        TimerSignal_P4 = E01_TIMEUOT;
     }
-     
-    
-    
-  }else {
-     f_eblink = 0;
-     f_error1 = 0;
-     f_pregas  = 0;
-     f_gasON  = 0;
-     f_gasOFF = 0;
-     f_timeoutdone = 0;
-     f_signal4 = 0; 
-  }
-   
-
 }
-
 #endif
 
 

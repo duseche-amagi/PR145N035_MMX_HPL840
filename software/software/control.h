@@ -76,8 +76,16 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
 //prueba
 #endif
 
+#ifdef COMPILAR_GAS_ETRON
+                
+    #define HORNO_OFF_GAS               B01101100
+    #define HORNO_OFF_H600              B01101100
+    #define HORNO_OFF_HK                B01001100
+    #define ESTATICO_H600               B00101100
+    #define PRE_GAS                     B01100000
+    #define HORNO_ON_GAS                B01101000
 
-
+#else
 
 #ifndef COMPILAR_GAS
 #ifdef COMPILAR_PIROLISIS
@@ -113,25 +121,15 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
 	#define	ECO2_H600		            B10000000
 #endif
 #else
-#ifdef COMPILAR_GAS_ETRON             
+    #define HORNO_OFF_H600              B01101100
+    #define ESTATICO_H600               B00101100
+    #define HORNO_OFF_HK                B01001100
+    #define HORNO_OFF_GAS               B01100100
+    //#define HYDROCLEAN_H600             B01101000        
 
-//#elifdef COMPILAR_GAS_ETRON                   
-#define HORNO_OFF_GAS                       B01101100 
-#define HORNO_OFF_H600                      B01101100
-#define HORNO_OFF_HK                        B01001100
-#define ESTATICO_H600                       B00101100
-#define PRE_GAS                             B01100000
-#define HORNO_ON_GAS                        B01101000
-
-#else
-        #define HORNO_OFF_H600              B01101100
-        #define ESTATICO_H600               B00101100
-        #define HORNO_OFF_HK                B01001100
-        #define HORNO_OFF_GAS               B01100100
-        //#define HYDROCLEAN_H600             B01101000        
- 
+#endif //else de GAS_ETRON
 #endif  //else por ifdef COMPILAR_PIZZAMASTER
-#endif
+
 
 #ifdef  COMPILAR_SABBAT
     #define TIEMPO_CALENTAMIENTO_SABBAT_MAX			10 //Amagi/imarquez
