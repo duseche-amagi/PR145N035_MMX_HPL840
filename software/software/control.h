@@ -82,8 +82,8 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
     #define HORNO_OFF_H600              B01101100
     #define HORNO_OFF_HK                B01001100
     #define ESTATICO_H600               B00101100
-    #define PRE_GAS                     B01100000
-    #define HORNO_ON_GAS                B01101000
+    #define PRE_GAS                     B00001100
+    #define HORNO_ON_GAS                B00000100
 
 #else
 

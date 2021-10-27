@@ -367,7 +367,7 @@ uint8_t TimerInerciaPM;
 #endif  
 
 #ifdef COMPILAR_GAS_ETRON
-#define E01_TIMEUOT (3000/BASE_TIEMPOS)
+#define E01_TIMEUOT (30000/BASE_TIEMPOS)
 uint16_t TimerSignal_P4= E01_TIMEUOT;  //Tiempo de deteccion de senal
 _Bool f_PREGAS;
 _Bool f_E01_GAS;
@@ -982,7 +982,7 @@ void ControlX(void)
     if((EstadoEntradas!=NuevoEstadoEntradas) && (!f_HoraNoValida) && !f_AbrirReleBloqueoTeclado && (EstadoPirolisis!=EstadoPirolisis_ESPERA_DESBLOQUEO) && (EstadoReloj!=EstadoReloj_FALLO) SOLO_MPZZ(&& !f_PizzaMasterCooldownON))
 #else
 #ifdef COMPILAR_GAS_ETRON
-	if((EstadoEntradas!=NuevoEstadoEntradas) && (!f_HoraNoValida) && !f_AbrirReleBloqueoTeclado && (!(EstadoEntradas == HORNO_ON_GAS && NuevoEstadoEntradas==PRE_GAS && !f_E01_GAS)) && (!(NuevoEstadoEntradas==HORNO_ON_GAS && EstadoEntradas == PRE_GAS && f_E01_GAS)) )
+	if((EstadoEntradas!=NuevoEstadoEntradas) && (!f_HoraNoValida) && !f_AbrirReleBloqueoTeclado && (!(EstadoEntradas == HORNO_ON_GAS && NuevoEstadoEntradas==PRE_GAS && !f_E01_GAS)) && (!(NuevoEstadoEntradas==HORNO_ON_GAS && EstadoEntradas == PRE_GAS && f_E01_GAS)))
 #else
         if((EstadoEntradas!=NuevoEstadoEntradas) && (!f_HoraNoValida) && !f_AbrirReleBloqueoTeclado)
 #endif
@@ -1775,11 +1775,14 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #endif
 
 #ifndef COMPILAR_PIROLISIS
+#ifndef COMPILAR_GAS_ETRON ///agregado
+       
 			if(Teclado==TECLA_OK)
 			{
 				f_VisualizacionTiempoON=!f_VisualizacionTiempoON;
 				IniBeepCorto();
 			}
+#endif //agregado                
 #endif
 #ifdef COMPILAR_CHEF
                 if (f_VisualizacionChef)
