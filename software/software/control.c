@@ -1591,31 +1591,33 @@ if(EstadoReloj!=NuevoEstadoReloj)
 			break;
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 		case EstadoReloj_NORMAL://Horno en reposo mostrando la hora
-
-                  if((FuncionCocinado==PRE_GAS && f_E01_GAS) || ((NuevoEstadoEntradas==HORNO_ON_GAS) && (f_E01_GAS)) ){
+#ifdef GAS_ETRON
+                 if((FuncionCocinado==PRE_GAS && f_E01_GAS) || ((NuevoEstadoEntradas==HORNO_ON_GAS) && (f_E01_GAS)) ){
                                        
-            if (f_E01_GAS && !f_E01_GAS_Blink){   //Display con mensaje fijo
-                DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_E);
-                DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
-                DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,CARACTER_0);
-                DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,CARACTER_1);
-            } else if ((f_E01_GAS_Blink) && (f_DisplayIntermitente1s)){   //Display con Parpadeo 
-                DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_E);
-                DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
-                DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,CARACTER_0);
-                DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,CARACTER_1);
-            }
+                    if (f_E01_GAS && !f_E01_GAS_Blink){   //Display con mensaje fijo
+                      DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_E);
+                      DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
+                      DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,CARACTER_0);
+                      DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,CARACTER_1);
+                    } else if ((f_E01_GAS_Blink) && (f_DisplayIntermitente1s)){   //Display con Parpadeo 
+                      DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_E);
+                      DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
+                      DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,CARACTER_0);
+                      DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,CARACTER_1);
+                    }
 
-            if((Teclado==TECLA_OK) && (f_E01_GAS_Blink)){
-                f_E01_GAS = 0;
-                f_E01_GAS_Blink = 0;
-                TimerSignal_P4 = E01_TIMEUOT;
-            }
-              break;
-                  } else{
+                 if((Teclado==TECLA_OK) && (f_E01_GAS_Blink)){
+                   f_E01_GAS = 0;
+                   f_E01_GAS_Blink = 0;
+                   TimerSignal_P4 = E01_TIMEUOT;
+                 }
+                    break;
+       
+#else                /* } else{*/
 
                 if(f_Aviso)//si hay tiempo de aviso se muestra siempre el aviso	restante
                 {
+#endif 
 				if(TiempoAviso<10)
 				{
 					char2BCD(SegundosAviso);
@@ -1650,7 +1652,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 				if(f_ProgramacionFin)
 					SetLED(LED_HORA_FIN);
 			}
-			else if(f_ProgramacionDuracion || f_ProgramacionFin)//si no hay aviso y hay duracion se muestra la duracion restante
+			else if((f_ProgramacionDuracion || f_ProgramacionFin) /*&& (FuncionCocinado==HORNO_ON_GAS || FuncionCocinado==ESTATICO_H600)*/)//si no hay aviso y hay duracion se muestra la duracion restante
 			{
 				if(f_ProgramacionFin && f_ProgramacionDuracion && ((MinutosRetardoCocinado>0) || (SegundosRetardoCocinado>0)))//si hay hora fin seleccionada se muestra la hora hasta que empiece el cocinado
 				{					 																						//una vez empezado el cocinado se muestra la duracion restante
@@ -1817,7 +1819,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
                 if (f_chef) {SetLED(LED_CHEF); f_CocinadoChef = 1;}
 #endif
 	break;
-  } 
+  //} 
            
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 	case EstadoReloj_SELECCION_FUNCION:
@@ -2031,6 +2033,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 	break;	
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 		case EstadoReloj_PROGRAMACION_DURACION:
+               //   if((FuncionCocinado==ESTATICO_H600)|| (FuncionCocinado==HORNO_ON_GAS)){
 			DisplayDuracion();
 			if(f_DisplayIntermitente500ms)
 				SetLED(LED_DURACION);
@@ -2070,7 +2073,9 @@ if(EstadoReloj!=NuevoEstadoReloj)
 				if(f_TimerReloj)
 					EstadoReloj=EstadoReloj_NORMAL;
 			}
+       // }
 			break;
+        
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 		case EstadoReloj_PROGRAMACION_FIN:
 
