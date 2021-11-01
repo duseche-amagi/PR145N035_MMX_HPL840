@@ -983,11 +983,11 @@ void ControlX(void)
 #ifdef COMPILAR_PIROLISIS
     if((EstadoEntradas!=NuevoEstadoEntradas) && (!f_HoraNoValida) && !f_AbrirReleBloqueoTeclado && (EstadoPirolisis!=EstadoPirolisis_ESPERA_DESBLOQUEO) && (EstadoReloj!=EstadoReloj_FALLO) SOLO_MPZZ(&& !f_PizzaMasterCooldownON))
 #else
-#ifdef COMPILAR_GAS_ETRON
-	if((EstadoEntradas!=NuevoEstadoEntradas) && (!f_HoraNoValida) && !f_AbrirReleBloqueoTeclado /*&& (!(EstadoEntradas == HORNO_ON_GAS && NuevoEstadoEntradas==PRE_GAS && !f_E01_GAS)) && (!(NuevoEstadoEntradas==HORNO_ON_GAS && EstadoEntradas == PRE_GAS && f_E01_GAS))*/)
-#else
+//#ifdef COMPILAR_GAS_ETRON
+//	if((EstadoEntradas!=NuevoEstadoEntradas) && (!f_HoraNoValida) && !f_AbrirReleBloqueoTeclado /*&& (!(EstadoEntradas == HORNO_ON_GAS && NuevoEstadoEntradas==PRE_GAS && !f_E01_GAS)) && (!(NuevoEstadoEntradas==HORNO_ON_GAS && EstadoEntradas == PRE_GAS && f_E01_GAS))*/)
+//#else
         if((EstadoEntradas!=NuevoEstadoEntradas) && (!f_HoraNoValida) && !f_AbrirReleBloqueoTeclado)
-#endif
+//#endif
 #endif
         
 	{
@@ -1591,9 +1591,10 @@ if(EstadoReloj!=NuevoEstadoReloj)
 			break;
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 		case EstadoReloj_NORMAL://Horno en reposo mostrando la hora
-#ifdef GAS_ETRON
-                 if((FuncionCocinado==PRE_GAS && f_E01_GAS) || ((NuevoEstadoEntradas==HORNO_ON_GAS) && (f_E01_GAS)) ){
-                                       
+                  
+#ifdef COMPILAR_GAS_ETRON
+                if((FuncionCocinado==PRE_GAS && f_E01_GAS) || ((NuevoEstadoEntradas==HORNO_ON_GAS) && (f_E01_GAS)) ){
+                                     
                     if (f_E01_GAS && !f_E01_GAS_Blink){   //Display con mensaje fijo
                       DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_E);
                       DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
@@ -1606,18 +1607,21 @@ if(EstadoReloj!=NuevoEstadoReloj)
                       DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,CARACTER_1);
                     }
 
-                 if((Teclado==TECLA_OK) && (f_E01_GAS_Blink)){
-                   f_E01_GAS = 0;
-                   f_E01_GAS_Blink = 0;
-                   TimerSignal_P4 = E01_TIMEUOT;
-                 }
-                    break;
-       
-#else                /* } else{*/
+                    if((Teclado==TECLA_OK) && (f_E01_GAS_Blink)){
+                      f_E01_GAS = 0;
+                      f_E01_GAS_Blink = 0;
+                      TimerSignal_P4 = E01_TIMEUOT;
+                    }
 
+                    break;
+               
+                } else  
+           #endif                            
+                { 
+          
                 if(f_Aviso)//si hay tiempo de aviso se muestra siempre el aviso	restante
                 {
-#endif 
+
 				if(TiempoAviso<10)
 				{
 					char2BCD(SegundosAviso);
@@ -1818,8 +1822,11 @@ if(EstadoReloj!=NuevoEstadoReloj)
                 }
                 if (f_chef) {SetLED(LED_CHEF); f_CocinadoChef = 1;}
 #endif
+                }             
 	break;
-  //} 
+ 
+                
+
            
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 	case EstadoReloj_SELECCION_FUNCION:
@@ -4400,7 +4407,7 @@ void Control1sX(void)
            &&(FuncionCocinado!=HORNO_OFF_GAS)&&(FuncionCocinado==ESTATICO_H600)
 #endif
 #ifdef COMPILAR_GAS
-           &&(FuncionCocinado!=HORNO_OFF_GAS)&&((FuncionCocinado==ESTATICO_H600)||(FuncionCocinado==HORNO_ON_GAS))
+           &&(FuncionCocinado!=HORNO_OFF_GAS)&&((FuncionCocinado==ESTATICO_H600))
 #endif               
              )//el horno está cocinando.
 #endif

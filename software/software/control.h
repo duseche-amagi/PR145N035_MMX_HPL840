@@ -74,7 +74,7 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
 //#else   //COMPILAR_PIZZAMASTER
 
 //prueba
-#endif
+#else
 
 #ifdef COMPILAR_GAS_ETRON
                 
@@ -129,7 +129,7 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
 
 #endif //else de GAS_ETRON
 #endif  //else por ifdef COMPILAR_PIZZAMASTER
-
+#endif
 
 #ifdef  COMPILAR_SABBAT
     #define TIEMPO_CALENTAMIENTO_SABBAT_MAX			10 //Amagi/imarquez
