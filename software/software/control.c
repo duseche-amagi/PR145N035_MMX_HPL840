@@ -504,21 +504,7 @@ void CambioFuncion(void)
         }
 #endif
  
-  /* 
-#ifdef COMPILAR_GAS_ETRON        
-        if(NuevoEstadoEntradas==PRE_GAS){
-          EstadoEntradas=NuevoEstadoEntradas;
-          NuevoEstadoReloj=EstadoReloj_PRE_GAS;  
-        }
-        
-        if((NuevoEstadoEntradas==HORNO_ON_GAS)){
-          if(f_E01_GAS || f_E01_GAS_Blink){
-            EstadoEntradas=PRE_GAS;
-            //EstadoEntradas=NuevoEstadoEntradas;
-            NuevoEstadoReloj=EstadoReloj_PRE_GAS; 
-          }
-        }
-#endif */
+
 
 #ifdef COMPILAR_PIROLISIS      
 		f_CambioFuncion=1;
@@ -1611,6 +1597,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
                       f_E01_GAS = 0;
                       f_E01_GAS_Blink = 0;
                       TimerSignal_P4 = E01_TIMEUOT;
+                      IniBeepCorto();
                     }
 
                     break;
@@ -2735,37 +2722,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #endif  //pizzamaster
 #endif  //pirolisis 
  
- /*  
-#ifdef COMPILAR_GAS_ETRON        
-        case EstadoReloj_PRE_GAS:
-            
-            if (!f_E01_GAS && !f_E01_GAS_Blink && f_PREGAS){//TODO: no hay especificacion definida para este caso, por ahora mostramos -- --                
-                DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,    CARACTER_GUION_BAJO);
-                DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS, CARACTER_GUION_BAJO);
-                DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,  CARACTER_GUION_BAJO);
-                DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES, CARACTER_GUION_BAJO);                
-            } else if (f_E01_GAS && !f_E01_GAS_Blink){   //Display con mensaje fijo
-                DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_E);
-                DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
-                DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,CARACTER_0);
-                DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,CARACTER_1);
-            } else if ((f_E01_GAS_Blink) && (f_DisplayIntermitente1s)){   //Display con Parpadeo 
-                DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_E);
-                DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
-                DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,CARACTER_0);
-                DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,CARACTER_1);
-            }
 
-            if((Teclado==TECLA_OK) && (f_E01_GAS_Blink)){
-                f_E01_GAS = 0;
-                f_E01_GAS_Blink = 0;
-                TimerSignal_P4 = E01_TIMEUOT;
-                //NuevoEstadoReloj=EstadoReloj_NORMAL;
-            }
-      
-      break;
-#endif
-*/
 	}//final 
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -2860,15 +2817,15 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #endif
        && !f_FinProgramacionDuracion && !f_FinProgramacionFin){SetLED(LED_CALENTAMIENTO);}
     
-       if(((f_ReleRefrigeracionON || (TimerTestRefrigeracion>0))&& !f_ShowRoom && !f_AbrirReleBloqueoTeclado)||(TimerRefrigeracion>0)){RELE_VENTILADOR_ON;f_PausaTouchRefrigeracion=1;}
+       if(((f_ReleRefrigeracionON || (TimerTestRefrigeracion>0))&& !f_ShowRoom && !f_AbrirReleBloqueoTeclado)||(TimerRefrigeracion>0)){RELE_VENTILADOR_ON; f_PausaTouchRefrigeracion=1;}
        else {RELE_VENTILADOR_OFF;f_PausaTouchRefrigeracion=0;}
     
 #ifdef COMPILAR_GAS_ETRON
-        if(f_ReleON && !f_ShowRoom && !f_ECO_OFF && !f_E01_GAS /*&& !f_PREGAS */){RELE_PRINCIPAL_ON;f_PausaTouchPrincipal=1;}
+        if(f_ReleON && !f_ShowRoom && !f_ECO_OFF && !f_E01_GAS){RELE_PRINCIPAL_ON; f_PausaTouchPrincipal=1;}
 #else
-        if(f_ReleON && !f_ShowRoom && !f_ECO_OFF){RELE_PRINCIPAL_ON;f_PausaTouchPrincipal=1;}
+        if(f_ReleON && !f_ShowRoom && !f_ECO_OFF){RELE_PRINCIPAL_ON; f_PausaTouchPrincipal=1;}
 #endif        
-	else {RELE_PRINCIPAL_OFF;f_PausaTouchPrincipal=0;}
+	else {RELE_PRINCIPAL_OFF; f_PausaTouchPrincipal=0;}
 #endif // del #ifndef COMPILAR_PIROLISIS
 
 
@@ -4597,13 +4554,7 @@ void GasX(void){    //Se hace un monitoreo constante del estado del conmutador
         if ((NuevoEstadoEntradas==HORNO_ON_GAS) && (f_E01_GAS)){  //Deteccion pines 1,2,3,4
             f_E01_GAS_Blink = 1;
         }
-   /*     
-        if ((FuncionCocinado==PRE_GAS) || (NuevoEstadoEntradas==PRE_GAS)){
-            f_PREGAS = 1;
-        }else{
-            f_PREGAS = 0;
-        }
-  */      
+  
     }
     else {
         f_E01_GAS_Blink = 0;
