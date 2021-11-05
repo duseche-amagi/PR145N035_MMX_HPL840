@@ -107,6 +107,9 @@
 
 #define TIEMPO_EXTRA_CALENTAMIENTO_TURBO (120000/BASE_TIEMPOS)
 
+#define SCREEN_TIMEUOT (2000/BASE_TIEMPOS)
+uint16_t TimerEsperaPantalla = SCREEN_TIMEUOT;
+
 byte8bits f_Visualizaciones;
 #ifdef COMPILAR_PIROLISIS
 byte8bits ControlCalentamiento;
@@ -376,6 +379,9 @@ _Bool f_E01_GAS;
 _Bool f_E01_GAS_Blink;
 #endif 
 
+
+_Bool f_TiempoEspera;
+
 //ECO
 void ResetFuncionECO(void)
 {
@@ -536,6 +542,7 @@ void ResetControlX(void)
 	f_RetardoRefrigeracion=0;
 
 	f_BloqueoTeclado=0;
+        f_TiempoEspera = 0;
 
 	//HYDROCLEAN
 	f_HydrocleanON=0;
@@ -964,15 +971,24 @@ void ControlX(void)
 		{
 			FinBeepAviso();
 		}       
-#endif        
+#endif                  
 	}
+        
+        if(!f_TiempoEspera){       
+          TimerEsperaPantalla--;
+          if(TimerEsperaPantalla==0){                      
+            f_TiempoEspera = 1; 
+            TimerEsperaPantalla = SCREEN_TIMEUOT;
+          }
+        }     
+            
 #ifdef COMPILAR_PIROLISIS
     if((EstadoEntradas!=NuevoEstadoEntradas) && (!f_HoraNoValida) && !f_AbrirReleBloqueoTeclado && (EstadoPirolisis!=EstadoPirolisis_ESPERA_DESBLOQUEO) && (EstadoReloj!=EstadoReloj_FALLO) SOLO_MPZZ(&& !f_PizzaMasterCooldownON))
 #else
 //#ifdef COMPILAR_GAS_ETRON
 //	if((EstadoEntradas!=NuevoEstadoEntradas) && (!f_HoraNoValida) && !f_AbrirReleBloqueoTeclado /*&& (!(EstadoEntradas == HORNO_ON_GAS && NuevoEstadoEntradas==PRE_GAS && !f_E01_GAS)) && (!(NuevoEstadoEntradas==HORNO_ON_GAS && EstadoEntradas == PRE_GAS && f_E01_GAS))*/)
 //#else
-        if((EstadoEntradas!=NuevoEstadoEntradas) && (!f_HoraNoValida) && !f_AbrirReleBloqueoTeclado)
+        if((EstadoEntradas!=NuevoEstadoEntradas) && (!f_HoraNoValida) && !f_AbrirReleBloqueoTeclado /*&& f_TiempoEspera*/)
 //#endif
 #endif
         
@@ -1308,7 +1324,7 @@ void ControlX(void)
        &&(FuncionCocinado!=HORNO_OFF_GAS)&&(FuncionCocinado==ESTATICO_H600)
 #endif
 #ifdef COMPILAR_GAS_ETRON
-       &&(FuncionCocinado!=HORNO_OFF_GAS) /*&& (FuncionCocinado!=PRE_GAS)*/ && (FuncionCocinado==ESTATICO_H600) || (FuncionCocinado==HORNO_ON_GAS && !f_E01_GAS) || (FuncionCocinado==PRE_GAS && !f_E01_GAS)
+       &&(FuncionCocinado!=HORNO_OFF_GAS) /*&& (FuncionCocinado!=PRE_GAS)*/ && ((FuncionCocinado==ESTATICO_H600) || (FuncionCocinado==HORNO_ON_GAS && !f_E01_GAS) || (FuncionCocinado==PRE_GAS && !f_E01_GAS))
 #endif
            
 #ifdef COMPILAR_PIZZAMASTER
@@ -1406,13 +1422,12 @@ if(EstadoReloj!=NuevoEstadoReloj)
 		TimerTermicoOFF=0;
 #endif
     
-#ifdef COMPILAR_PIROLISIS     
-    static uint16_t PausaControl=1100/BASE_TIEMPOS;	
-	if (PausaControl)
-		PausaControl--;
+    
+    static uint16_t PausaControl=2000/BASE_TIEMPOS;	
+    if (PausaControl)
+      PausaControl--;
     else
-#endif
-    switch(EstadoReloj)
+      switch(EstadoReloj)
 	{
 //////////////////////////////////////////////////////////////////////////////////////////////////////
 		//RESET:En este estado con el reloj se pueden hacer 4 cosas
@@ -4541,7 +4556,7 @@ void GasX(void){    //Se hace un monitoreo constante del estado del conmutador
 
     //f_PREGAS = 0;
     
-    if(FuncionCocinado!=HORNO_OFF_GAS){                 //Si el conmutador ha sido activado
+    if((FuncionCocinado!=HORNO_OFF_GAS) && (!(f_ProgramacionDuracion && f_ProgramacionFin) && (FuncionCocinado==PRE_GAS || (FuncionCocinado==HORNO_ON_GAS)))){                 //Si el conmutador ha sido activado
         
         if ((FuncionCocinado==PRE_GAS || ((EstadoEntradas==HORNO_ON_GAS) && (NuevoEstadoEntradas==PRE_GAS))) && (!f_E01_GAS)) {   //Se evalua si se detecto pines 1,2,3
             TimerSignal_P4--;  
