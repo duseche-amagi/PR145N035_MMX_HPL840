@@ -874,9 +874,9 @@ void ControlX(void)
 #ifdef COMPILAR_GAS
                            ||(FuncionCocinado==HORNO_OFF_GAS)||(FuncionCocinado!=ESTATICO_H600)
 #endif
-#ifdef COMPILAR_GAS_ETRON
-                           ||(FuncionCocinado==HORNO_OFF_GAS)||(FuncionCocinado!=ESTATICO_H600)||(FuncionCocinado!=PRE_GAS)||(FuncionCocinado!=HORNO_ON_GAS)
-#endif
+//#ifdef COMPILAR_GAS_ETRON
+//                           ||(FuncionCocinado==HORNO_OFF_GAS) /*||(FuncionCocinado!=ESTATICO_H600)||(FuncionCocinado!=PRE_GAS)||(FuncionCocinado!=HORNO_ON_GAS)*/
+//#endif
                              )	{f_AbrirReleBloqueoTeclado=1;}
 			else							{TimerSeguridadNinos=(2000/BASE_TIEMPOS);}
 		}
@@ -899,9 +899,9 @@ void ControlX(void)
 #ifdef COMPILAR_GAS
                            ||(FuncionCocinado==HORNO_OFF_GAS)||(FuncionCocinado!=ESTATICO_H600)
 #endif
-#ifdef COMPILAR_GAS_ETRON
-                           ||(FuncionCocinado==HORNO_OFF_GAS)||(FuncionCocinado!=ESTATICO_H600)||(FuncionCocinado!=PRE_GAS)||(FuncionCocinado!=HORNO_ON_GAS)
-#endif
+//#ifdef COMPILAR_GAS_ETRON
+//                           || (FuncionCocinado==HORNO_OFF_GAS) /*|| (FuncionCocinado!=ESTATICO_H600)||(FuncionCocinado!=PRE_GAS)||(FuncionCocinado!=HORNO_ON_GAS)*/
+//#endif
                                                ))
 		{
 			TimerSeguridadNinos--;

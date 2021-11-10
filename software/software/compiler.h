@@ -4,6 +4,7 @@
 
 #define COMPILAR_TEST_COMPROBADOR
 
+
 //€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
 //€€€€€€€€      SELECCIONAR UNO DE ESTOS HORNOS, EL RESTO DEJARLOS COMENTADOS       €€€€€€€€€€€€€
 //€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
@@ -162,7 +163,7 @@
         #define VERSION_SOFTWARE_MILES		CARACTER_U
         #define VERSION_SOFTWARE_CENTENAS	CARACTER_0
         #define VERSION_SOFTWARE_DECENAS	CARACTER_0
-        #define VERSION_SOFTWARE_UNIDADES	CARACTER_1
+        #define VERSION_SOFTWARE_UNIDADES	CARACTER_2
 
 #define COMPILAR_GAS_ETRON
 

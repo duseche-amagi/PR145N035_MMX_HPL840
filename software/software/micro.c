@@ -237,8 +237,8 @@ void IniMicro(void)
 	GPIO_Init(GPIOE,GPIO_PIN_5,GPIO_MODE_OUT_PP_LOW_FAST	);//DEC1
 	GPIO_Init(GPIOE,GPIO_PIN_6,GPIO_MODE_OUT_PP_LOW_FAST	);//DEC2
 																				
-	GPIO_Init(GPIOG,GPIO_PIN_0,GPIO_MODE_OUT_PP_LOW_FAST	);//fm
-	GPIO_Init(GPIOG,GPIO_PIN_1,GPIO_MODE_OUT_PP_LOW_FAST	);//gm
+	GPIO_Init(GPIOG,GPIO_PIN_0,GPIO_MODE_OUT_PP_HIGH_FAST	);//fm
+	GPIO_Init(GPIOG,GPIO_PIN_1,GPIO_MODE_OUT_PP_HIGH_FAST	);//gm
 #endif
         
 //########################################################################################################
