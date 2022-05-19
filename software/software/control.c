@@ -3749,7 +3749,8 @@ void ControlTemperaturaX(void)
             if ((FuncionCocinado==TURBO_H600) || 
                 (FuncionCocinado==ECO1_H600) || 
                 (FuncionCocinado==SABBAT_DEFROST_O_CHEF_H600) || 
-                (FuncionCocinado==PIRO_H600) )                      // Prender M.Turbo en precalentamiento
+                (FuncionCocinado==PIRO_H600) ||
+                (FuncionCocinado==HORNO_OFF_H600) )   // Prender M.Turbo en precalentamiento y en STANDBY para que no consuma el RELE! (es normalmente cerrado)
 //                 || ((FuncionCocinado==PIZZAMASTER) && f_PizzamasterON && (PasosPizzamaster==1 )) ) 
             {
                 RELE_PRINCIPAL_ON;
