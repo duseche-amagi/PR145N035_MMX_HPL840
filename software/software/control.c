@@ -326,9 +326,12 @@ uint8_t ConmutadorFuncionesFiltrado()
 #endif
 
 #ifdef COMPILAR_PIZZAMASTER
-#define PREHEAT_TIME_PM     (35*60)         //35 min
+  #define HORNO_H600  SEL3
+  #define PREHEAT_TIME_PM_H600    (35*60)         //35 min
+  #define PREHEAT_TIME_PM_HK      (35*60) //todo: valor por definir
 #define ALARM_TIME_PM       90              //90 s
-#define COOK_TIME_PM        (1*60*60+25*60) //1:25 horas
+#define COOK_TIME_PM_H600        (1*60*60+25*60) //1:25 horas
+#define COOK_TIME_PM_HK       (1*60*60+30*60)//todo: valor por definir
 //#define ATENUAR_PICO_TIME   300             //5 min
 
 uint8_t f_PizzamasterPreInicio;
@@ -501,7 +504,7 @@ void CambioFuncion(void)
         //if ((f_LamparaPuerta || f_LamparaCocinado || f_LamparaPermanente) && !BloqueoPuerta)    //Forzar apagar lampar, si se encuentra en proceso de bloqueo de puerta no modificar estado del RELE4
         //    ResetLampX();
         
-        if(NuevoEstadoEntradas==PIZZAMASTER)
+        if((NuevoEstadoEntradas==PIZZAMASTER_H600) || (NuevoEstadoEntradas==PIZZAMASTER_HK))
         {            
             ResetProgramacionX();
             ResetControlPizzamasterX();
@@ -693,7 +696,7 @@ void ControlX(void)
 
 #ifdef COMPILAR_PIZZAMASTER
 
-    if(FuncionCocinado == PIZZAMASTER)
+    if((FuncionCocinado == PIZZAMASTER_H600) || (FuncionCocinado == PIZZAMASTER_HK))
         TemperaturaConsignaHorno = TEMPERATURA_CONSIGNA_PIZZAMASTER;
     else
 #endif
@@ -726,7 +729,7 @@ void ControlX(void)
 //				RetardoDesconexionCalentamiento=0;
 				
 			if(!f_PirolisisON && !f_FinPirolisis && !f_HydrocleanON &&(TemperaturaConsignaHorno>=50)&&
-                (FuncionCocinado!=SABBAT_DEFROST_O_CHEF_H600)&&(FuncionCocinado!=SABBAT_DEFROST_O_CHEF_HK) SOLO_MPZZ(&& FuncionCocinado!=PIZZAMASTER))
+                (FuncionCocinado!=SABBAT_DEFROST_O_CHEF_H600)&&(FuncionCocinado!=SABBAT_DEFROST_O_CHEF_HK) SOLO_MPZZ(&& (FuncionCocinado!=PIZZAMASTER_H600) && (FuncionCocinado!=PIZZAMASTER_HK)))
 			{
 
 				f_VisualizacionTemperatura=1;TimerVisualizacion=TIMEOUT_VISUALIZACION_TEMPERATURA;
@@ -1013,12 +1016,12 @@ void ControlX(void)
 		 if(++TimerSeleccionFuncion>(200/BASE_TIEMPOS))
 		 {     
 #ifdef COMPILAR_PIZZAMASTER            
-            if ((EstadoEntradas != NuevoEstadoEntradas) && (EstadoEntradas == PIZZAMASTER) && /*(TemperaturaHorno < 90)&&*/(PasosPizzamaster!=4))
+            if ((EstadoEntradas != NuevoEstadoEntradas) && ((EstadoEntradas == PIZZAMASTER_H600) || (EstadoEntradas == PIZZAMASTER_HK))&& /*(TemperaturaHorno < 90)&&*/(PasosPizzamaster!=4))
             {
                 ResetControlPizzamasterX();
             }
             else
-                if ((EstadoEntradas != NuevoEstadoEntradas) && (EstadoEntradas == PIZZAMASTER))
+                if ((EstadoEntradas != NuevoEstadoEntradas) && ((EstadoEntradas == PIZZAMASTER_H600) || (EstadoEntradas == PIZZAMASTER_HK)))
                     f_PizzamasterPreInicio = 0;
 #endif             
 			//hay que apagar el pitido para que el mando haga caso
@@ -1797,7 +1800,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #ifdef COMPILAR_PIROLISIS
 #ifndef COMPILAR_CHEF
 			if((Teclado==TECLA_OK)&&(TemperaturaConsignaHorno>=50)&&(FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)&&
-            (FuncionCocinado!=SABBAT_DEFROST_O_CHEF_H600)&&(FuncionCocinado!=SABBAT_DEFROST_O_CHEF_HK) SOLO_MPZZ(&& FuncionCocinado!=PIZZAMASTER))
+            (FuncionCocinado!=SABBAT_DEFROST_O_CHEF_H600)&&(FuncionCocinado!=SABBAT_DEFROST_O_CHEF_HK) SOLO_MPZZ(&& (FuncionCocinado!=PIZZAMASTER_H600) && (FuncionCocinado!=PIZZAMASTER_HK)))
 			{
 				f_VisualizacionTemperatura=1;TimerVisualizacion=TIMEOUT_VISUALIZACION_TEMPERATURA;
 				IniBeepCorto();
@@ -2651,7 +2654,14 @@ if(EstadoReloj!=NuevoEstadoReloj)
             if (!TimerPizzamaster)
             {
                 PasosPizzamaster++;
-                TimerPizzamaster = COOK_TIME_PM;
+                if (HORNO_H600)
+                {
+                  TimerPizzamaster = COOK_TIME_PM_H600;
+                }
+                else
+                {
+                  TimerPizzamaster = COOK_TIME_PM_HK;
+                }
                 TimerAlarmPizzamaster = ALARM_TIME_PM;
                 IniBeepAviso(); //Emitir alarma 1:30 min
             }
@@ -3344,7 +3354,14 @@ void Control1sPizzamasterX(void)
 void ResetControlPizzamasterX(void)
 {    
     PasosPizzamaster = 0;
-    TimerPizzamaster = PREHEAT_TIME_PM;
+    if(HORNO_H600)
+    {
+      TimerPizzamaster = PREHEAT_TIME_PM_H600;
+    }
+    else
+    {
+      TimerPizzamaster = PREHEAT_TIME_PM_HK;
+    }
     TimerAlarmPizzamaster = 0;
     f_PizzamasterPreInicio = 0;
     f_PizzamasterON = 0;    
@@ -3570,7 +3587,7 @@ void LampX(uint8_t Teclado)
 {    
     if ((Teclado == TECLA_OK) && !f_HoraNoValida && ((EstadoReloj == EstadoReloj_NORMAL) || (EstadoReloj == EstadoReloj_PIZZAMASTER)) && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600) && (NuevoEstadoEntradas !=  HYDROCLEAN_H600))
     {
-        if ((NuevoEstadoEntradas ==  PIZZAMASTER) && (PasosPizzamaster == 3) && !f_Avisando)
+        if (((NuevoEstadoEntradas ==  PIZZAMASTER_H600) || (NuevoEstadoEntradas ==  PIZZAMASTER_HK))&& (PasosPizzamaster == 3) && !f_Avisando)
         {
             //Tecla OK en pizzamaster luego del precalentamiento
             f_LamparaCocinado = !f_LamparaCocinado;
@@ -3583,7 +3600,7 @@ void LampX(uint8_t Teclado)
                 ResetLampX();            
         }
         else
-            if(NuevoEstadoEntradas !=  PIZZAMASTER)
+            if((NuevoEstadoEntradas !=  PIZZAMASTER_H600) || (NuevoEstadoEntradas !=  PIZZAMASTER_HK))
             {
                 //Tecla OK en cualquier cocinado que no sea Pizzamaster y Pirolisis
                 if (f_LamparaCocinado)
@@ -3598,7 +3615,7 @@ void LampX(uint8_t Teclado)
             }
     }   
     
-    if (!f_HoraNoValida && (EstadoReloj == EstadoReloj_NORMAL) && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600) && (NuevoEstadoEntradas != PIZZAMASTER) && (NuevoEstadoEntradas !=  HYDROCLEAN_H600))
+    if (!f_HoraNoValida && (EstadoReloj == EstadoReloj_NORMAL) && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600) && (NuevoEstadoEntradas != PIZZAMASTER_H600) && (NuevoEstadoEntradas != PIZZAMASTER_HK)&& (NuevoEstadoEntradas !=  HYDROCLEAN_H600))
     {
         if (!f_PuertaCerrada)
         {
@@ -3615,7 +3632,7 @@ void LampX(uint8_t Teclado)
         }
     }
        
-    if ((f_ReleON || f_ECO_OFF) && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600) && (NuevoEstadoEntradas !=  HYDROCLEAN_H600) && (NuevoEstadoEntradas != PIZZAMASTER))
+    if ((f_ReleON || f_ECO_OFF) && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600) && (NuevoEstadoEntradas !=  HYDROCLEAN_H600) && (NuevoEstadoEntradas != PIZZAMASTER_H600) && (NuevoEstadoEntradas != PIZZAMASTER_HK))
     {
         //Lampara encendida durante 60s para cualquier cocinado que no sea Pizzamaster y Pirolisis
         if (!f_LamparaCocinado && (TimerContadorTiempoON == 2)/*&& !f_LamparaCocinado_inicial*/)
@@ -3653,7 +3670,7 @@ void ControlTemperaturaX(void)
             else
 #endif
 #ifdef COMPILAR_PIZZAMASTER
-            if (FuncionCocinado==PIZZAMASTER)
+            if ((FuncionCocinado==PIZZAMASTER_H600) || (FuncionCocinado==PIZZAMASTER_HK))
             {   
                 ControlTemperaturaPizzamasterX();
             }
@@ -3824,13 +3841,13 @@ void ControlTemperaturaX(void)
                 && !BloqueoPuerta.Fallo                                             //y no ha habido un fallo del circuito de bloqueo
 #endif
 #ifdef COMPILAR_PIZZAMASTER
-                && (FuncionCocinado!=PIZZAMASTER)
+                && (FuncionCocinado!=PIZZAMASTER_H600) && (FuncionCocinado!=PIZZAMASTER_HK)
 #endif
                 && !f_FinProgramacionDuracion && !f_FinProgramacionFin 				//y no ha terminado la función por tiempo
                 && !MinutosRetardoCocinado && !SegundosRetardoCocinado)				//y no hay inicio diferido
             f_ReleRefrigeracionON=1;												//si se cumple todo (es decir, está la función activa) entonces activar refrigeración
 #ifdef COMPILAR_PIZZAMASTER
-        else if (((FuncionCocinado==PIZZAMASTER) && (PasosPizzamaster > 0) && (PasosPizzamaster < 4)) || f_PizzaMasterCooldownON)
+        else if ((((FuncionCocinado==PIZZAMASTER_H600) || (FuncionCocinado==PIZZAMASTER_HK))&& (PasosPizzamaster > 0) && (PasosPizzamaster < 4)) || f_PizzaMasterCooldownON)
             f_ReleRefrigeracionON=1;
 #endif            
         else if (TemperaturaHorno<90)												//Cuando la temperatura baja de 90 dejar de refrigerar
@@ -4338,7 +4355,7 @@ void Control1sX(void)
 
 #ifdef COMPILAR_PIROLISIS
 	if(((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)) && !f_FinProgramacionDuracion && !f_FinProgramacionFin && !f_HoraNoValida && !f_AbrirReleBloqueoTeclado && !f_HydrocleanON
-		&& (MinutosRetardoCocinado==0) && (SegundosRetardoCocinado==0) && !f_FinPirolisis SOLO_MPZZ(&& (FuncionCocinado!=PIZZAMASTER)))
+		&& (MinutosRetardoCocinado==0) && (SegundosRetardoCocinado==0) && !f_FinPirolisis SOLO_MPZZ(&& (FuncionCocinado!=PIZZAMASTER_H600) && (FuncionCocinado!=PIZZAMASTER_HK)))
 #else
 	if(((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)
 #ifdef COMPILAR_GAS
@@ -4550,8 +4567,6 @@ void Control1sX(void)
 	}
 }
 
-
-   
 #ifdef COMPILAR_GAS_ETRON
 void GasX(void){    //Se hace un monitoreo constante del estado del conmutador
 

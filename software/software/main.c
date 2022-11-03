@@ -69,7 +69,7 @@ void main(void)
 #endif
 			else
 			{
-				ControlX();//Desde aquí se puede activar el test;
+				ControlX();//Desde aquí se puede activar el test;                           
 #ifdef COMPILAR_GAS_ETRON
 		   		GasX();
 #endif

@@ -268,7 +268,8 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 #endif     
 
 #ifdef COMPILAR_PIZZAMASTER
-		case PIZZAMASTER:
+		case PIZZAMASTER_H600:
+                case PIZZAMASTER_HK:
             c=sizeof(Compensacion_GrillSoleraPM);
             do compensacion=Compensacion_GrillSoleraPM[--c];
             while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_GrillSoleraPM[c-1]));
