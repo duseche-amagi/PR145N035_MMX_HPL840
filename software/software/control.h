@@ -191,8 +191,9 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
 #endif
     
 #ifdef COMPILAR_PIZZAMASTER
-    #define TEMPERATURA_CONSIGNA_PIZZAMASTER        345//340
-
+    #define TEMPERATURA_CONSIGNA_PIZZAMASTER_H600        345//340
+    #define TEMPERATURA_CONSIGNA_PIZZAMASTER_HK         300
+    
     void LampX(uint8_t Teclado);
     extern void ResetLampX(void);
     void ControlTemperaturaPizzamasterX(void);

@@ -1,0 +1,38 @@
+#Generating source browse information for project KSTM32G0
+
+
+#Abbreviations
+cc = C$:\Program$ Files$ (x86)\IAR$ Systems\Embedded$ Workbench$ 8.4\common\bin\SourceIndexer.exe
+ll = C$:\Program$ Files$ (x86)\IAR$ Systems\Embedded$ Workbench$ 8.4\common\bin\PbdLink.exe
+bd = C$:\Program$ Files$ (x86)\IAR$ Systems\Embedded$ Workbench$ 8.4\common\bin\makeBrowseData.exe
+
+
+
+#Rules
+rule index
+  depfile = $out.dep
+  command = $cc -out=$out -f $in
+rule link
+  command = $ll -M $out $in
+rule browsedata
+  command = $bd $in -output  $out
+
+
+
+#Build steps
+build avisador.pbi : index avisador.xcl
+build BloqueoPuerta.pbi : index BloqueoPuerta.xcl
+build Cocinado.pbi : index Cocinado.xcl
+build control.pbi : index control.xcl
+build display.pbi : index display.xcl
+build hora.pbi : index hora.xcl
+build main.pbi : index main.xcl
+build mat.pbi : index mat.xcl
+build temperat.pbi : index temperat.xcl
+build KSTM32G0_part0.pbi : link avisador.pbi BloqueoPuerta.pbi Cocinado.pbi
+build KSTM32G0_part1.pbi : link control.pbi display.pbi hora.pbi
+build KSTM32G0_part2.pbi : link main.pbi mat.pbi temperat.pbi
+build KSTM32G0.pbd : link KSTM32G0_part0.pbi KSTM32G0_part1.pbi KSTM32G0_part2.pbi
+build KSTM32G0.pbw : browsedata KSTM32G0.pbd
+
+

@@ -328,10 +328,10 @@ uint8_t ConmutadorFuncionesFiltrado()
 #ifdef COMPILAR_PIZZAMASTER
   #define HORNO_H600  SEL3
   #define PREHEAT_TIME_PM_H600    (35*60)         //35 min
-  #define PREHEAT_TIME_PM_HK      (35*60) //todo: valor por definir
+  #define PREHEAT_TIME_PM_HK      (30*60)         //30 min
 #define ALARM_TIME_PM       90              //90 s
 #define COOK_TIME_PM_H600        (1*60*60+25*60) //1:25 horas
-#define COOK_TIME_PM_HK       (1*60*60+30*60)//todo: valor por definir
+#define COOK_TIME_PM_HK       (1*60*60+30*60)   //1:30 horas
 //#define ATENUAR_PICO_TIME   300             //5 min
 
 uint8_t f_PizzamasterPreInicio;
@@ -696,8 +696,10 @@ void ControlX(void)
 
 #ifdef COMPILAR_PIZZAMASTER
 
-    if((FuncionCocinado == PIZZAMASTER_H600) || (FuncionCocinado == PIZZAMASTER_HK))
-        TemperaturaConsignaHorno = TEMPERATURA_CONSIGNA_PIZZAMASTER;
+    if(FuncionCocinado == PIZZAMASTER_H600)
+        TemperaturaConsignaHorno = TEMPERATURA_CONSIGNA_PIZZAMASTER_H600;
+    else if (FuncionCocinado == PIZZAMASTER_HK)
+        TemperaturaConsignaHorno = TEMPERATURA_CONSIGNA_PIZZAMASTER_HK;
     else
 #endif
 
@@ -2634,7 +2636,14 @@ if(EstadoReloj!=NuevoEstadoReloj)
                 //SetLed(LED_HYDROCLEAN);
                 IniBeepCorto();
                 PasosPizzamaster++;
-                TemperaturaConsignaHorno = TEMPERATURA_CONSIGNA_PIZZAMASTER;
+                if(FuncionCocinado == PIZZAMASTER_H600)
+                { 
+                  TemperaturaConsignaHorno = TEMPERATURA_CONSIGNA_PIZZAMASTER_H600;
+                }
+                else if (FuncionCocinado == PIZZAMASTER_HK)
+                { 
+                  TemperaturaConsignaHorno = TEMPERATURA_CONSIGNA_PIZZAMASTER_HK;
+                }
                 //TimerAtenuarPrimerPico = ATENUAR_PICO_TIME;
                 LvlAtenuacion1erPico = 0;
                 f_PizzamasterON = 1;
@@ -3512,7 +3521,7 @@ void ControlTemperaturaPizzamasterX(void)
       
         if (f_Calentando==0)
         {
-            if (!TimerCalentamientoPizzamasterOFF && (TemperaturaHorno<(TEMPERATURA_CONSIGNA_PIZZAMASTER+2)) || !f_PrimerCorte)
+            if (!TimerCalentamientoPizzamasterOFF && ((TemperaturaHorno<(TEMPERATURA_CONSIGNA_PIZZAMASTER_H600+2)) || (TemperaturaHorno<(TEMPERATURA_CONSIGNA_PIZZAMASTER_HK+2))) || !f_PrimerCorte)
             {
                     if (LvlAtenuacion1erPico < LVL_ATENUACION)
                     {                        
@@ -3527,7 +3536,7 @@ void ControlTemperaturaPizzamasterX(void)
         else
         {
             //Precalentamiento
-            if( (!f_PrimerCorte || (LvlAtenuacion1erPico < LVL_ATENUACION)) && (TemperaturaHorno>=(TEMPERATURA_CONSIGNA_PIZZAMASTER - Atenuacion1erPico[LvlAtenuacion1erPico])) )
+            if( (!f_PrimerCorte || (LvlAtenuacion1erPico < LVL_ATENUACION)) && (TemperaturaHorno>=(TEMPERATURA_CONSIGNA_PIZZAMASTER_H600 - Atenuacion1erPico[LvlAtenuacion1erPico]) || (TemperaturaHorno>=(TEMPERATURA_CONSIGNA_PIZZAMASTER_HK - Atenuacion1erPico[LvlAtenuacion1erPico])) )
             {
                 f_PrimerCorte=1;
                 if (LvlAtenuacion1erPico < LVL_ATENUACION)
@@ -3540,7 +3549,7 @@ void ControlTemperaturaPizzamasterX(void)
             }
             
             //En estabilización
-            if ((!TimerCalentamientoPizzamasterON && (TemperaturaHorno>(TEMPERATURA_CONSIGNA_PIZZAMASTER-InerciaCalentamientoPM)))  && f_PrimerCorte && (LvlAtenuacion1erPico >= LVL_ATENUACION))
+            if ((!TimerCalentamientoPizzamasterON && ((TemperaturaHorno>(TEMPERATURA_CONSIGNA_PIZZAMASTER_H600-InerciaCalentamientoPM)) || (TemperaturaHorno>(TEMPERATURA_CONSIGNA_PIZZAMASTER_HK-InerciaCalentamientoPM))))  && f_PrimerCorte && (LvlAtenuacion1erPico >= LVL_ATENUACION))
             {                    
                 StopCalentamientoPizzamaster(30);
             }                        
@@ -3802,7 +3811,7 @@ void ControlTemperaturaX(void)
 		{RELE_CALOR_OFF;f_PausaTouchCalor=0;}
 		else
 #ifdef COMPILAR_PIZZAMASTER
-            if (((TemperaturaPT1000>300) && TimerMaxTemp) && (FuncionCocinado == TURBO_H600))
+            if (((TemperaturaPT1000>300) && TimerMaxTemp) && (FuncionCocinado == TURBO_H600)) /* ||  (FuncionCocinado == PIZZAMASTER_HK)))*/
             {
                 RELE_CALOR_OFF;
                 f_PausaTouchCalor=0;
