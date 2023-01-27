@@ -700,7 +700,7 @@ void ControlX(void)
         TemperaturaConsignaHorno = TEMPERATURA_CONSIGNA_PIZZAMASTER_H600;
     else if (FuncionCocinado == PIZZAMASTER_HK)
         TemperaturaConsignaHorno = TEMPERATURA_CONSIGNA_PIZZAMASTER_HK;
-    else
+    else             
 #endif
 
 #ifdef  COMPILAR_SABBAT
@@ -713,7 +713,15 @@ void ControlX(void)
 #ifdef COMPILAR_CHEF
         else if(f_chef) {TemperaturaConsignaHorno = (uint16_t)(PuntoTemperaturaChef);}
 #endif
-	else					{TemperaturaConsignaHorno=LeeTemperaturaConsigna();	}
+	else
+        {
+          uint8_t lecturaTemp = LeeTemperaturaConsigna();
+        
+          if ((FuncionCocinado != ESTATICO_HK) && (lecturaTemp > 250))
+            TemperaturaConsignaHorno = 250;
+          else
+            TemperaturaConsignaHorno = lecturaTemp;
+        }
 
 
 	if((TemperaturaConsignaHorno!=TemperaturaConsignaHornoAnterior) && !f_HoraNoValida)
@@ -3536,7 +3544,7 @@ void ControlTemperaturaPizzamasterX(void)
         else
         {
             //Precalentamiento
-            if( (!f_PrimerCorte || (LvlAtenuacion1erPico < LVL_ATENUACION)) && (TemperaturaHorno>=(TEMPERATURA_CONSIGNA_PIZZAMASTER_H600 - Atenuacion1erPico[LvlAtenuacion1erPico]) || (TemperaturaHorno>=(TEMPERATURA_CONSIGNA_PIZZAMASTER_HK - Atenuacion1erPico[LvlAtenuacion1erPico])) )
+            if( (!f_PrimerCorte || (LvlAtenuacion1erPico < LVL_ATENUACION)) && (TemperaturaHorno>=(TEMPERATURA_CONSIGNA_PIZZAMASTER_H600 - Atenuacion1erPico[LvlAtenuacion1erPico])) || (TemperaturaHorno>=(TEMPERATURA_CONSIGNA_PIZZAMASTER_HK - Atenuacion1erPico[LvlAtenuacion1erPico])) )
             {
                 f_PrimerCorte=1;
                 if (LvlAtenuacion1erPico < LVL_ATENUACION)
@@ -3776,7 +3784,8 @@ void ControlTemperaturaX(void)
                 (FuncionCocinado==ECO1_H600) || 
                 (FuncionCocinado==SABBAT_DEFROST_O_CHEF_H600) || 
                 (FuncionCocinado==PIRO_H600) ||
-                (FuncionCocinado==HORNO_OFF_H600) )   // Prender M.Turbo en precalentamiento y en STANDBY para que no consuma el RELE! (es normalmente cerrado)
+                (FuncionCocinado==HORNO_OFF_H600)  || // Prender M.Turbo en precalentamiento y en STANDBY para que no consuma el RELE! (es normalmente cerrado)
+               ((FuncionCocinado==PIZZAMASTER_HK) && (PasosPizzamaster == 1) && (TemperaturaHorno<300)))
 //                 || ((FuncionCocinado==PIZZAMASTER) && f_PizzamasterON && (PasosPizzamaster==1 )) ) 
             {
                 RELE_PRINCIPAL_ON;
