@@ -713,15 +713,18 @@ void ControlX(void)
 #ifdef COMPILAR_CHEF
         else if(f_chef) {TemperaturaConsignaHorno = (uint16_t)(PuntoTemperaturaChef);}
 #endif
-	else
-        {
-          uint8_t lecturaTemp = LeeTemperaturaConsigna();
-        
-          if ((FuncionCocinado != ESTATICO_HK) && (lecturaTemp > 250))
+#ifdef COMPILAR_TEMP_275
+    else {
+        uint16_t lecturaTemp = LeeTemperaturaConsigna(); // Tiene que ser 16 bit porque pasa de 255!!!
+
+        if ((lecturaTemp > 250) && ((FuncionCocinado != ESTATICO_HK) && (FuncionCocinado != ESTATICO_H600) && (FuncionCocinado !=HORNO_OFF_HK) && (FuncionCocinado !=HORNO_OFF_H600)))
             TemperaturaConsignaHorno = 250;
-          else
+        else
             TemperaturaConsignaHorno = lecturaTemp;
-        }
+    }
+#else
+    else    {TemperaturaConsignaHorno=LeeTemperaturaConsigna();    }
+#endif
 
 
 	if((TemperaturaConsignaHorno!=TemperaturaConsignaHornoAnterior) && !f_HoraNoValida)
@@ -2785,7 +2788,11 @@ if(EstadoReloj!=NuevoEstadoReloj)
     
 	if(f_VisualizacionTemperatura)
 	{
+#ifdef COMPILAR_TEMP_275
+		if(TemperaturaConsignaHorno>275){int2BCD(275);						}
+#else
 		if(TemperaturaConsignaHorno>250){int2BCD(250);						}
+#endif
 		else							{int2BCD(TemperaturaConsignaHorno);	}
         
 		if(centenas==0){miles=CARACTER_ESPACIO;}
