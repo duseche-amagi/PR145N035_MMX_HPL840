@@ -328,7 +328,7 @@ uint8_t ConmutadorFuncionesFiltrado()
 #ifdef COMPILAR_PIZZAMASTER
   #define HORNO_H600  SEL3
   #define PREHEAT_TIME_PM_H600    (35*60)         //35 min
-  #define PREHEAT_TIME_PM_HK      (30*60)         //30 min
+  #define PREHEAT_TIME_PM_HK      (28*60)         //30 min
 #define ALARM_TIME_PM       90              //90 s
 #define COOK_TIME_PM_H600        (1*60*60+25*60) //1:25 horas
 #define COOK_TIME_PM_HK       (1*60*60+30*60)   //1:30 horas
