@@ -368,12 +368,48 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 	HistoriaTemperaturaHorno[0]+=CompensacionTemperatura;
 	TemperaturaHorno=HistoriaTemperaturaHorno[0];
 }
+
+#ifdef COMPILAR_TEMP_275
+// SELECTOR DE TEMPERATURA NUEVO QUE VA DESDE 22,5° Angulares HASTA 270° Angulares --> 50°C a 270°C
+//const uint16_t TramosSondaConsigna[47]={74,94,113,132,152,171,191,210,229,249,268,288,307,326,346,365,385,404,424,443,462,482,501,521,540,559,579,598,618,637,657,676,695,715,734,754,773,792,812,831,851,870,889,909,928,948,953};
+//const uint16_t TramosSondaConsigna[47]={74,93,112,132,151,170,190,209,228,248,267,286,305,325,344,363,383,402,421,441,460,479,499,518,537,557,576,595,614,634,653,672,692,711,730,750,769,788,808,827,846,865,885,904,923,943,953};
+const uint16_t TramosSondaConsigna[47]={72,91,111,130,149,169,188,207,226,246,265,284,304,323,342,362,381,400,420,439,458,478,497,516,535,555,574,593,613,632,651,671,690,709,729,748,767,786,806,825,844,864,883,902,922,941,953};
+uint16_t ValorADCConsigna;
+uint16_t RepeticionValor;
+uint16_t RepeticionValorAnterior;
+
+uint16_t LeeTemperaturaConsigna(void)
+{
+	uint16_t i=0;
+	uint16_t c;
+
+	for(c=0;c<MEDIDAS_POTENCIOMETRO;c++){i+=TemperaturaConsigna_ADC[c];}
+	RepeticionValor=i/MEDIDAS_POTENCIOMETRO;
+
+	if(RepeticionValor>=RepeticionValorAnterior){i=RepeticionValor-RepeticionValorAnterior;}
+	else{i=RepeticionValorAnterior-RepeticionValor;}
+	
+	if(i>7)
+	{
+		ValorADCConsigna=0;
+		for(c=0;c<(47);c++)
+		{
+			if(RepeticionValor>=TramosSondaConsigna[c]){ValorADCConsigna=c;}
+		}
+                RepeticionValorAnterior=RepeticionValor;
+	}
+        if(ValorADCConsigna==0){i=20;}
+	else{i=((ValorADCConsigna-1)*5)+50;}
+	return i;
+}
+
+#else 
+// SELECTOR DE TEMPERATURA NORMAL QUE VA DESDE 45° Angulares HASTA 270° Angulares --> 50°C a 250°C
 //const uint16_t TramosSondaConsigna[42]={100,239,254,269,284,299,314,329,344,359,374,389,404,419,434,449,464,479,494,509,524,539,554,569,584,599,614,629,644,659,674,689,704,719,734,749,764,779,794,809,824,839};
 //const uint16_t TramosSondaConsigna[42]={112,129,146,163,180,197,214,231,248,265,282,299,316,333,350,367,384,401,418,435,452,469,486,503,520,537,554,571,588,605,622,639,656,673,690,707,724,741,758,775,792,805};
 //const uint16_t TramosSondaConsigna[42]={112,128,144,160,176,192,208,224,240,256,272,288,304,320,336,352,368,384,400,416,432,448,464,480,496,512,528,544,560,576,592,608,624,640,656,672,688,704,720,736,752,768};
 //const uint16_t TramosSondaConsigna[42]={300,314,328,342,356,370,384,398,412,426,440,454,468,482,496,510,524,538,552,566,580,594,608,622,636,650,664,678,692,706,720,734,748,762,776,790,804,818,832,846,860,874};
 const uint16_t TramosSondaConsigna[42]={153,173,193,214,234,254,274,295,315,335,356,376,396,417,437,457,478,498,518,538,559,579,599,620,640,660,681,701,721,742,762,782,802,823,843,863,884,904,924-8,945-16,965-24,985-32};
-
 
 uint16_t ValorADCConsigna;
 uint16_t RepeticionValor;
@@ -393,7 +429,7 @@ uint8_t LeeTemperaturaConsigna(void)
 	if(i>7)
 	{
 		ValorADCConsigna=0;
-		for(c=0;c<42;c++)
+		for(c=0;c<(45+2);c++)
 		{
 			if(RepeticionValor>=TramosSondaConsigna[c]){ValorADCConsigna=c;}
 		}
@@ -403,6 +439,8 @@ uint8_t LeeTemperaturaConsigna(void)
 	else{i=((ValorADCConsigna-1)*5)+50;}
 	return i;
 }
+#endif
+
 #endif
 
 
