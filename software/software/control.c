@@ -812,7 +812,7 @@ void ControlX(void)
 	}
 	//En las funciones estáticas, para pasar la prueba de CO2, nos piden que cuando el horno lleve dos horas cocinando a 250ºC suba la temperatura a 280ºC.
 	//Así, sin más.
-	if((TemperaturaConsignaHorno==250)&&(TimerContadorTiempoON>=(60*60))&&(FuncionCocinado==ESTATICO_H600))
+	if((TemperaturaConsignaHorno==250)&&(TimerContadorTiempoON>=(60*60))&&((FuncionCocinado==ESTATICO_H600) || (FuncionCocinado==ESTATICO_HK)))
 	{
 		if(!f_IncrementoTemperaturaCO2)
 		{
@@ -2754,7 +2754,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
         case 4://Stop
             DisplayPizzamasterStop();
             
-            if (NuevoEstadoEntradas != HORNO_OFF_H600)            
+            if ((NuevoEstadoEntradas != HORNO_OFF_H600)  ||  (NuevoEstadoEntradas != HORNO_OFF_HK))          
                 {SetLED(ARO_DRCH_1);SetLED(ARO_DRCH_2);SetLED(ARO_IZD_1);SetLED(ARO_IZD_2);}            
             
             if(!TimerAlarmPizzamaster || (Teclado == TECLA_OK))
@@ -3612,7 +3612,10 @@ void Lamp1sX(void)
     if (TimerRetardoLamp)
         --TimerRetardoLamp;
     
-    if (!f_HoraNoValida && ((EstadoReloj == EstadoReloj_NORMAL) || (EstadoReloj == EstadoReloj_PIZZAMASTER)) && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600) && (NuevoEstadoEntradas !=  HYDROCLEAN_H600))
+    if (!f_HoraNoValida && ((EstadoReloj == EstadoReloj_NORMAL) || (EstadoReloj == EstadoReloj_PIZZAMASTER)) && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600) && (NuevoEstadoEntradas !=  HYDROCLEAN_H600)&&
+        (NuevoEstadoEntradas !=  HORNO_OFF_HK) &&
+        (NuevoEstadoEntradas !=  PIRO_HK) && 
+        (NuevoEstadoEntradas !=  HYDROCLEAN_HK))
         if (TimerLampara || f_LamparaPermanente)
         {
             RELE_BLOQUEO_PUERTA_ON;
@@ -3629,7 +3632,7 @@ void Lamp1sX(void)
 
 void LampX(uint8_t Teclado)
 {    
-    if ((Teclado == TECLA_OK) && !f_HoraNoValida && ((EstadoReloj == EstadoReloj_NORMAL) || (EstadoReloj == EstadoReloj_PIZZAMASTER)) && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600) && (NuevoEstadoEntradas !=  HYDROCLEAN_H600))
+    if ((Teclado == TECLA_OK) && !f_HoraNoValida && ((EstadoReloj == EstadoReloj_NORMAL) || (EstadoReloj == EstadoReloj_PIZZAMASTER)) && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600) && (NuevoEstadoEntradas !=  HYDROCLEAN_H600) && (NuevoEstadoEntradas !=  HORNO_OFF_HK) && (NuevoEstadoEntradas !=  PIRO_HK) && (NuevoEstadoEntradas !=  HYDROCLEAN_HK))
     {
         if (((NuevoEstadoEntradas ==  PIZZAMASTER_H600) || (NuevoEstadoEntradas ==  PIZZAMASTER_HK))&& (PasosPizzamaster == 3) && !f_Avisando)
         {
@@ -3659,7 +3662,7 @@ void LampX(uint8_t Teclado)
             }
     }   
     
-    if (!f_HoraNoValida && (EstadoReloj == EstadoReloj_NORMAL) && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600) && (NuevoEstadoEntradas != PIZZAMASTER_H600) && (NuevoEstadoEntradas != PIZZAMASTER_HK)&& (NuevoEstadoEntradas !=  HYDROCLEAN_H600))
+    if (!f_HoraNoValida && (EstadoReloj == EstadoReloj_NORMAL) && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600) && (NuevoEstadoEntradas != PIZZAMASTER_H600) && (NuevoEstadoEntradas !=  HORNO_OFF_HK) && (NuevoEstadoEntradas !=  PIRO_HK) && (NuevoEstadoEntradas != PIZZAMASTER_HK)&& (NuevoEstadoEntradas !=  HYDROCLEAN_H600)&& (NuevoEstadoEntradas !=  HYDROCLEAN_HK))
     {
         if (!f_PuertaCerrada)
         {
@@ -3676,7 +3679,7 @@ void LampX(uint8_t Teclado)
         }
     }
        
-    if ((f_ReleON || f_ECO_OFF) && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600) && (NuevoEstadoEntradas !=  HYDROCLEAN_H600) && (NuevoEstadoEntradas != PIZZAMASTER_H600) && (NuevoEstadoEntradas != PIZZAMASTER_HK))
+    if ((f_ReleON || f_ECO_OFF) && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600) && (NuevoEstadoEntradas !=  HYDROCLEAN_H600) && (NuevoEstadoEntradas != PIZZAMASTER_H600) && (NuevoEstadoEntradas != PIZZAMASTER_HK) && (NuevoEstadoEntradas !=  HORNO_OFF_HK) && (NuevoEstadoEntradas !=  PIRO_HK)&& (NuevoEstadoEntradas !=  HYDROCLEAN_HK))
     {
         //Lampara encendida durante 60s para cualquier cocinado que no sea Pizzamaster y Pirolisis
         if (!f_LamparaCocinado && (TimerContadorTiempoON == 2)/*&& !f_LamparaCocinado_inicial*/)
@@ -3808,10 +3811,15 @@ void ControlTemperaturaX(void)
 #ifdef COMPILAR_PIZZAMASTER
         {
             if ((FuncionCocinado==TURBO_H600) || 
+                (FuncionCocinado==TURBO_HK) ||
                 (FuncionCocinado==ECO1_H600) || 
+                (FuncionCocinado==ECO1_HK) || 
                 (FuncionCocinado==SABBAT_DEFROST_O_CHEF_H600) || 
+                (FuncionCocinado==SABBAT_DEFROST_O_CHEF_HK) || 
                 (FuncionCocinado==PIRO_H600) ||
+                (FuncionCocinado==PIRO_HK) || 
                 (FuncionCocinado==HORNO_OFF_H600)  || // Prender M.Turbo en precalentamiento y en STANDBY para que no consuma el RELE! (es normalmente cerrado)
+                (FuncionCocinado==HORNO_HK) ||
                ((FuncionCocinado==PIZZAMASTER_HK) && (PasosPizzamaster == 1) && (TemperaturaHorno<300)))
 //                 || ((FuncionCocinado==PIZZAMASTER) && f_PizzamasterON && (PasosPizzamaster==1 )) ) 
             {
@@ -3847,7 +3855,7 @@ void ControlTemperaturaX(void)
 		{RELE_CALOR_OFF;f_PausaTouchCalor=0;}
 		else
 #ifdef COMPILAR_PIZZAMASTER
-            if (((TemperaturaPT1000>300) && TimerMaxTemp) && (FuncionCocinado == TURBO_H600)) /* ||  (FuncionCocinado == PIZZAMASTER_HK)))*/
+            if (((TemperaturaPT1000>300) && TimerMaxTemp) && ((FuncionCocinado == TURBO_H600) || (FuncionCocinado == TURBO_HK))) /* ||  (FuncionCocinado == PIZZAMASTER_HK)))*/
             {
                 RELE_CALOR_OFF;
                 f_PausaTouchCalor=0;
