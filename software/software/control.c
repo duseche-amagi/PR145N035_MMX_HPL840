@@ -1063,6 +1063,9 @@ void ControlX(void)
 #if (!defined(COMPILAR_GAS) && !defined(COMPILAR_GAS_ETRON))
 				if(NuevoEstadoEntradas==HYDROCLEAN_HK)//HYDROCLEAN HK
 				{
+#ifdef COMPILAR_PIZZAMASTER
+    ResetLampX();
+#endif
 //#ifdef COMPILAR_PIROLISIS
 //					if((f_PirolisisON) && (EstadoPirolisis==EstadoPirolisis_PIROLISIS_ON))
 //					{
@@ -3612,7 +3615,11 @@ void Lamp1sX(void)
     if (TimerRetardoLamp)
         --TimerRetardoLamp;
     
-    if (!f_HoraNoValida && ((EstadoReloj == EstadoReloj_NORMAL) || (EstadoReloj == EstadoReloj_PIZZAMASTER)) && (NuevoEstadoEntradas !=  HORNO_OFF_H600) && (NuevoEstadoEntradas !=  PIRO_H600) && (NuevoEstadoEntradas !=  HYDROCLEAN_H600)&&
+    if (!f_HoraNoValida && 
+        ((EstadoReloj == EstadoReloj_NORMAL) || (EstadoReloj == EstadoReloj_PIZZAMASTER)) && 
+        (NuevoEstadoEntradas !=  HORNO_OFF_H600) && 
+        (NuevoEstadoEntradas !=  PIRO_H600) && 
+        (NuevoEstadoEntradas !=  HYDROCLEAN_H600)&&
         (NuevoEstadoEntradas !=  HORNO_OFF_HK) &&
         (NuevoEstadoEntradas !=  PIRO_HK) && 
         (NuevoEstadoEntradas !=  HYDROCLEAN_HK))
