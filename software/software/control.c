@@ -2757,7 +2757,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
         case 4://Stop
             DisplayPizzamasterStop();
             
-            if ((NuevoEstadoEntradas != HORNO_OFF_H600)  ||  (NuevoEstadoEntradas != HORNO_OFF_HK))          
+            if ((NuevoEstadoEntradas != HORNO_OFF_H600)  &&  (NuevoEstadoEntradas != HORNO_OFF_HK))          
                 {SetLED(ARO_DRCH_1);SetLED(ARO_DRCH_2);SetLED(ARO_IZD_1);SetLED(ARO_IZD_2);}            
             
             if(!TimerAlarmPizzamaster || (Teclado == TECLA_OK))
@@ -3654,7 +3654,7 @@ void LampX(uint8_t Teclado)
                 ResetLampX();            
         }
         else
-            if((NuevoEstadoEntradas !=  PIZZAMASTER_H600) || (NuevoEstadoEntradas !=  PIZZAMASTER_HK))
+            if((NuevoEstadoEntradas !=  PIZZAMASTER_H600) && (NuevoEstadoEntradas !=  PIZZAMASTER_HK))
             {
                 //Tecla OK en cualquier cocinado que no sea Pizzamaster y Pirolisis
                 if (f_LamparaCocinado)
