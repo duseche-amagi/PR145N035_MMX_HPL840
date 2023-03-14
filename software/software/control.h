@@ -173,9 +173,9 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
     extern void IniCalentamientoSabbat(void);
     extern void Control1sSabbatX(void);
     extern void ControlTemperaturaSabbatX(void);
-    extern void CambioFuncion(void);
 #endif
-    
+    extern void CambioFuncion(void);
+
 #ifdef COMPILAR_CHEF
     extern uint8_t TimerDisplayChef;
     extern void Control1sChefX(void);

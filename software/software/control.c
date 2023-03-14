@@ -399,11 +399,12 @@ void ResetFuncionECO(void)
 }
 void IniEco(uint8_t modoeco)
 {
-    SOLO_SBT(CambioFuncion();)
+    CambioFuncion();
 	f_ModoECO_ON=1;
 	NivelECO=modoeco;
 	TimerVisualizacion=TIMEOUT_VISUALIZACION_ECO;
 	f_VisualizacionECO=1;
+    f_VisualizacionTemperatura=0;
 	TimerModoEco=0;
 	NuevoEstadoReloj=EstadoReloj=EstadoReloj_NORMAL;
 	if(!f_Aviso && !f_Avisando)CancelarEdicionAvisador();
@@ -739,7 +740,7 @@ void ControlX(void)
 	{
 		if(TemperaturaConsignaHorno>TemperaturaConsignaHornoAnterior){c=TemperaturaConsignaHorno-TemperaturaConsignaHornoAnterior;}
 		else if(TemperaturaConsignaHornoAnterior>TemperaturaConsignaHorno){c=TemperaturaConsignaHornoAnterior-TemperaturaConsignaHorno;}
-		if(c>5)
+		if(c>=5)
 		{
 			f_NuevaTemperaturaSuperior=1;
 			f_NuevaTemperaturaInferior=1;
@@ -754,8 +755,6 @@ void ControlX(void)
 			{
 
 				f_VisualizacionTemperatura=1;TimerVisualizacion=TIMEOUT_VISUALIZACION_TEMPERATURA;
-				//f_NuevaTemperaturaConsigna=1;
-
 			}
 			else{f_VisualizacionTemperatura=0;TimerVisualizacion=0;}
 			//if((TemperaturaConsignaHorno>=50)&&(FuncionCocinado!=DEFROST_H600)&&(FuncionCocinado!=DEFROST_HK)){f_NuevaTemperaturaConsigna=1;}
@@ -2246,7 +2245,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 						NuevoEstadoReloj=EstadoReloj_PIZZAMASTER;
 #endif                    
  					else if(f_HydrocleanON || f_FinHydroClean)
-                                              NuevoEstadoReloj=EstadoReloj_HYDROCLEAN;
+                        NuevoEstadoReloj=EstadoReloj_HYDROCLEAN;
 					else
 						NuevoEstadoReloj=EstadoReloj_NORMAL;
 #else
