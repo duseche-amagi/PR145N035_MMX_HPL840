@@ -105,9 +105,6 @@ int16_t HistoriaTemperaturaHorno[NUMERO_MEDIDAS_HORNO];
 #else
 	const uint8_t	Temperatura_PiroH600	 		[]={70,74,78,81,85,89,93,96,100,115,130,145,195,199,202,206,209,213,216,220,223,227,230	};//U223
 	const int8_t	Compensacion_PiroH600			[]={4 ,5 ,6 ,7 ,8 ,9 ,10,11,12 ,11 ,10 ,9  ,10 ,9  ,8  ,7  ,6  ,5  ,4  ,3  ,2  ,1  		};//U223
-
-//	const uint8_t	Temperatura_TurboH600	 		[]={90 ,117,143,170,180,190,200,210,220,230,240};//U009
-//	const int8_t	Compensacion_TurboH600			[]={-7 ,-8 ,-9 ,-10,-11,-12,-13,-14,-15,-16,-17,-18};//U009
 #ifdef COMPILAR_PIZZAMASTER 
     #ifdef COMPILAR_33406XX_MPZZ_KAG
         const uint16_t	Temperatura_TurboH600       []={ 56, 68, 81, 93,105,118,130,143,155,168,175,182,189,196,203,210,218,225,232,239,246,253,261,268};
@@ -130,40 +127,36 @@ int16_t HistoriaTemperaturaHorno[NUMERO_MEDIDAS_HORNO];
 	const uint8_t	Temperatura_EstaticoH600 		[]={83,97,112,126,141,155,170,184,199,213,228};
 	const uint8_t	Compensacion_EstaticoH600		[]={17,18,19 ,20 ,21 ,22 ,23 ,24 ,25 ,26 ,27,28	};	
 	
-
-	//V0.17
-//    const uint8_t	Temperatura_ECO_H600            []={  0};
-//	const int8_t	Compensacion_ECO_H600           []={  7,  7};
-    
 	const uint8_t	Temperatura_ECO_H600            []={  0};
 	const int8_t	Compensacion_ECO_H600           []={  12,  12};
     
-#ifdef COMPILAR_PIZZAMASTER
-//Usada en pruebas 08/03/23
-    //const uint16_t  Temperatura_TurboHK             []={ 77, 98,119,140,161,165,169,173,177,196,215,234,253,272,291,310,329,348};
-    //const int8_t    Compensacion_TurboHK            []={ 13, 12, 11, 10,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23};
+    //Usada en pruebas Teka 17/03/23    
+    //const uint16_t  Temperatura_ECO_HK              []={ 60, 63, 66, 69, 73, 76, 79, 83, 86, 89, 92, 96, 99,102,106,109,112,115,119,122,125,129,217};
+    //const uint8_t   Compensacion_ECO_HK             []={  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25};   
     
+    const uint16_t  Temperatura_ECO_HK              []={ 63, 72, 81, 90, 99,108,117,126,135,144,153,162,171,180,189,198,207,216,225,234,243,252,261,270,279,288,297,306,315,324,333,342,351};
+    const uint8_t   Compensacion_ECO_HK             []={ 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55};
+    
+#ifdef COMPILAR_PIZZAMASTER
+
     const uint16_t  Temperatura_TurboHK             []={ 61, 82,103,124,145,166,193,221,249,276,304,332};
     const int8_t    Compensacion_TurboHK            []={  9,  8,  7,  6,  5,  4,  3,  2,  1,  0, -1, -2, -3};    
-//Usada en pruebas 03/03/23    
-    //const uint16_t  Temperatura_EstaticoHK          []={ 51, 66, 81, 96,111,126,141,156,175,194,213,232,251,270,289,308,327,346};
-    //const uint8_t   Compensacion_EstaticoHK         []={  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25};
-    
+
     const uint16_t  Temperatura_EstaticoHK          []={ 66, 73, 80, 87, 94,101,108,115,122,129,136,143,150,158,166,174,182,190,198,206,214,219,225,231,236,242,248,253,259,265,270,276,282,287,293,299,304,310,316,321,327,333,338,344,350,355,361};
     const uint8_t   Compensacion_EstaticoHK         []={ 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63};    
     
     const uint16_t  Temperatura_GrillSoleraPM       []={ 60, 63, 66, 69, 73, 76, 79, 83, 86, 89, 93, 96, 99,102,106,109,112,116,119,122,126,129,141,153,166,178,191,203,216,228,240,253,265,278,290,303,315,327,340,352,365};
     const uint8_t   Compensacion_GrillSoleraPM      []={  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43};    
 
-//Comp usanda en pruebas antes del 23/02/23    
-//    const uint16_t  Temperatura_GrillSoleraPM_HK    []={ 60, 65, 71, 76, 82, 87, 93, 99,104,110,115,121,126,132,138,143,149,154,160,165,171,177,182,188,193,199,204,210,216,220,225,230,235,240,244,249,254,259,264,269,273,278,283,288,293,297,302,307,312,317,322,326,331,336,341,346,350,355,360,365,370};
-//    const int8_t   Compensacion_GrillSoleraPM_HK    []={  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10,  9,  8,  7,  6,  5,  4,  3,  2,  1,  0, -1, -2, -3};
-
     const uint16_t  Temperatura_GrillSoleraPM_HK    []={ 60, 65, 71, 76, 82, 87, 93, 98,104,110,113,117,121,125,129,133,137,140,144,148,152,156,160,164,167,171,175,179,183,187,191,194,198,202,206,210,214,218,221,225,229,233,237,241,245,248,252,256,260,264,268,272,276,279,283,287,291,295,299,303,306,310,314,318,322,326,330,333,337,341,345,349,353,357,360,364};
     const int8_t   Compensacion_GrillSoleraPM_HK    []={  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78};
     
-    const uint16_t  Temperatura_PiroHK              []={ 60, 63, 66, 69, 73, 76, 79, 83, 86, 89, 92, 96, 99,102,106,109,112,115,119,122,125,129,217};
-    const uint8_t   Compensacion_PiroHK             []={  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25};   
+    //Usada en pruebas Teka 17/03/23  
+    //const uint16_t  Temperatura_PiroHK              []={ 60, 63, 66, 69, 73, 76, 79, 83, 86, 89, 92, 96, 99,102,106,109,112,115,119,122,125,129,217};
+    //const uint8_t   Compensacion_PiroHK             []={  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25};   
+    
+    const uint16_t  Temperatura_PiroHK              []={ 163,260};
+    const uint8_t   Compensacion_PiroHK             []={   3,  2,  1};    
 #endif
 #endif
 
@@ -260,15 +253,21 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 #if (!defined(COMPILAR_HLB820)&&!defined(COMPILAR_SINTURBO))
 		case ECO1_HK:
 		case ECO2_HK:
+            c=sizeof(Compensacion_ECO_HK);
+			do compensacion=Compensacion_ECO_HK[--c];
+			while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_ECO_HK[c-1]));
+			TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;            
+        break;            
 #endif
 #ifndef COMPILAR_PIZZAMASTER    //NO ES PIZZAMASTER
 		case PIRO_HK:
-#endif            
+          
 			c=sizeof(Compensacion_TurboHK);
 			do compensacion=Compensacion_TurboHK[--c];
 			while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_TurboHK[c-1]));
 			TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;
 		break;
+#endif        
 #if (defined(COMPILAR_HLB820)||defined(COMPILAR_SINTURBO))
 		case ECO1_HK:
 		case ECO2_HK:
