@@ -131,12 +131,11 @@ int16_t HistoriaTemperaturaHorno[NUMERO_MEDIDAS_HORNO];
 	const int8_t	Compensacion_ECO_H600           []={  12,  12};
     
     //Usada en pruebas Teka 17/03/23    
-    //const uint16_t  Temperatura_ECO_HK              []={ 60, 63, 66, 69, 73, 76, 79, 83, 86, 89, 92, 96, 99,102,106,109,112,115,119,122,125,129,217};
-    //const uint8_t   Compensacion_ECO_HK             []={  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25};   
+    //const uint16_t  Temperatura_ECO_HK            []={ 61, 82,103,124,145,166,193,221,249,276,304,332};
+    //const uint8_t   Compensacion_ECO_HK           []={  9,  8,  7,  6,  5,  4,  3,  2,  1,  0, -1, -2, -3};    
     
-    const uint16_t  Temperatura_ECO_HK              []={ 63, 72, 81, 90, 99,108,117,126,135,144,153,162,171,180,189,198,207,216,225,234,243,252,261,270,279,288,297,306,315,324,333,342,351};
-    const uint8_t   Compensacion_ECO_HK             []={ 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55};
-    
+    const uint16_t  Temperatura_ECO_HK              []={ 87,116,145,174,188,202,216,230,244,258,272,286,300,314,328,342};
+    const int8_t    Compensacion_ECO_HK             []={  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24};    
 #ifdef COMPILAR_PIZZAMASTER
 
     const uint16_t  Temperatura_TurboHK             []={ 61, 82,103,124,145,166,193,221,249,276,304,332};
