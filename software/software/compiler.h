@@ -25,7 +25,7 @@
 //	#define COMPILAR_33406xx    //3340616      RELOJ TC-WH-HL-FR-CR-CHEF-MMX    // Reloj_HL_840P_CHEF_MMX
 //	#define COMPILAR_3340616    //33406XX      RELOJ TC-WH-HL-FR-CR-GAS-MMX     // Reloj_HL_840_GAS_MMX
 //	#define COMPILAR_3340626_MPZZ //3340626      RELOJ TC-WH-HPL-PM-FR-CR-MMX     // Reloj_HPL_PIZZAMASTER_MMX
-//      #define COMPILAR_33406XX_MPZZ_KAG //33406XX  RELOJ HPL-MPZZ-KAG               // Reloj_HPL_MPZZ_KAG
+//     #define COMPILAR_33406XX_MPZZ_KAG //33406XX  RELOJ HPL-MPZZ-KAG               // Reloj_HPL_MPZZ_KAG
 #endif
 
 //€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
@@ -195,7 +195,7 @@
         #define VERSION_SOFTWARE_MILES		CARACTER_U
         #define VERSION_SOFTWARE_CENTENAS	CARACTER_0
         #define VERSION_SOFTWARE_DECENAS	CARACTER_0
-        #define VERSION_SOFTWARE_UNIDADES	CARACTER_1
+        #define VERSION_SOFTWARE_UNIDADES	CARACTER_2
 
 #define COMPILAR_PIZZAMASTER
 #define COMPILAR_PIROLISIS

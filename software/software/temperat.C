@@ -105,26 +105,8 @@ int16_t HistoriaTemperaturaHorno[NUMERO_MEDIDAS_HORNO];
 #else
 	const uint8_t	Temperatura_PiroH600	 		[]={70,74,78,81,85,89,93,96,100,115,130,145,195,199,202,206,209,213,216,220,223,227,230	};//U223
 	const int8_t	Compensacion_PiroH600			[]={4 ,5 ,6 ,7 ,8 ,9 ,10,11,12 ,11 ,10 ,9  ,10 ,9  ,8  ,7  ,6  ,5  ,4  ,3  ,2  ,1  		};//U223
-#ifdef COMPILAR_PIZZAMASTER 
-    #ifdef COMPILAR_33406XX_MPZZ_KAG
-        const uint16_t	Temperatura_TurboH600       []={ 56, 68, 81, 93,105,118,130,143,155,168,175,182,189,196,203,210,218,225,232,239,246,253,261,268};
-        const int8_t	Compensacion_TurboH600      []={ 11, 10,  9,  8,  7,  6,  5,  4,  3,  2,  1,  0, -1, -2, -3, -4, -5, -6, -7, -8, -9,-10,-11,-12,-13};    
-    #else
-        const uint16_t	Temperatura_TurboH600       []={ 53, 64, 75, 86, 97,108,119,130,141,152,163,174,178,183,187,192,197,201,206,211,215,220,225,229,234,238,243,248,252};
-        const int8_t	Compensacion_TurboH600      []={  7,  6,  5,  4,  3,  2,  1,  0, -1, -2, -3, -4, -5, -6, -7, -8, -9,-10,-11,-12,-13,-14,-15,-16,-17,-18,-19,-20,-21,-26};          
-    #endif
-#else
-    const uint16_t  Temperatura_TurboH600           []={ 53, 64, 75, 86, 97,108,119,130,141,152,163,174,183,192,201,210,219,228,237,246,255,264};
-    const int8_t    Compensacion_TurboH600          []={  7,  6,  5,  4,  3,  2,  1,  0, -1, -2, -3, -4, -5, -6, -7, -8, -9,-10,-11,-12,-13,-14,-15};
-    
-    const uint8_t	Temperatura_TurboHK				[]={150,160,170,180,190,200,210,220,230,240};
-	const int8_t	Compensacion_TurboHK			[]={0,-1,-2,-3,-4,-5,-6,-7,-8,-9,-10};
-    
-    const uint8_t	Temperatura_EstaticoHK			[]={100,108,117,125,133,142,150,158,167,175,183,192,200};
-	const uint8_t	Compensacion_EstaticoHK			[]={17,18,19,20,21,22,23,24,25,26,27,28,29,30};
-#endif
-    
-	const uint8_t	Temperatura_EstaticoH600 		[]={83,97,112,126,141,155,170,184,199,213,228};
+
+  	const uint8_t	Temperatura_EstaticoH600 		[]={83,97,112,126,141,155,170,184,199,213,228};
 	const uint8_t	Compensacion_EstaticoH600		[]={17,18,19 ,20 ,21 ,22 ,23 ,24 ,25 ,26 ,27,28	};	
 	
 	const uint8_t	Temperatura_ECO_H600            []={  0};
@@ -137,7 +119,9 @@ int16_t HistoriaTemperaturaHorno[NUMERO_MEDIDAS_HORNO];
     const uint16_t  Temperatura_ECO_HK              []={ 87,116,145,174,188,202,216,230,244,258,272,286,300,314,328,342};
     const int8_t    Compensacion_ECO_HK             []={  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24};    
 #ifdef COMPILAR_PIZZAMASTER
-
+    const uint16_t	Temperatura_TurboH600           []={ 53, 64, 75, 86, 97,108,119,130,141,152,163,174,178,183,187,192,197,201,206,211,215,220,225,229,234,238,243,248,252};
+    const int8_t	Compensacion_TurboH600          []={  7,  6,  5,  4,  3,  2,  1,  0, -1, -2, -3, -4, -5, -6, -7, -8, -9,-10,-11,-12,-13,-14,-15,-16,-17,-18,-19,-20,-21,-26};     
+    
     const uint16_t  Temperatura_TurboHK             []={ 61, 82,103,124,145,166,193,221,249,276,304,332};
     const int8_t    Compensacion_TurboHK            []={  9,  8,  7,  6,  5,  4,  3,  2,  1,  0, -1, -2, -3};    
 
@@ -155,7 +139,17 @@ int16_t HistoriaTemperaturaHorno[NUMERO_MEDIDAS_HORNO];
     //const uint8_t   Compensacion_PiroHK             []={  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25};   
     
     const uint16_t  Temperatura_PiroHK              []={ 163,260};
-    const uint8_t   Compensacion_PiroHK             []={   3,  2,  1};    
+    const uint8_t   Compensacion_PiroHK             []={   3,  2,  1};  
+    
+#else
+    const uint16_t  Temperatura_TurboH600           []={ 53, 64, 75, 86, 97,108,119,130,141,152,163,174,183,192,201,210,219,228,237,246,255,264};
+    const int8_t    Compensacion_TurboH600          []={  7,  6,  5,  4,  3,  2,  1,  0, -1, -2, -3, -4, -5, -6, -7, -8, -9,-10,-11,-12,-13,-14,-15};
+    
+    const uint8_t	Temperatura_TurboHK				[]={150,160,170,180,190,200,210,220,230,240};
+	const int8_t	Compensacion_TurboHK			[]={0,-1,-2,-3,-4,-5,-6,-7,-8,-9,-10};
+    
+    const uint8_t	Temperatura_EstaticoHK			[]={100,108,117,125,133,142,150,158,167,175,183,192,200};
+	const uint8_t	Compensacion_EstaticoHK			[]={17,18,19,20,21,22,23,24,25,26,27,28,29,30};
 #endif
 #endif
 
@@ -248,7 +242,7 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 #ifndef  COMPILAR_SABBAT
         case SABBAT_DEFROST_O_CHEF_HK:
 #endif           
-		
+        
 #if (!defined(COMPILAR_HLB820)&&!defined(COMPILAR_SINTURBO))
 		case ECO1_HK:
 		case ECO2_HK:
@@ -256,7 +250,7 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 			do compensacion=Compensacion_ECO_HK[--c];
 			while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_ECO_HK[c-1]));
 			TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;            
-        break;            
+        break;         
 #endif
 #ifndef COMPILAR_PIZZAMASTER    //NO ES PIZZAMASTER
 		case PIRO_HK:
@@ -275,7 +269,7 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 			while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_ECO_HK[c-1]));
 			TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;
 		break;
-#endif
+#endif        
         
 #ifdef  COMPILAR_SABBAT
 		case SABBAT_DEFROST_O_CHEF_H600:
