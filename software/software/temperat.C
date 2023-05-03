@@ -242,30 +242,24 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 			while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_EstaticoHK[c-1]));
 			TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;
 		break;
-		case TURBO_HK:
-        
+
+		case TURBO_HK:        
 #ifndef  COMPILAR_SABBAT
         case SABBAT_DEFROST_O_CHEF_HK:
 #endif           
-        
-#if (!defined(COMPILAR_HLB820)&&!defined(COMPILAR_SINTURBO))
+#ifndef COMPILAR_PIZZAMASTER    //NO ES PIZZAMASTER        
+  #if (!defined(COMPILAR_HLB820)&&!defined(COMPILAR_SINTURBO))
 		case ECO1_HK:
 		case ECO2_HK:
-            c=sizeof(Compensacion_ECO_HK);
-			do compensacion=Compensacion_ECO_HK[--c];
-			while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_ECO_HK[c-1]));
-			TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;            
-        break;         
-#endif
-#ifndef COMPILAR_PIZZAMASTER    //NO ES PIZZAMASTER
+  #endif  
 		case PIRO_HK:
-          
+#endif          
 			c=sizeof(Compensacion_TurboHK);
 			do compensacion=Compensacion_TurboHK[--c];
 			while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_TurboHK[c-1]));
 			TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;
 		break;
-#endif        
+        
 #if (defined(COMPILAR_HLB820)||defined(COMPILAR_SINTURBO))
 		case ECO1_HK:
 		case ECO2_HK:
@@ -307,6 +301,14 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
             while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_GrillSoleraPM_HK[c-1]));
             TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;
         break;
+
+		case ECO1_HK:
+		case ECO2_HK:
+            c=sizeof(Compensacion_ECO_HK);
+			do compensacion=Compensacion_ECO_HK[--c];
+			while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_ECO_HK[c-1]));
+			TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;            
+        break;  
 #endif        
 			default:
 			if (TimeoutCompensacion)
