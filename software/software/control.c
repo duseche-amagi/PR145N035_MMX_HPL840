@@ -3857,8 +3857,18 @@ void ControlTemperaturaX(void)
 		}
 		else{f_RetardoCalentamiento=0;TimerRetardoCalentamiento=0;}
 
-		if ((f_Calentando==0) || f_ShowRoom || !f_ReleON ||(!f_PuertaCerrada && f_PirolisisON)|| f_Hydro_OFF||((ProgramaPiro==3)&&(TimerPirolisis<(15*60))) SOLO_MPZZ(|| f_PizzamasterPreInicio))
-		{RELE_CALOR_OFF;f_PausaTouchCalor=0;}
+		if ((f_Calentando==0) || 
+            (f_ShowRoom) || 
+            (!f_ReleON) ||
+            (!f_PuertaCerrada && f_PirolisisON)|| 
+            (f_Hydro_OFF)||
+            ((ProgramaPiro==3)&&(TimerPirolisis<(15*60))) ||
+            (f_ModoECO_ON && f_ECO_OFF)
+            SOLO_MPZZ(|| f_PizzamasterPreInicio))
+		{
+            RELE_CALOR_OFF;
+            f_PausaTouchCalor=0;
+        }
 		else
 #ifdef COMPILAR_PIZZAMASTER
             if (((TemperaturaPT1000>300) && TimerMaxTemp) && ((FuncionCocinado == TURBO_H600) || (FuncionCocinado == TURBO_HK))) /* ||  (FuncionCocinado == PIZZAMASTER_HK)))*/
