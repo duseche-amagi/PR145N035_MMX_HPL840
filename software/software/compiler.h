@@ -12,20 +12,20 @@
     defined(COMPILAR_3340602)||defined(COMPILAR_3340603)||defined(COMPILAR_3340604)|| \
     defined(COMPILAR_3340609)||defined(COMPILAR_3340610)||defined(COMPILAR_3340611)|| \
     defined(COMPILAR_3340615)||defined(COMPILAR_33406xx)||defined(COMPILAR_3340616)|| defined(COMPILAR_3340630)|| \
-    defined(COMPILAR_3340626_MPZZ) || defined(COMPILAR_33406XX_MPZZ_KAG) \
+    defined(COMPILAR_3340626_MPZZ) || defined(COMPILAR_3340646_MPZZ_KAG) \
 ))
-//                   Código      Conjunto        Denominación                      Nombre de la Configuración
-//	#define COMPILAR_3340602    //3340602      RELOJ TC_WH_H2L_FR_CH_MMX        // Reloj_H2L_MMX
-//	#define COMPILAR_3340603    //3340603      RELOJ TC_WH_HP2L 830_840MMX      // Reloj_H2L_MMX_Piro
-//	#define COMPILAR_3340604    //3340604      RELOJ TC-WH-KAG-MMX              // Reloj_H2L_MMX_B3
-//	#define COMPILAR_3340609    //3340609      RELOJ TC HL ETNA FR CR MMX       // Reloj_ETNA_HL_840
-//	#define COMPILAR_3340610    //3340610      RELOJ TC HLP ETNA FR CR MMX      // Reloj_ETNA_HPL_840
-//	#define COMPILAR_3340611    //3340611      RELOJ TC_HLP_FR_CR_SinTURBO_MMX  // Reloj_HLB822P
-//	#define COMPILAR_3340615    //3340615      RELOJ TC-WH-HLP-SABBAT-FR-CR-MMX // Reloj_H2L_MMX_SABBAT
-//	#define COMPILAR_33406xx    //3340616      RELOJ TC-WH-HL-FR-CR-CHEF-MMX    // Reloj_HL_840P_CHEF_MMX
-//	#define COMPILAR_3340616    //33406XX      RELOJ TC-WH-HL-FR-CR-GAS-MMX     // Reloj_HL_840_GAS_MMX
-//	#define COMPILAR_3340626_MPZZ //3340626      RELOJ TC-WH-HPL-PM-FR-CR-MMX     // Reloj_HPL_PIZZAMASTER_MMX
-//     #define COMPILAR_33406XX_MPZZ_KAG //33406XX  RELOJ HPL-MPZZ-KAG               // Reloj_HPL_MPZZ_KAG
+//                   Código              Conjunto        Denominación                      Nombre de la Configuración
+//	#define COMPILAR_3340602            //3340602       RELOJ TC_WH_H2L_FR_CH_MMX        // Reloj_H2L_MMX
+//	#define COMPILAR_3340603            //3340603       RELOJ TC_WH_HP2L 830_840MMX      // Reloj_H2L_MMX_Piro
+//	#define COMPILAR_3340604            //3340604       RELOJ TC-WH-KAG-MMX              // Reloj_H2L_MMX_B3
+//	#define COMPILAR_3340609            //3340609       RELOJ TC HL ETNA FR CR MMX       // Reloj_ETNA_HL_840
+//	#define COMPILAR_3340610            //3340610       RELOJ TC HLP ETNA FR CR MMX      // Reloj_ETNA_HPL_840
+//	#define COMPILAR_3340611            //3340611       RELOJ TC_HLP_FR_CR_SinTURBO_MMX  // Reloj_HLB822P
+//	#define COMPILAR_3340615            //3340615       RELOJ TC-WH-HLP-SABBAT-FR-CR-MMX // Reloj_H2L_MMX_SABBAT
+//	#define COMPILAR_33406xx            //3340616       RELOJ TC-WH-HL-FR-CR-CHEF-MMX    // Reloj_HL_840P_CHEF_MMX
+//	#define COMPILAR_3340616            //33406XX       RELOJ TC-WH-HL-FR-CR-GAS-MMX     // Reloj_HL_840_GAS_MMX
+//	#define COMPILAR_3340626_MPZZ       //3340626       RELOJ TC-WH-HPL-PM-FR-CR-MMX     // Reloj_HPL_PIZZAMASTER_MMX
+//  #define COMPILAR_3340646_MPZZ_KAG   //3340646       RELOJ HPL-MPZZ-KAG               // Reloj_HPL_MPZZ_KAG
 #endif
 
 //€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
@@ -178,7 +178,7 @@
         #define VERSION_SOFTWARE_MILES		CARACTER_U
         #define VERSION_SOFTWARE_CENTENAS	CARACTER_0
         #define VERSION_SOFTWARE_DECENAS	CARACTER_3
-        #define VERSION_SOFTWARE_UNIDADES	CARACTER_3 
+        #define VERSION_SOFTWARE_UNIDADES	CARACTER_4 
 
 #define COMPILAR_PIZZAMASTER
 #define COMPILAR_PIROLISIS
@@ -188,14 +188,14 @@
 #endif
 
 //€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
-//€€€€€€€€                    33406XX_MPZZ_KAG_MMX            €€€€€€€€€€€
+//€€€€€€€€                    3340646_MPZZ_KAG_MMX            €€€€€€€€€€€
 //€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
-#ifdef COMPILAR_33406XX_MPZZ_KAG //33406XX_MPZZ_KAG_MMX
+#ifdef COMPILAR_3340646_MPZZ_KAG //3340646_MPZZ_KAG_MMX
 
         #define VERSION_SOFTWARE_MILES		CARACTER_U
         #define VERSION_SOFTWARE_CENTENAS	CARACTER_0
         #define VERSION_SOFTWARE_DECENAS	CARACTER_0
-        #define VERSION_SOFTWARE_UNIDADES	CARACTER_2
+        #define VERSION_SOFTWARE_UNIDADES	CARACTER_3
 
 #define COMPILAR_PIZZAMASTER
 #define COMPILAR_PIROLISIS

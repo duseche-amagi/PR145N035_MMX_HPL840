@@ -809,6 +809,8 @@ void ControlX(void)
 		//	//f_NuevaTemperaturaSuperior=0;
 		//}
 	}
+
+#ifndef COMPILAR_TEMP_275 // En los MPZZ que pueden subir hasta 275 esto ya no tiene sentido y se elimina por solicitud de Teka:
 	//En las funciones estáticas, para pasar la prueba de CO2, nos piden que cuando el horno lleve dos horas cocinando a 250ºC suba la temperatura a 280ºC.
 	//Así, sin más.
 	if((TemperaturaConsignaHorno==250)&&(TimerContadorTiempoON>=(60*60))&&((FuncionCocinado==ESTATICO_H600) || (FuncionCocinado==ESTATICO_HK)))
@@ -821,6 +823,8 @@ void ControlX(void)
 		}
 		TemperaturaConsignaHorno=280;
 	}
+#endif
+
 #endif
 
 	f_TimerReloj=0;
@@ -3862,9 +3866,10 @@ void ControlTemperaturaX(void)
             (!f_ReleON) ||
             (!f_PuertaCerrada && f_PirolisisON)|| 
             (f_Hydro_OFF)||
-            ((ProgramaPiro==3)&&(TimerPirolisis<(15*60))) ||
-            (f_ModoECO_ON && f_ECO_OFF)
-            SOLO_MPZZ(|| f_PizzamasterPreInicio))
+            ((ProgramaPiro==3)&&(TimerPirolisis<(15*60)))
+            SOLO_MPZZ(|| (f_ModoECO_ON && f_ECO_OFF))
+            SOLO_MPZZ(|| f_PizzamasterPreInicio) 
+            )
 		{
             RELE_CALOR_OFF;
             f_PausaTouchCalor=0;

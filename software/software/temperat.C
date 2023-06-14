@@ -119,7 +119,7 @@ int16_t HistoriaTemperaturaHorno[NUMERO_MEDIDAS_HORNO];
     const uint16_t  Temperatura_ECO_HK              []={ 87,116,145,174,188,202,216,230,244,258,272,286,300,314,328,342};
     const int8_t    Compensacion_ECO_HK             []={  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24};    
 #ifdef COMPILAR_PIZZAMASTER
-    #ifdef COMPILAR_33406XX_MPZZ_KAG
+    #ifdef COMPILAR_3340646_MPZZ_KAG
     const uint16_t	Temperatura_TurboH600           []={ 56, 68, 81, 93,105,118,130,143,155,168,175,182,189,196,203,210,218,225,232,239};//,246,253,261,268};
     const int8_t	Compensacion_TurboH600          []={ 11, 10,  9,  8,  7,  6,  5,  4,  3,  2,  1,  0, -1, -2, -3, -4, -5, -6, -7, -8, -8}; //,-10,-11,-12,-13};    
     #else
