@@ -99,11 +99,11 @@
 #define CURVA_TEMPERATURA_TURBO_H600 	2
 #define CURVA_TEMPERATURA_TURBO_HK		3
 
-//En este horno de momento solo se va a usar el ECO1, en las dos cavidades.
-#define NIVEL_ECO1_HK 	0
-#define NIVEL_ECO2_HK 	1
-#define NIVEL_ECO1_H600 2
-#define NIVEL_ECO2_H600 3
+//En este horno de momento solo se va a usar el ECO1, en las dos cavidades.// FALSO EL NIVEL DEPENDE DE LA CAVIDAD
+// SOLO HAY 2 NIVELES DE ECO, 1 o 2.
+//EN HK=ECO2=ECO'  H600=ECO1=ECO,
+#define NIVEL_ECO1 	0 //H600 ECO,
+#define NIVEL_ECO2  1 //HK   ECO'
 
 #define TIEMPO_EXTRA_CALENTAMIENTO_TURBO (120000/BASE_TIEMPOS)
 
@@ -195,8 +195,10 @@ _Bool f_PrimerBeep;
 uint8_t TimerSeguridadNinos;
 //ECO
 uint16_t TimerModoEco;
+#ifndef COMPILAR_PIZZAMASTER
 uint16_t TiempoECO_ON;
 uint16_t TiempoECO_OFF;
+#endif
 uint8_t NivelECO;
 uint8_t TimerTermicoOFF;
 uint8_t TimerConmutadorOFF;
@@ -326,6 +328,7 @@ uint8_t ConmutadorFuncionesFiltrado()
 #endif
 
 #ifdef COMPILAR_PIZZAMASTER
+uint32_t TimerContadorECO=0;
 #define HORNO_H600  0
 #define HORNO_HK    1
 #define PREHEAT_TIME_PM_H600    (35*60)         //35 min
@@ -390,8 +393,12 @@ _Bool f_TiempoEspera;
 void ResetFuncionECO(void)
 {
 	TimerModoEco=0;
+#ifdef COMPILAR_PIZZAMASTER
+    TimerContadorECO=0;
+#else
 	TiempoECO_ON=0;
 	TiempoECO_OFF=0;
+#endif
 	f_ModoECO_ON=0;
 	TimerTermicoOFF=0;
 	TimerConmutadorOFF=0;
@@ -413,6 +420,7 @@ void IniEco(uint8_t modoeco)
 	f_CambioFuncion=1;
 	f_PrimerCicloECOTerminado=0;
 
+    #ifndef COMPILAR_PIZZAMASTER
     #if (defined(COMPILAR_HLB820) || defined(COMPILAR_SINTURBO))
 		if		(TemperaturaConsignaHorno<150)									{TiempoECO_ON=35*60;TiempoECO_OFF=6*60;}
 		else if((TemperaturaConsignaHorno>=150)&&(TemperaturaConsignaHorno<165)){TiempoECO_ON=40*60;TiempoECO_OFF=19*60;}
@@ -426,6 +434,7 @@ void IniEco(uint8_t modoeco)
 		else if((TemperaturaConsignaHorno>=185)&&(TemperaturaConsignaHorno<210)){TiempoECO_ON=30*60;TiempoECO_OFF=25*60;}
 		else if (TemperaturaConsignaHorno>=210)									{TiempoECO_ON=35*60;TiempoECO_OFF=10*60;}
 	#endif
+    #endif
 #endif
 
 	ResetHydroclean();
@@ -761,7 +770,7 @@ void ControlX(void)
 			TemperaturaConsignaHornoAnterior=TemperaturaConsignaHorno;
 			if(f_ModoECO_ON)
 			{
-
+#ifndef COMPILAR_PIZZAMASTER
 #if (defined(COMPILAR_HLB820) || defined(COMPILAR_SINTURBO))
 			  	if		(TemperaturaConsignaHorno<150)									{if(!f_PrimerCicloECOTerminado){TiempoECO_ON=35*60;}TiempoECO_OFF=6*60;}
 				else if((TemperaturaConsignaHorno>=150)&&(TemperaturaConsignaHorno<165)){if(!f_PrimerCicloECOTerminado){TiempoECO_ON=40*60;}TiempoECO_OFF=19*60;}
@@ -774,6 +783,7 @@ void ControlX(void)
 				else if((TemperaturaConsignaHorno>=165)&&(TemperaturaConsignaHorno<185)){if(!f_PrimerCicloECOTerminado){TiempoECO_ON=35*60;}TiempoECO_OFF=25*60;}
 				else if((TemperaturaConsignaHorno>=185)&&(TemperaturaConsignaHorno<210)){if(!f_PrimerCicloECOTerminado){TiempoECO_ON=30*60;}TiempoECO_OFF=25*60;}
 				else if (TemperaturaConsignaHorno>=210)									{if(!f_PrimerCicloECOTerminado){TiempoECO_ON=35*60;}TiempoECO_OFF=10*60;}
+#endif
 #endif
 			}
 		}
@@ -964,7 +974,8 @@ void ControlX(void)
 		{
 			FinBeepAviso();
 			ResetProgramacionX();
-			ResetFuncionECO();
+			//ResetFuncionECO(); // Si se hace esto y se mantiene el encoder en ECO, la función ECO deja de hacer cortes.
+            SOLO_MPZZ(TimerContadorECO=f_PrimerCicloECOTerminado=0;) // Esto hace que arranque por el primer ciclo de nuevo
 			Teclado=TECLA_LIBRE;
 		}
 #ifdef COMPILAR_PIROLISIS
@@ -1219,7 +1230,11 @@ void ControlX(void)
 					if(f_TermicoON)
 					{
 #endif
-                    IniEco(NIVEL_ECO1_HK);
+#ifdef COMPILAR_MPZZ
+					IniEco(NIVEL_ECO2);
+#else
+					IniEco(NIVEL_ECO1);
+#endif
 #ifndef COMPILAR_PIROLISIS
 					EstadoEntradas=NuevoEstadoEntradas;
 					TimerSeleccionFuncion=0;
@@ -1232,7 +1247,7 @@ void ControlX(void)
 					if(f_TermicoON)
 					{
 #endif
-					IniEco(NIVEL_ECO2_HK);
+					IniEco(NIVEL_ECO2);
 #ifndef COMPILAR_PIROLISIS
 					EstadoEntradas=NuevoEstadoEntradas;
 					TimerSeleccionFuncion=0;
@@ -1245,7 +1260,7 @@ void ControlX(void)
 					if(f_TermicoON)
 					{
 #endif
-					IniEco(NIVEL_ECO1_H600);
+					IniEco(NIVEL_ECO1);
 #ifndef COMPILAR_PIROLISIS
 					EstadoEntradas=NuevoEstadoEntradas;
 					TimerSeleccionFuncion=0;
@@ -1258,7 +1273,11 @@ void ControlX(void)
 					if(f_TermicoON)
 					{
 #endif
-					IniEco(NIVEL_ECO2_H600);
+#ifdef COMPILAR_MPZZ
+					IniEco(NIVEL_ECO1);
+#else
+					IniEco(NIVEL_ECO1);
+#endif
 #ifndef COMPILAR_PIROLISIS
 					EstadoEntradas=NuevoEstadoEntradas;
 					TimerSeleccionFuncion=0;
@@ -1399,7 +1418,6 @@ if(EstadoReloj!=NuevoEstadoReloj)
 	{
 		if(f_ModoECO_ON)
 		{
-
 			if(TimerModoEco<(5*60))
 			{
 				if(++TimerTermicoOFF>(5000/BASE_TIEMPOS))
@@ -1424,7 +1442,8 @@ if(EstadoReloj!=NuevoEstadoReloj)
 //					else if((TimerModoEco>=(21*60))&&(TimerModoEco<(25*60))){TiempoECO_ON=(8*60) ;TiempoECO_OFF=(18*60);}
 //					else if(TimerModoEco>=(25*60))				{TiempoECO_ON=(18*60);TiempoECO_OFF=(10*60);}
 //			   }
-				if((NivelECO==NIVEL_ECO1_H600)||(NivelECO==NIVEL_ECO2_H600))
+//EN MPZZ HK=ECO2=ECO'  H600=ECO1=ECO,
+				if(NivelECO==NIVEL_ECO1)
 				{
 					if(TimerModoEco<(35*60)){TiempoECO_ON=(35*60)-TimerModoEco;}
 					else					{TiempoECO_ON=0;		 			  }
@@ -1435,7 +1454,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 					else if(TimerModoEco>=(21*60))							{TiempoECO_OFF=(8*60);}
 
 				}
-				else if((NivelECO==NIVEL_ECO1_HK)||(NivelECO==NIVEL_ECO2_HK))
+				else if(NivelECO==NIVEL_ECO2)
 				{
 					if(TimerModoEco<(35*60)){TiempoECO_ON=(35*60)-TimerModoEco;	}
 					else					{TiempoECO_ON=0;						}
@@ -2799,7 +2818,16 @@ if(EstadoReloj!=NuevoEstadoReloj)
 
  	if(((BloqueoPuerta.Error || BloqueoPuerta.Fallo) && f_DisplayIntermitente500ms)||(BloqueoPuerta.Cerrado && !BloqueoPuerta.Fallo))
 		SetLED(LED_BLOQUEO);    
-    
+
+    if(f_VisualizacionECO) // Lo pongo con prioridad sobre la temperatura porque si tengo el encoder en 275 y paso a ECO no se lee ECO porque la temperatura cambia a 250
+	{
+		miles=CARACTER_E;
+		centenas=CARACTER_C;
+		decenas=CARACTER_0;
+		if      (NivelECO==NIVEL_ECO1)	{unidades=GUION_ECO1;}
+		else if (NivelECO==NIVEL_ECO2)  {unidades=GUION_ECO2;}
+	}
+    else
 	if(f_VisualizacionTemperatura)
 	{
 #ifdef COMPILAR_TEMP_275
@@ -2847,16 +2875,8 @@ if(EstadoReloj!=NuevoEstadoReloj)
 		centenas=VERSION_SOFTWARE_CENTENAS;
 		decenas=VERSION_SOFTWARE_DECENAS;
 		unidades=VERSION_SOFTWARE_UNIDADES;
-	}
-	else if(f_VisualizacionECO)
-	{
-		miles=CARACTER_E;
-		centenas=CARACTER_C;
-		decenas=CARACTER_0;
-		//unidades=CARACTER_ESPACIO;
-		if((NivelECO==NIVEL_ECO1_HK)||(NivelECO==NIVEL_ECO1_H600)	){unidades=GUION_ECO1;}
-		else if((NivelECO==NIVEL_ECO2_HK)||(NivelECO==NIVEL_ECO2_H600)  ){unidades=GUION_ECO2;}
-	}
+	} 
+
 	if(TimerVisualizacion)
 	{
 		ClrLED(DISPLAY_HORAS_DP1);
@@ -2936,12 +2956,69 @@ if(EstadoReloj!=NuevoEstadoReloj)
 	const uint16_t TiempoCompensacionPicoInicial[]={477,500,523,546,569,592,615,638,661,684,707,730,753,776,799,822};//U223-U224
 	//const uint16_t CompensacionMaximaPicoInicial[]={0  ,1  ,2  ,3  ,4  ,5  ,6  ,7  ,8  ,9  ,10 ,11 ,12 ,13 ,14 ,15	};
 #endif
+
+#ifdef COMPILAR_PIZZAMASTER
+uint16_t TiempoECO_OFF(void)
+{	//Los tiempos de ECO OFF dependen de la temperatura de consigna, si la consigna cambia se debe actualizar
+    if(NivelECO==NIVEL_ECO1)
+    {
+        if		(TemperaturaConsignaHorno<150)									{return 6*60;}
+        else if((TemperaturaConsignaHorno>=150)&&(TemperaturaConsignaHorno<165)){return 25*60;}
+        else if((TemperaturaConsignaHorno>=165)&&(TemperaturaConsignaHorno<185)){return 20*60;}
+        else if((TemperaturaConsignaHorno>=185)&&(TemperaturaConsignaHorno<210)){return 15*60;}
+        else if (TemperaturaConsignaHorno>=210)									{return 7*60;}
+    }
+    else if(NivelECO==NIVEL_ECO2)
+    {
+        if		(TemperaturaConsignaHorno<150)									{return 6*60;}
+        else if((TemperaturaConsignaHorno>=150)&&(TemperaturaConsignaHorno<165)){return 20*60;}
+        else if((TemperaturaConsignaHorno>=165)&&(TemperaturaConsignaHorno<185)){return 15*60;}
+        else if((TemperaturaConsignaHorno>=185)&&(TemperaturaConsignaHorno<210)){return 15*60;}
+        else if (TemperaturaConsignaHorno>=210)									{return 7*60;}
+    }
+    return 0;
+}
+
+uint16_t TiempoECO_ON(void)
+{	//El tiempo de ECO ON es siempre 60 minutos excepto el primer ciclo que depende de la consigna
+    if(f_PrimerCicloECOTerminado) return 60*60;
+    if(NivelECO==NIVEL_ECO1)
+    {
+        if		(TemperaturaConsignaHorno<150)									{ return 35*60;}
+        else if((TemperaturaConsignaHorno>=150)&&(TemperaturaConsignaHorno<165)){ return 40*60;}
+        else if((TemperaturaConsignaHorno>=165)&&(TemperaturaConsignaHorno<185)){ return 35*60;}
+        else if((TemperaturaConsignaHorno>=185)&&(TemperaturaConsignaHorno<210)){ return 35*60;}
+        else if (TemperaturaConsignaHorno>=210)									{ return 35*60;}
+    }
+    else if(NivelECO==NIVEL_ECO2)
+    {
+        if		(TemperaturaConsignaHorno<150)									{return 35*60;}
+        else if((TemperaturaConsignaHorno>=150)&&(TemperaturaConsignaHorno<165)){return 35*60;}
+        else if((TemperaturaConsignaHorno>=165)&&(TemperaturaConsignaHorno<185)){return 35*60;}
+        else if((TemperaturaConsignaHorno>=185)&&(TemperaturaConsignaHorno<210)){return 35*60;}
+        else if (TemperaturaConsignaHorno>=210)									{return 35*60;}
+    }
+    return 0;
+}
+#endif
+
 void ECOX(void)//ejecutar cada 1s
 {
 	if(f_ModoECO_ON)
 	{
-
-#ifdef COMPILAR_PIROLISIS
+#ifdef COMPILAR_PIZZAMASTER
+        uint32_t t=++TimerContadorECO;
+        uint16_t off=TiempoECO_OFF();
+        uint16_t on =TiempoECO_ON();
+		if(t<(on)){f_ECO_OFF=0;}//periodo de calentamiento
+		else if(t<(on+off)){f_ECO_OFF=1;}//periodo de OFF
+		else//se ha terminado el ciclo de ECO y comienza otro
+		{
+            TimerContadorECO=0;
+			f_PrimerCicloECOTerminado=1;
+			f_ECO_OFF=0;f_CambioFuncion=1;
+		}
+#elif defined(COMPILAR_PIROLISIS)
 		if(TimerContadorTiempoON<(TiempoECO_ON)){f_ECO_OFF=0;}//periodo de calentamiento
 		else if(TimerContadorTiempoON<(TiempoECO_ON+TiempoECO_OFF)){f_ECO_OFF=1;}//periodo de OFF
 		else//se ha terminado el ciclo de ECO y comienza otro
@@ -2961,13 +3038,17 @@ void ECOX(void)//ejecutar cada 1s
 #endif
 	}
 	else
+#ifdef COMPILAR_PIZZAMASTER
+        TimerContadorECO=f_ECO_OFF=f_PrimerCicloECOTerminado=0;
+#else
 #ifdef COMPILAR_PIROLISIS
 		TiempoECO_ON=TiempoECO_OFF=f_ECO_OFF=f_PrimerCicloECOTerminado=0;
 #else
 		TiempoECO_ON=TiempoECO_OFF=f_ECO_OFF=0;
 #endif
-
+#endif
 }
+
 #ifdef COMPILAR_PIROLISIS
 	void ResetControlTemperaturaX(void)
 	{
