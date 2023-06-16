@@ -1230,7 +1230,7 @@ void ControlX(void)
 					if(f_TermicoON)
 					{
 #endif
-#ifdef COMPILAR_MPZZ
+#ifdef COMPILAR_PIZZAMASTER
 					IniEco(NIVEL_ECO2);
 #else
 					IniEco(NIVEL_ECO1);
@@ -1241,6 +1241,7 @@ void ControlX(void)
 					}
 #endif
 				}
+#ifdef ECO2_HK
 				else if(NuevoEstadoEntradas==ECO2_HK)//ECO2 HK
 				{
 #ifndef COMPILAR_PIROLISIS
@@ -1254,6 +1255,7 @@ void ControlX(void)
 					}
 #endif
 				}
+#endif
 				else if(NuevoEstadoEntradas==ECO1_H600)//ECO1 H600 HS
 				{
 #ifndef COMPILAR_PIROLISIS
@@ -1267,23 +1269,21 @@ void ControlX(void)
 					}
 #endif
 				}
+#ifdef ECO2_H600
 				else if(NuevoEstadoEntradas==ECO2_H600)//ECO2 H600 HS
 				{
 #ifndef COMPILAR_PIROLISIS
 					if(f_TermicoON)
 					{
 #endif
-#ifdef COMPILAR_MPZZ
-					IniEco(NIVEL_ECO1);
-#else
-					IniEco(NIVEL_ECO1);
-#endif
+					IniEco(NIVEL_ECO2);
 #ifndef COMPILAR_PIROLISIS
 					EstadoEntradas=NuevoEstadoEntradas;
 					TimerSeleccionFuncion=0;
 					}
 #endif
 				}
+#endif
 #ifdef COMPILAR_PIROLISIS
 				else if(NuevoEstadoEntradas==PIRO_HK)//PIRO HK
 				{
@@ -1442,7 +1442,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 //					else if((TimerModoEco>=(21*60))&&(TimerModoEco<(25*60))){TiempoECO_ON=(8*60) ;TiempoECO_OFF=(18*60);}
 //					else if(TimerModoEco>=(25*60))				{TiempoECO_ON=(18*60);TiempoECO_OFF=(10*60);}
 //			   }
-//EN MPZZ HK=ECO2=ECO'  H600=ECO1=ECO,
+//ESTO NO SE USA EN MPZZ ESTO ES DE LOS NO PIRO
 				if(NivelECO==NIVEL_ECO1)
 				{
 					if(TimerModoEco<(35*60)){TiempoECO_ON=(35*60)-TimerModoEco;}
@@ -1454,7 +1454,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 					else if(TimerModoEco>=(21*60))							{TiempoECO_OFF=(8*60);}
 
 				}
-				else if(NivelECO==NIVEL_ECO2)
+				else
 				{
 					if(TimerModoEco<(35*60)){TiempoECO_ON=(35*60)-TimerModoEco;	}
 					else					{TiempoECO_ON=0;						}
@@ -1779,7 +1779,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #ifdef COMPILAR_PIROLISIS
 				if(((FuncionCocinado==ESTATICO_HK)||(FuncionCocinado==ESTATICO_H600)||(FuncionCocinado==TURBO_HK)||
                 (FuncionCocinado==SABBAT_DEFROST_O_CHEF_HK)||(FuncionCocinado==TURBO_H600)||(FuncionCocinado==SABBAT_DEFROST_O_CHEF_H600)||
-				(FuncionCocinado==ECO1_H600)||(FuncionCocinado==ECO1_HK)||(FuncionCocinado==ECO2_H600)||(FuncionCocinado==ECO2_HK)) && f_VisualizacionTiempoON)
+				(FuncionCocinado==ECO1_H600)||(FuncionCocinado==ECO1_HK)NO_MPZZ(||(FuncionCocinado==ECO2_H600)||(FuncionCocinado==ECO2_HK))) && f_VisualizacionTiempoON)
 
 #else
                 if((FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)
@@ -2824,8 +2824,8 @@ if(EstadoReloj!=NuevoEstadoReloj)
 		miles=CARACTER_E;
 		centenas=CARACTER_C;
 		decenas=CARACTER_0;
-		if      (NivelECO==NIVEL_ECO1)	{unidades=GUION_ECO1;}
-		else if (NivelECO==NIVEL_ECO2)  {unidades=GUION_ECO2;}
+		if   (NivelECO==NIVEL_ECO1)	{unidades=GUION_ECO1;}
+		else {unidades=GUION_ECO2;}
 	}
     else
 	if(f_VisualizacionTemperatura)
@@ -2968,7 +2968,7 @@ uint16_t TiempoECO_OFF(void)
         else if((TemperaturaConsignaHorno>=185)&&(TemperaturaConsignaHorno<210)){return 15*60;}
         else if (TemperaturaConsignaHorno>=210)									{return 7*60;}
     }
-    else if(NivelECO==NIVEL_ECO2)
+    else
     {
         if		(TemperaturaConsignaHorno<150)									{return 6*60;}
         else if((TemperaturaConsignaHorno>=150)&&(TemperaturaConsignaHorno<165)){return 20*60;}
@@ -2990,7 +2990,7 @@ uint16_t TiempoECO_ON(void)
         else if((TemperaturaConsignaHorno>=185)&&(TemperaturaConsignaHorno<210)){ return 35*60;}
         else if (TemperaturaConsignaHorno>=210)									{ return 35*60;}
     }
-    else if(NivelECO==NIVEL_ECO2)
+    else
     {
         if		(TemperaturaConsignaHorno<150)									{return 35*60;}
         else if((TemperaturaConsignaHorno>=150)&&(TemperaturaConsignaHorno<165)){return 35*60;}
@@ -3838,8 +3838,8 @@ void ControlTemperaturaX(void)
 					//if (TemperaturaHorno>TemperaturaConsignaHorno-InerciaCalentamiento+Histeresis/8)
 					//if (((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento-SupresionPicoInicial))&&f_NuevaTemperaturaSuperior)||
 					//	((VariacionTemperatura>0)&&!f_NuevaTemperaturaSuperior))//U221-U222-U223-U224
-					if (((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento-SupresionPicoInicial))	&& f_NuevaTemperaturaSuperior && (FuncionCocinado!=TURBO_H600)&&(FuncionCocinado!=TURBO_HK)&&(FuncionCocinado!=ECO2_HK)&&(FuncionCocinado!=ECO1_HK)) ||
-						((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento))						&& f_NuevaTemperaturaSuperior &&((FuncionCocinado==TURBO_H600)||(FuncionCocinado==TURBO_HK)||(FuncionCocinado==ECO2_HK)||(FuncionCocinado==ECO1_HK)))||
+					if (((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento-SupresionPicoInicial))	&& f_NuevaTemperaturaSuperior && (FuncionCocinado!=TURBO_H600)&&(FuncionCocinado!=TURBO_HK)NO_MPZZ(&&(FuncionCocinado!=ECO2_HK))&&(FuncionCocinado!=ECO1_HK)) ||
+						((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento))						&& f_NuevaTemperaturaSuperior &&((FuncionCocinado==TURBO_H600)||(FuncionCocinado==TURBO_HK)NO_MPZZ(||(FuncionCocinado==ECO2_HK))||(FuncionCocinado==ECO1_HK)))||
 						((VariacionTemperatura>1)&&!f_NuevaTemperaturaSuperior&&(TemperaturaConsignaHorno<=170))||
 						((VariacionTemperatura>2)&&!f_NuevaTemperaturaSuperior&&(TemperaturaConsignaHorno>170 )))
 				 	{
@@ -4082,7 +4082,7 @@ void ControlTemperaturaX(void)
 	//	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	//	///////////////////////////////////////////////// SUPRESION PICOS ESTATICOS 	/////////////////////////////////////////
 	//	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-		else if((FuncionCocinado==ESTATICO_HK)||(FuncionCocinado==HYDROCLEAN_HK)||(FuncionCocinado==PIRO_HK)||(FuncionCocinado==ECO2_HK)||(FuncionCocinado==ECO1_HK))
+		else if((FuncionCocinado==ESTATICO_HK)||(FuncionCocinado==HYDROCLEAN_HK)||(FuncionCocinado==PIRO_HK)NO_MPZZ(||(FuncionCocinado==ECO2_HK))||(FuncionCocinado==ECO1_HK))
 		{
 			//f_AumentarRetardoDesconexion=0;
 			if(++TimerSupresionPicoInicial>TIEMPO_INCREMENTO_ESTATICO_HK)
@@ -4095,7 +4095,7 @@ void ControlTemperaturaX(void)
 				else{SupresionPicoInicial=0;}
 			}
 		}
-		else if((FuncionCocinado==ECO2_H600)||(FuncionCocinado==ECO1_H600))
+		else if(NO_MPZZ((FuncionCocinado==ECO2_H600)||)(FuncionCocinado==ECO1_H600))
 		{
 			if(++TimerSupresionPicoInicial>TIEMPO_INCREMENTO_ECO_H600)
 			{

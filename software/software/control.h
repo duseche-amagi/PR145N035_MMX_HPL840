@@ -53,7 +53,7 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
 //0110 -- LIBRE --> SABBAT HK   //AMAGI/imarquez 
 //0111 -- OFF
 
-#ifdef COMPILAR_PIZZAMASTER
+#ifdef COMPILAR_PIZZAMASTER        //x24x53xx
 #define	HORNO_OFF_H600				B01101100 //PIN 2345 o SEL 0123: 0111
 #define	ESTATICO_H600				B01100100 //PIN 2345 o SEL 0123: 0110
 #define	HYDROCLEAN_H600				B01001100 //PIN 2345 o SEL 0123: 0101
@@ -62,17 +62,18 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
 #define	TURBO_H600				    B01100000 //PIN 2345 o SEL 0123: 0010
 #define	ECO1_H600				    B01001000 //PIN 2345 o SEL 0123: 0001
 #define	PIRO_H600				    B01000000 //PIN 2345 o SEL 0123: 0000
+//#define ECO2_H600                   B11000000
 
 #define	HORNO_OFF_HK 	            B00101100   //pin 2 en 1
-#define	SABBAT_DEFROST_O_CHEF_HK    B00101000   //pin 2 y 3
 #define	ESTATICO_HK 	            B00100100   //pin 2 y 5 
-#define	TURBO_HK 		            B00100000   //pin 2,3 y 5 
 #define	HYDROCLEAN_HK 	            B00001100   //pin 2,4
-#define	ECO1_HK			            B00001000   //pin 2,3,4
-#define	ECO2_HK			            B10000100   //todo: cambiar
-#define	PIRO_HK 	                B00000000   //pin 2,3,4,5
 #define	PIZZAMASTER_HK	            B00000100   //pin 2,4,5
-#define ECO2_H600                   B11000000
+#define	SABBAT_DEFROST_O_CHEF_HK    B00101000   //pin 2 y 3
+#define	TURBO_HK 		            B00100000   //pin 2,3 y 5 
+#define	ECO1_HK			            B00001000   //pin 2,3,4
+#define	PIRO_HK 	                B00000000   //pin 2,3,4,5
+//#define	ECO2_HK			            B10000000   //todo: cambiar
+
 
 //#define PIZZAMASTER                 (PUERTO_D & B01000100)
 

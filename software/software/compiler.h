@@ -24,7 +24,7 @@
 //	#define COMPILAR_3340615            //3340615       RELOJ TC-WH-HLP-SABBAT-FR-CR-MMX // Reloj_H2L_MMX_SABBAT
 //	#define COMPILAR_33406xx            //3340616       RELOJ TC-WH-HL-FR-CR-CHEF-MMX    // Reloj_HL_840P_CHEF_MMX
 //	#define COMPILAR_3340616            //33406XX       RELOJ TC-WH-HL-FR-CR-GAS-MMX     // Reloj_HL_840_GAS_MMX
-//	#define COMPILAR_3340626_MPZZ       //3340626       RELOJ TC-WH-HPL-PM-FR-CR-MMX     // Reloj_HPL_PIZZAMASTER_MMX
+	#define COMPILAR_3340626_MPZZ       //3340626       RELOJ TC-WH-HPL-PM-FR-CR-MMX     // Reloj_HPL_PIZZAMASTER_MMX
 //  #define COMPILAR_3340646_MPZZ_KAG   //3340646       RELOJ HPL-MPZZ-KAG               // Reloj_HPL_MPZZ_KAG
 #endif
 
@@ -213,8 +213,10 @@
 
 #ifdef COMPILAR_PIZZAMASTER
 #define SOLO_MPZZ(...)     __VA_ARGS__
+#define NO_MPZZ(...)
 #else
 #define SOLO_MPZZ(...)
+#define NO_MPZZ(...)     __VA_ARGS__
 #endif
 
 // todo: la cantidad de teclas también debería depender del perfil de compilación

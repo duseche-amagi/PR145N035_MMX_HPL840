@@ -222,7 +222,9 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 		break;
 //#if (defined(COMPILAR_HLB820)||defined(COMPILAR_SINTURBO)||defined(COMPILAR_PIZZAMASTER))
 		case ECO1_H600:
+#ifdef ECO2_H600
 		case ECO2_H600:
+#endif
 			c=sizeof(Compensacion_ECO_H600);
 			do compensacion=Compensacion_ECO_H600[--c];
 			while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_ECO_H600[c-1]));
@@ -303,7 +305,9 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
         break;
 
 		case ECO1_HK:
+#ifdef ECO2_HK
 		case ECO2_HK:
+#endif
             c=sizeof(Compensacion_ECO_HK);
 			do compensacion=Compensacion_ECO_HK[--c];
 			while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_ECO_HK[c-1]));
