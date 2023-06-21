@@ -392,6 +392,7 @@ _Bool f_TiempoEspera;
 //ECO
 void ResetFuncionECO(void)
 {
+    f_VisualizacionECO=0;
 	TimerModoEco=0;
 #ifdef COMPILAR_PIZZAMASTER
     TimerContadorECO=0;
@@ -736,7 +737,10 @@ void ControlX(void)
         uint16_t lecturaTemp = LeeTemperaturaConsigna(); // Tiene que ser 16 bit porque pasa de 255!!!
 
         if ((lecturaTemp > 250) && ((FuncionCocinado != ESTATICO_HK) && (FuncionCocinado != ESTATICO_H600) && (FuncionCocinado !=HORNO_OFF_HK) && (FuncionCocinado !=HORNO_OFF_H600)))
+        {
+            if(TemperaturaConsignaHorno>250) TemperaturaConsignaHornoAnterior= 250;// evitar que se active la visualización de temperatura cuando estas cambiando de función
             TemperaturaConsignaHorno = 250;
+        }
         else
             TemperaturaConsignaHorno = lecturaTemp;
     }
@@ -2819,15 +2823,6 @@ if(EstadoReloj!=NuevoEstadoReloj)
  	if(((BloqueoPuerta.Error || BloqueoPuerta.Fallo) && f_DisplayIntermitente500ms)||(BloqueoPuerta.Cerrado && !BloqueoPuerta.Fallo))
 		SetLED(LED_BLOQUEO);    
 
-    if(f_VisualizacionECO) // Lo pongo con prioridad sobre la temperatura porque si tengo el encoder en 275 y paso a ECO no se lee ECO porque la temperatura cambia a 250
-	{
-		miles=CARACTER_E;
-		centenas=CARACTER_C;
-		decenas=CARACTER_0;
-		if   (NivelECO==NIVEL_ECO1)	{unidades=GUION_ECO1;}
-		else {unidades=GUION_ECO2;}
-	}
-    else
 	if(f_VisualizacionTemperatura)
 	{
 #ifdef COMPILAR_TEMP_275
@@ -2876,7 +2871,15 @@ if(EstadoReloj!=NuevoEstadoReloj)
 		decenas=VERSION_SOFTWARE_DECENAS;
 		unidades=VERSION_SOFTWARE_UNIDADES;
 	} 
-
+    else if(f_VisualizacionECO) 
+	{
+		miles=CARACTER_E;
+		centenas=CARACTER_C;
+		decenas=CARACTER_0;
+		if   (NivelECO==NIVEL_ECO1)	{unidades=GUION_ECO1;}
+		else {unidades=GUION_ECO2;}
+	}
+    
 	if(TimerVisualizacion)
 	{
 		ClrLED(DISPLAY_HORAS_DP1);
