@@ -13,6 +13,7 @@
 #include "SCI.h"
 #include "touch.h"
 #include "test.h"
+#include "chopper.h"
 #ifdef COMPILAR_PIROLISIS
 	#include "temperat.h"
     #include "BloqueoPuerta.h"
@@ -4240,6 +4241,7 @@ void ControlTemperaturaX(void)
             f_FinHydroClean                     ||
             f_FinPirolisis                      ||
             f_ECO_OFF                           ||
+            f_Chopp_OFF                         ||
             (SegundosRetardoCocinado>0)         ||
             (MinutosRetardoCocinado>0))
         {

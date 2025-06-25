@@ -15,6 +15,7 @@
 #include "beep.h"
 #include "touch.h"
 #include "SCI.h"
+#include "chopper.h"
 #ifdef COMPILAR_PIROLISIS
 	#include "temperat.h"
 #endif
@@ -99,6 +100,7 @@ void main(void)
 #endif
 		   		ECOX();
 		   		RelojX();
+                                CHOPPERX();
 		   	}
 		}
 	}
