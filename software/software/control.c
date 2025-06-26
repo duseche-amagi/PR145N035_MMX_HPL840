@@ -1629,7 +1629,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 			}
 			else if (f_TimerReloj)
 			{
-				NuevoEstadoReloj=EstadoReloj_NORMAL;
+				NuevoEstadoReloj=EstadoReloj_CAMBIO_CHOPPER_N;
 				TimerReloj=0;
 			}
 			f_Punto=1;
@@ -1642,7 +1642,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 
 			//if((Teclado==TECLA_OK) && !f_HoraNoValida)
 			if(Teclado==TECLA_OK)
-				NuevoEstadoReloj=EstadoReloj_NORMAL;
+				NuevoEstadoReloj=EstadoReloj_CAMBIO_CHOPPER_N;
 
 
 			if ((EstadoReloj!=NuevoEstadoReloj)&&(NuevoEstadoReloj!=EstadoReloj_CAMBIO_HORA)&&(NuevoEstadoReloj!=EstadoReloj_TEST_OCULTO))
@@ -1652,6 +1652,151 @@ if(EstadoReloj!=NuevoEstadoReloj)
 				IniBeepOK();
 			}
 			break;
+///////////////////////////////////////////////////////////////////////////////////////////////////////////
+    case EstadoReloj_CAMBIO_CHOPPER_N:
+        if (Teclado == TECLA_MAS)
+        {
+            if (CHOPPER.timerN < 99){
+                CHOPPERX_Init(CHOPPER.timerN + 1, CHOPPER.timerX, CHOPPER.timerY);
+            }
+            else{
+                CHOPPERX_Init(0, CHOPPER.timerX, CHOPPER.timerY);
+            }
+            TimerReloj = 4000 / BASE_TIEMPOS;
+            TimeoutIntermitencia = (500 / BASE_TIEMPOS);
+        }
+        else if (Teclado == TECLA_MENOS)
+        {
+            if (CHOPPER.timerN > 0){
+                CHOPPERX_Init(CHOPPER.timerN - 1, CHOPPER.timerX, CHOPPER.timerY);
+            }
+            else{
+                CHOPPERX_Init(99, CHOPPER.timerX, CHOPPER.timerY);
+            }
+            TimerReloj = 4000 / BASE_TIEMPOS;
+            TimeoutIntermitencia = (500 / BASE_TIEMPOS);
+        }
+        else if (f_TimerReloj)
+        {
+            NuevoEstadoReloj = EstadoReloj_CAMBIO_CHOPPER_X;
+            TimerReloj = 0;
+        }
+        if(Teclado == TECLA_OK){
+            NuevoEstadoReloj = EstadoReloj_CAMBIO_CHOPPER_X;
+            TimerReloj=4000/BASE_TIEMPOS;
+        }
+
+        f_Punto=1;
+        f_PuntoIntermitente=1;
+
+        DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_P);
+        DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
+        int2BCD(CHOPPER.timerN);
+        if(TimeoutIntermitencia==0){
+            DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,decenas);
+            DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,unidades);
+        }
+        else if(TimeoutIntermitencia>0){
+            DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,decenas);
+            DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,unidades);
+        }
+        
+        if ((EstadoReloj!=NuevoEstadoReloj) && (NuevoEstadoReloj!=EstadoReloj_CAMBIO_HORA) && (NuevoEstadoReloj!=EstadoReloj_TEST_OCULTO)){
+            IniBeepOK();
+        }
+        break;
+    case EstadoReloj_CAMBIO_CHOPPER_X:
+        if (Teclado == TECLA_MAS)
+        {
+            if (CHOPPER.timerX < 99){
+                CHOPPERX_Init(CHOPPER.timerN, CHOPPER.timerX + 5, CHOPPER.timerY);
+            }
+            else{
+                CHOPPERX_Init(CHOPPER.timerN, 0, CHOPPER.timerY);
+            }
+            TimerReloj = 4000 / BASE_TIEMPOS;
+            TimeoutIntermitencia = (500 / BASE_TIEMPOS);
+        }
+        else if (Teclado == TECLA_MENOS)
+        {
+            if (CHOPPER.timerX > 0){
+                CHOPPERX_Init(CHOPPER.timerN, CHOPPER.timerX - 5, CHOPPER.timerY);
+            }
+            else{
+                CHOPPERX_Init(CHOPPER.timerX, 95, CHOPPER.timerY);
+            }
+            TimerReloj = 4000 / BASE_TIEMPOS;
+            TimeoutIntermitencia = (500 / BASE_TIEMPOS);
+        }
+        else if (f_TimerReloj)
+        {
+            NuevoEstadoReloj = EstadoReloj_CAMBIO_CHOPPER_Y;
+            TimerReloj = 0;
+        }
+        if(Teclado == TECLA_OK){
+            NuevoEstadoReloj = EstadoReloj_CAMBIO_CHOPPER_Y;
+            TimerReloj=4000/BASE_TIEMPOS;
+        }
+
+        f_Punto=1;
+        f_PuntoIntermitente=1;
+
+        DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_H);
+        DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
+        int2BCD(CHOPPER.timerX);
+        DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,decenas);
+        DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,unidades);
+        
+        if ((EstadoReloj!=NuevoEstadoReloj) && (NuevoEstadoReloj!=EstadoReloj_CAMBIO_HORA) && (NuevoEstadoReloj!=EstadoReloj_TEST_OCULTO)){
+            IniBeepOK();
+        }
+        break;
+    case EstadoReloj_CAMBIO_CHOPPER_Y:
+        if (Teclado == TECLA_MAS)
+        {
+            if (CHOPPER.timerY < 99){
+                CHOPPERX_Init(CHOPPER.timerN, CHOPPER.timerX, CHOPPER.timerY + 5);
+            }
+            else{
+                CHOPPERX_Init(CHOPPER.timerN, CHOPPER.timerX, 0);
+            }
+            TimerReloj = 4000 / BASE_TIEMPOS;
+            TimeoutIntermitencia = (500 / BASE_TIEMPOS);
+        }
+        else if (Teclado == TECLA_MENOS)
+        {
+            if (CHOPPER.timerY > 0){
+                CHOPPERX_Init(CHOPPER.timerN, CHOPPER.timerX, CHOPPER.timerY  - 5);
+            }
+            else{
+                CHOPPERX_Init(CHOPPER.timerX, CHOPPER.timerX, 95);
+            }
+            TimerReloj = 4000 / BASE_TIEMPOS;
+            TimeoutIntermitencia = (500 / BASE_TIEMPOS);
+        }
+        else if (f_TimerReloj)
+        {
+            NuevoEstadoReloj = EstadoReloj_NORMAL;
+            TimerReloj = 0;
+        }
+        if(Teclado == TECLA_OK){
+            NuevoEstadoReloj = EstadoReloj_NORMAL;
+            TimerReloj=4000/BASE_TIEMPOS;
+        }
+
+        f_Punto=1;
+        f_PuntoIntermitente=1;
+
+        DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_L);
+        DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
+        int2BCD(CHOPPER.timerY);
+        DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,decenas);
+        DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,unidades);
+
+        if ((EstadoReloj!=NuevoEstadoReloj) && (NuevoEstadoReloj!=EstadoReloj_CAMBIO_HORA) && (NuevoEstadoReloj!=EstadoReloj_TEST_OCULTO)){
+            IniBeepOK();
+        }
+        break;    
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 		case EstadoReloj_NORMAL://Horno en reposo mostrando la hora
                   

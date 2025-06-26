@@ -3,10 +3,14 @@
 #include "compiler.h"
 #include "string.h"
 
-// Especificación de la función Chopper:
-// El modo Chopper es una nueva función que permite apagar y encender las cargas 
-// según los tiempos seleccionados al iniciar la programaciónn del horno
+// Especificaciï¿½n de la funciï¿½n Chopper:
+// El modo Chopper es una nueva funciï¿½n que permite apagar y encender las cargas 
+// segï¿½n los tiempos seleccionados al iniciar la programaciï¿½nn del horno
 //
+
+#define EstadoReloj_CAMBIO_CHOPPER_N		50
+#define EstadoReloj_CAMBIO_CHOPPER_X        51
+#define EstadoReloj_CAMBIO_CHOPPER_Y        52
 
 typedef enum{
 	CHOP_INI				  =0,
@@ -25,9 +29,10 @@ typedef struct{
 }CHOPPER_t;
 extern CHOPPER_t CHOPPER;
 
-extern __tiny _Bool f_Chopp_OFF;
+extern _Bool f_Chopp_OFF;
 
 void CHOPPERX();
 void ResetCHOPPER(void);
+void CHOPPERX_Init(uint16_t timerN, uint16_t timerX, uint16_t timerY);
 
 #endif //CHOPER_H
