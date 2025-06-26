@@ -460,6 +460,7 @@ void IniEco(uint8_t modoeco)
 #endif
 void CambioFuncion(void)
 {   
+    ResetCHOPPER();
 //#ifdef COMPILAR_PIROLISIS
 //  if((f_PirolisisON) && (EstadoPirolisis==EstadoPirolisis_PIROLISIS_ON))
 //	{
@@ -495,6 +496,7 @@ void CambioFuncion(void)
         if(NuevoEstadoEntradas==SABBAT_DEFROST_O_CHEF_H600 ||  NuevoEstadoEntradas==SABBAT_DEFROST_O_CHEF_HK)
         {
             ResetProgramacionX();
+            ResetCHOPPER();
             EstadoEntradas=NuevoEstadoEntradas;
             NuevoEstadoReloj=EstadoReloj_SABBAT;
         }
@@ -506,6 +508,7 @@ void CambioFuncion(void)
         if(NuevoEstadoEntradas==SABBAT_DEFROST_O_CHEF_H600 ||  NuevoEstadoEntradas==SABBAT_DEFROST_O_CHEF_HK)
         {
             ResetProgramacionX();
+            ResetCHOPPER();
             EstadoEntradas=NuevoEstadoEntradas;
             NuevoEstadoReloj=EstadoReloj_CHEF;
         }
@@ -520,6 +523,7 @@ void CambioFuncion(void)
         if((NuevoEstadoEntradas==PIZZAMASTER_H600) || (NuevoEstadoEntradas==PIZZAMASTER_HK))
         {            
             ResetProgramacionX();
+            ResetCHOPPER();
             ResetControlPizzamasterX();
             EstadoEntradas=NuevoEstadoEntradas;
             NuevoEstadoReloj=EstadoReloj_PIZZAMASTER;  
@@ -979,6 +983,7 @@ void ControlX(void)
 		{
 			FinBeepAviso();
 			ResetProgramacionX();
+            ResetCHOPPER();
 			//ResetFuncionECO(); // Si se hace esto y se mantiene el encoder en ECO, la función ECO deja de hacer cortes.
             SOLO_MPZZ(TimerContadorECO=f_PrimerCicloECOTerminado=0;) // Esto hace que arranque por el primer ciclo de nuevo
 			Teclado=TECLA_LIBRE;
@@ -1297,6 +1302,7 @@ void ControlX(void)
                     f_CambioFuncion = 1;
 					IniBeepPiro();
 					ResetProgramacionX();
+                    ResetCHOPPER();
 					ResetFuncionECO();
 					ResetHydroclean();
 					if(!f_Aviso && !f_Avisando)CancelarEdicionAvisador();
@@ -1313,6 +1319,7 @@ void ControlX(void)
 					FuncionCocinado=FUNCION_PIRO_H600;
 					IniBeepPiro();
 					ResetProgramacionX();
+                    ResetCHOPPER();
 					ResetFuncionECO();
 					ResetHydroclean();
 					if(!f_Aviso && !f_Avisando)CancelarEdicionAvisador();
@@ -1406,6 +1413,7 @@ if((EstadoReloj!=EstadoReloj_FALLO) && BloqueoPuerta.Fallo) {
         //GuardarFallo();
         ResetPiro();
         ResetProgramacionX();
+        ResetCHOPPER();
         ResetFuncionECO();
         ResetHydroclean();
         NuevoEstadoReloj=EstadoReloj_FALLO;
@@ -3501,6 +3509,7 @@ void ResetControlPizzamasterX(void)
     InerciaCalentamientoPM = 0;
     TimerContadorTiempoON = 0;
     ResetProgramacionX();
+    ResetCHOPPER();
     //NuevoEstadoReloj=EstadoReloj_NORMAL;
 }
 
