@@ -652,6 +652,63 @@ void ResetPinesUART(void)
 extern uint16_t DelayConmutador;
 #endif
 
+void PantallaCHOPPER(uint8 Teclado, uint16_t *param, uint8_t paso, uint8_t caracter, uint8_t NuevoEstado)
+{
+    uint16_t max = (caracter==CARACTER_P)?99 : 595; //9min:55s
+    if(Teclado)
+    {
+        TimerReloj = 30000 / BASE_TIEMPOS;
+        TimeoutIntermitencia = (500 / BASE_TIEMPOS);
+    }
+
+    if (Teclado == TECLA_MAS)
+    {
+        if (*param+paso <= max){
+            *param+=paso;
+        }
+    }
+    if (Teclado == TECLA_MENOS)
+    {
+        if (*param-paso >= 0){
+            *param-=paso;
+        }
+    }
+    if (f_TimerReloj || (Teclado == TECLA_OK))
+    {
+        CHOPPERX_Init(CHOPPER.timerN, CHOPPER.timerX, CHOPPER.timerY);
+        NuevoEstadoReloj = NuevoEstado;
+        TimerReloj=30000/BASE_TIEMPOS;
+        IniBeepOK();
+    }
+
+    DisplayDigito7Segmentos(DISPLAY_HORAS_MILES, caracter);
+    if(caracter==CARACTER_P)
+    {
+        DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
+        int2BCD(*param);
+    }
+    else
+    {
+        uint8_t c = *param/60;
+        DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS, TimeoutIntermitencia? c: CARACTER_ESPACIO);
+        int2BCD(*param%60);
+        if (f_DisplayIntermitente500ms)
+        {
+            SetLED(DISPLAY_HORAS_DP1);
+            SetLED(DISPLAY_HORAS_DP2);
+        }
+    }
+    
+    if(TimeoutIntermitencia==0){
+        DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,decenas);
+        DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,unidades);
+    }
+    else {
+        DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,CARACTER_ESPACIO);
+        DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,CARACTER_ESPACIO);
+    }
+}
+
 void ControlX(void)
 {
 	uint8_t Teclado;
@@ -1653,150 +1710,19 @@ if(EstadoReloj!=NuevoEstadoReloj)
 			}
 			break;
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
-    case EstadoReloj_CAMBIO_CHOPPER_N:
-        if (Teclado == TECLA_MAS)
-        {
-            if (CHOPPER.timerN < 99){
-                CHOPPERX_Init(CHOPPER.timerN + 1, CHOPPER.timerX, CHOPPER.timerY);
-            }
-            else{
-                CHOPPERX_Init(0, CHOPPER.timerX, CHOPPER.timerY);
-            }
-            TimerReloj = 4000 / BASE_TIEMPOS;
-            TimeoutIntermitencia = (500 / BASE_TIEMPOS);
-        }
-        else if (Teclado == TECLA_MENOS)
-        {
-            if (CHOPPER.timerN > 0){
-                CHOPPERX_Init(CHOPPER.timerN - 1, CHOPPER.timerX, CHOPPER.timerY);
-            }
-            else{
-                CHOPPERX_Init(99, CHOPPER.timerX, CHOPPER.timerY);
-            }
-            TimerReloj = 4000 / BASE_TIEMPOS;
-            TimeoutIntermitencia = (500 / BASE_TIEMPOS);
-        }
-        else if (f_TimerReloj)
-        {
-            NuevoEstadoReloj = EstadoReloj_CAMBIO_CHOPPER_X;
-            TimerReloj = 0;
-        }
-        if(Teclado == TECLA_OK){
-            NuevoEstadoReloj = EstadoReloj_CAMBIO_CHOPPER_X;
-            TimerReloj=4000/BASE_TIEMPOS;
-        }
+// Rutinas de configuracion de timer para la conmutación rápida
+        case EstadoReloj_CAMBIO_CHOPPER_N:
+            PantallaCHOPPER(Teclado, &CHOPPER.timerN, 1, CARACTER_P, EstadoReloj_CAMBIO_CHOPPER_X);
+            
+            break;
+        case EstadoReloj_CAMBIO_CHOPPER_X:
+            PantallaCHOPPER(Teclado, &CHOPPER.timerX, 5, CARACTER_H, EstadoReloj_CAMBIO_CHOPPER_Y);
 
-        f_Punto=1;
-        f_PuntoIntermitente=1;
+            break;
+        case EstadoReloj_CAMBIO_CHOPPER_Y:
+            PantallaCHOPPER(Teclado, &CHOPPER.timerY, 5, CARACTER_L, EstadoReloj_NORMAL);
 
-        DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_P);
-        DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
-        int2BCD(CHOPPER.timerN);
-        if(TimeoutIntermitencia==0){
-            DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,decenas);
-            DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,unidades);
-        }
-        else if(TimeoutIntermitencia>0){
-            DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,decenas);
-            DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,unidades);
-        }
-        
-        if ((EstadoReloj!=NuevoEstadoReloj) && (NuevoEstadoReloj!=EstadoReloj_CAMBIO_HORA) && (NuevoEstadoReloj!=EstadoReloj_TEST_OCULTO)){
-            IniBeepOK();
-        }
-        break;
-    case EstadoReloj_CAMBIO_CHOPPER_X:
-        if (Teclado == TECLA_MAS)
-        {
-            if (CHOPPER.timerX < 99){
-                CHOPPERX_Init(CHOPPER.timerN, CHOPPER.timerX + 5, CHOPPER.timerY);
-            }
-            else{
-                CHOPPERX_Init(CHOPPER.timerN, 0, CHOPPER.timerY);
-            }
-            TimerReloj = 4000 / BASE_TIEMPOS;
-            TimeoutIntermitencia = (500 / BASE_TIEMPOS);
-        }
-        else if (Teclado == TECLA_MENOS)
-        {
-            if (CHOPPER.timerX > 0){
-                CHOPPERX_Init(CHOPPER.timerN, CHOPPER.timerX - 5, CHOPPER.timerY);
-            }
-            else{
-                CHOPPERX_Init(CHOPPER.timerX, 95, CHOPPER.timerY);
-            }
-            TimerReloj = 4000 / BASE_TIEMPOS;
-            TimeoutIntermitencia = (500 / BASE_TIEMPOS);
-        }
-        else if (f_TimerReloj)
-        {
-            NuevoEstadoReloj = EstadoReloj_CAMBIO_CHOPPER_Y;
-            TimerReloj = 0;
-        }
-        if(Teclado == TECLA_OK){
-            NuevoEstadoReloj = EstadoReloj_CAMBIO_CHOPPER_Y;
-            TimerReloj=4000/BASE_TIEMPOS;
-        }
-
-        f_Punto=1;
-        f_PuntoIntermitente=1;
-
-        DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_H);
-        DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
-        int2BCD(CHOPPER.timerX);
-        DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,decenas);
-        DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,unidades);
-        
-        if ((EstadoReloj!=NuevoEstadoReloj) && (NuevoEstadoReloj!=EstadoReloj_CAMBIO_HORA) && (NuevoEstadoReloj!=EstadoReloj_TEST_OCULTO)){
-            IniBeepOK();
-        }
-        break;
-    case EstadoReloj_CAMBIO_CHOPPER_Y:
-        if (Teclado == TECLA_MAS)
-        {
-            if (CHOPPER.timerY < 99){
-                CHOPPERX_Init(CHOPPER.timerN, CHOPPER.timerX, CHOPPER.timerY + 5);
-            }
-            else{
-                CHOPPERX_Init(CHOPPER.timerN, CHOPPER.timerX, 0);
-            }
-            TimerReloj = 4000 / BASE_TIEMPOS;
-            TimeoutIntermitencia = (500 / BASE_TIEMPOS);
-        }
-        else if (Teclado == TECLA_MENOS)
-        {
-            if (CHOPPER.timerY > 0){
-                CHOPPERX_Init(CHOPPER.timerN, CHOPPER.timerX, CHOPPER.timerY  - 5);
-            }
-            else{
-                CHOPPERX_Init(CHOPPER.timerX, CHOPPER.timerX, 95);
-            }
-            TimerReloj = 4000 / BASE_TIEMPOS;
-            TimeoutIntermitencia = (500 / BASE_TIEMPOS);
-        }
-        else if (f_TimerReloj)
-        {
-            NuevoEstadoReloj = EstadoReloj_NORMAL;
-            TimerReloj = 0;
-        }
-        if(Teclado == TECLA_OK){
-            NuevoEstadoReloj = EstadoReloj_NORMAL;
-            TimerReloj=4000/BASE_TIEMPOS;
-        }
-
-        f_Punto=1;
-        f_PuntoIntermitente=1;
-
-        DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_L);
-        DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
-        int2BCD(CHOPPER.timerY);
-        DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,decenas);
-        DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,unidades);
-
-        if ((EstadoReloj!=NuevoEstadoReloj) && (NuevoEstadoReloj!=EstadoReloj_CAMBIO_HORA) && (NuevoEstadoReloj!=EstadoReloj_TEST_OCULTO)){
-            IniBeepOK();
-        }
-        break;    
+            break; 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 		case EstadoReloj_NORMAL://Horno en reposo mostrando la hora
                   

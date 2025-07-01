@@ -1,16 +1,30 @@
 #include "chopper.h"
+//#include "conmutador.h"
 
-_Bool f_Chopp_OFF;
+//_Bool f_Chopp_OFF;
 CHOPPER_t CHOPPER;
+
+void CHOPPERInit(void)
+{
+    memset(&CHOPPER,0,sizeof(CHOPPER));
+
+    CHOPPER.timerY = 60; // Piden por defecto 60 en el correo
+    CHOPPER.timerX = 40; // Piden por defecto 40 en el correo
+}
 
 void ResetCHOPPER(void)
 {
-    CHOPPER.estado = CHOP_INI;
+    CHOPPER.estado=CHOP_INI;
+	CHOPPER.timer = 0;
     f_Chopp_OFF = 0;
+
 }
 
 void CHOPPERX()
 {//Dice si hay que cortar el calentamiento, 0  en otro caso
+#ifdef COMPILAR_HPS
+    if(ConmutadorEstado == HORNO_OFF_H600 || ConmutadorEstado ==HORNO_OFF_HK) return;
+#endif
     switch(CHOPPER.estado){
         default:
         case CHOP_INI:				//paso de cualquier funci�n a CHOPPER
@@ -25,17 +39,17 @@ void CHOPPERX()
             }
             break;
         case CHOP_PeriodoOFF:	//Apagado durante un tiempo Y
-            f_Chopp_OFF = 1; // aca apagar el flag
-            if (CHOPPER.timer >= CHOPPER.timerY){
-                f_Chopp_OFF  =  0; // aca apagar el flag
-                CHOPPER.timer = 0;
+            f_Chopp_OFF = 1; // aca apagar el flag durante todo el periodo!
+            if (++CHOPPER.timer >= CHOPPER.timerY){
+                
+                CHOPPER.timer=0;
                 CHOPPER.estado = CHOP_PeriodoON;
             }
             break;
         case CHOP_PeriodoON: 	//calentando hasta siguiente ciclo CHOPPER
             f_Chopp_OFF = 0;
             if (CHOPPER.timer >= CHOPPER.timerX){
-                CHOPPER.timer = 0;
+                CHOPPER.timer=0;
                 CHOPPER.estado = CHOP_PeriodoOFF;
             }
             break;

@@ -29,7 +29,7 @@ void main(void)
 	ResetTecladoX();
 	ResetAvisadorX();
 	ResetProgramacionX();
-    ResetCHOPPER();
+    CHOPPERInit();
 	ResetControlX();
 	ResetBeepX();
 	ResetTouchX();

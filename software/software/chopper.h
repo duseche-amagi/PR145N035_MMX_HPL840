@@ -25,12 +25,12 @@ typedef struct{
     uint16_t timerX; // tiempo de encendido
     uint16_t timerY; // tiempo de apagado
 	uint16_t timer;  // timer para medir el tiempo transcurrido
-    
+    uint8_t Chopp_OFF;
 }CHOPPER_t;
 extern CHOPPER_t CHOPPER;
 
-extern _Bool f_Chopp_OFF;
-
+#define  f_Chopp_OFF CHOPPER.Chopp_OFF
+void CHOPPERInit(void);
 void CHOPPERX();
 void ResetCHOPPER(void);
 void CHOPPERX_Init(uint16_t timerN, uint16_t timerX, uint16_t timerY);
