@@ -218,6 +218,11 @@ _Bool f_Calentando;
 _Bool f_PrimerCorte;
 _Bool f_VisualizacionTiempoON;
 
+#define EstadoReloj_CAMBIO_T_ON 50
+#define EstadoReloj_CAMBIO_T_OFF 51
+int8_t T_on; // Temperatura de encendido
+int8_t T_off;// Temperatura de apagado 
+
 uint8_t TimerSeleccionFuncion;
 #ifdef COMPILAR_PIROLISIS
 uint16_t TiempoCalentado=60;
@@ -3056,6 +3061,8 @@ void ECOX(void)//ejecutar cada 1s
 	void ResetControlTemperaturaX(void)
 	{
 		Histeresis=0;
+		T_off = 10;
+		T_on = 10;
 		TimerInercia=0;
 		TimerVariacionTemperatura=0;
 		TimerSupresionPicoInicial=0;////U221-U222-U223-U224
@@ -3823,7 +3830,7 @@ void ControlTemperaturaX(void)
 				if (f_Calentando==0)
 				{ // en periodo de OFF, elementos calefactores apagados
 					//if (TemperaturaHorno<TemperaturaConsignaHorno-InerciaCalentamiento-Histeresis/8)
-					if (((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8)&&f_NuevaTemperaturaInferior)||((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8)&&!f_NuevaTemperaturaInferior&&(TiempoConmutacion==0)))
+					if (((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis) && (f_NuevaTemperaturaInferior || TiempoConmutacion==0)))
 					{
 						f_Calentando=1;   // Activa el periodo de ON en la histeresis
 						//si hay una pirolisis en curso se ha de ciclar de manera que salgan picos y valles
@@ -3833,7 +3840,7 @@ void ControlTemperaturaX(void)
 						if(!f_PirolisisON)
 							f_NuevaTemperaturaInferior=0;
 						TiempoConmutacion=5;//esto se pone para limitar las conmutaciones del rele
-						Histeresis=HISTERESIS;
+						Histeresis=T_off; // Aca va T_off
 					}
 				}
 				else
@@ -3841,10 +3848,11 @@ void ControlTemperaturaX(void)
 					//if (TemperaturaHorno>TemperaturaConsignaHorno-InerciaCalentamiento+Histeresis/8)
 					//if (((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento-SupresionPicoInicial))&&f_NuevaTemperaturaSuperior)||
 					//	((VariacionTemperatura>0)&&!f_NuevaTemperaturaSuperior))//U221-U222-U223-U224
-					if (((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento-SupresionPicoInicial))	&& f_NuevaTemperaturaSuperior && (FuncionCocinado!=TURBO_H600)&&(FuncionCocinado!=TURBO_HK)NO_MPZZ(&&(FuncionCocinado!=ECO2_HK))&&(FuncionCocinado!=ECO1_HK)) ||
-						((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento))						&& f_NuevaTemperaturaSuperior &&((FuncionCocinado==TURBO_H600)||(FuncionCocinado==TURBO_HK)NO_MPZZ(||(FuncionCocinado==ECO2_HK))||(FuncionCocinado==ECO1_HK)))||
-						((VariacionTemperatura>1)&&!f_NuevaTemperaturaSuperior&&(TemperaturaConsignaHorno<=170))||
-						((VariacionTemperatura>2)&&!f_NuevaTemperaturaSuperior&&(TemperaturaConsignaHorno>170 )))
+					//if (((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento-SupresionPicoInicial))	&& f_NuevaTemperaturaSuperior && (FuncionCocinado!=TURBO_H600)&&(FuncionCocinado!=TURBO_HK)NO_MPZZ(&&(FuncionCocinado!=ECO2_HK))&&(FuncionCocinado!=ECO1_HK)) ||
+					//	((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento))						&& f_NuevaTemperaturaSuperior &&((FuncionCocinado==TURBO_H600)||(FuncionCocinado==TURBO_HK)NO_MPZZ(||(FuncionCocinado==ECO2_HK))||(FuncionCocinado==ECO1_HK)))||
+					//	((VariacionTemperatura>1)&&!f_NuevaTemperaturaSuperior&&(TemperaturaConsignaHorno<=170))||
+					//	((VariacionTemperatura>2)&&!f_NuevaTemperaturaSuperior&&(TemperaturaConsignaHorno>170 )))
+				    if ((TemperaturaHorno>(TemperaturaConsignaHorno - Histeresis)) && f_NuevaTemperaturaSuperior)
 				 	{
 //				 		if(RetardoDesconexionCalentamiento){RetardoDesconexionCalentamiento--;}
 //						else 
@@ -3860,7 +3868,7 @@ void ControlTemperaturaX(void)
                             TiempoConmutacion=10;
 							if(!f_PirolisisON)
 								f_NuevaTemperaturaSuperior=0;//ya se ha alcanzado la nueva temperatura de consigna.
-				 			Histeresis=HISTERESIS;
+				 			Histeresis=T_on; // Aca va T_on
 							if(!f_PrimerCorte)
 							{
 								f_PrimerCorte=1;
@@ -4044,11 +4052,11 @@ void ControlTemperaturaX(void)
 
 			//TemperaturaPromedioHorno=0;
 			//NumeroSumasTemperatura=0;
-			if (Histeresis)
-			Histeresis--;
+			/* if (Histeresis)
+			Histeresis--; */
 		}
 
-		if(++TimerInercia>(4000/BASE_TIEMPOS))
+		/* if(++TimerInercia>(4000/BASE_TIEMPOS))
 		{
 			TimerInercia=0;
 			if((FuncionCocinado==ESTATICO_HK)||(FuncionCocinado==HYDROCLEAN_HK)||(FuncionCocinado==ESTATICO_H600)||(FuncionCocinado==HYDROCLEAN_H600)||
@@ -4060,7 +4068,7 @@ void ControlTemperaturaX(void)
 			}
 			else{InerciaCalentamiento=0;}
 
-		}
+		} */
 	///////U221-U222-U223-U224
 	//	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	//	///////////////////////////////////////////////// TIEMPO EXTRA TURBO H600	/////////////////////////////////////////////////
@@ -4085,10 +4093,10 @@ void ControlTemperaturaX(void)
 	//	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	//	///////////////////////////////////////////////// SUPRESION PICOS ESTATICOS 	/////////////////////////////////////////
 	//	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-		else if((FuncionCocinado==ESTATICO_HK)||(FuncionCocinado==HYDROCLEAN_HK)||(FuncionCocinado==PIRO_HK)NO_MPZZ(||(FuncionCocinado==ECO2_HK))||(FuncionCocinado==ECO1_HK))
+		/*else if((FuncionCocinado==ESTATICO_HK)||(FuncionCocinado==HYDROCLEAN_HK)||(FuncionCocinado==PIRO_HK)NO_MPZZ(||(FuncionCocinado==ECO2_HK))||(FuncionCocinado==ECO1_HK))
 		{
 			//f_AumentarRetardoDesconexion=0;
-			if(++TimerSupresionPicoInicial>TIEMPO_INCREMENTO_ESTATICO_HK)
+			 if(++TimerSupresionPicoInicial>TIEMPO_INCREMENTO_ESTATICO_HK)
 			{
 				TimerSupresionPicoInicial=0;
 				if(f_NuevaTemperaturaSuperior && f_Calentando && !f_PirolisisON)
@@ -4096,7 +4104,7 @@ void ControlTemperaturaX(void)
 					if(SupresionPicoInicial<MAXIMA_SUPRESION_ESTATICO_HK){SupresionPicoInicial++;}
 				}
 				else{SupresionPicoInicial=0;}
-			}
+			} 
 		}
 		else if(NO_MPZZ((FuncionCocinado==ECO2_H600)||)(FuncionCocinado==ECO1_H600))
 		{
@@ -4157,17 +4165,19 @@ void ControlTemperaturaX(void)
 //				else{SupresionPicoInicial=0;}
 //			}
 //		}
-	    else{SupresionPicoInicial=0;}
+	    else{SupresionPicoInicial=0;}*/
 	#else   // CASO COMPILAR_HLB820 DEFINIDO  Y PARA EL CASO COMPILAR_SINTURBO
 		if (f_ReleON)
 		{
-			if ((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK)||(TemperaturaConsignaHorno<50)){f_Calentando=0;}
+			if ((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK)/*||(TemperaturaConsignaHorno<50)*/){
+				f_Calentando=0;
+			}
 			else //hace la histeresis de la temperatura programada
 			{
 				if (f_Calentando==0)
 				{ // en periodo de OFF, elementos calefactores apagados
 					//if (TemperaturaHorno<TemperaturaConsignaHorno-InerciaCalentamiento-Histeresis/8)
-					if((FuncionCocinado==ESTATICO_HK)||(FuncionCocinado==HYDROCLEAN_HK)||(FuncionCocinado==PIRO_HK)||(FuncionCocinado==ECO2_HK))
+					/*if((FuncionCocinado==ESTATICO_HK)||(FuncionCocinado==HYDROCLEAN_HK)||(FuncionCocinado==PIRO_HK)||(FuncionCocinado==ECO2_HK))
 					{
 						if (((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8-SupresionPicoInicial)&&f_NuevaTemperaturaInferior)||((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8-SupresionPicoInicial)&&(VariacionTemperatura<0)&&!f_NuevaTemperaturaInferior))
 						{
@@ -4182,8 +4192,10 @@ void ControlTemperaturaX(void)
 						}
 					}
 					else
-					{
-						if (((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8)&&f_NuevaTemperaturaInferior)||((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8)&&(VariacionTemperatura<0)&&!f_NuevaTemperaturaInferior))
+					{*/
+				        
+						//if (((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8)&&f_NuevaTemperaturaInferior)||((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8)&&(VariacionTemperatura<0)&&!f_NuevaTemperaturaInferior))
+						if ((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis) && (f_NuevaTemperaturaInferior))
 						{
 							f_Calentando=1;   // Activa el periodo de ON en la histeresis
 							//si hay una pirolisis en curso se ha de ciclar de manera que salgan picos y valles
@@ -4192,17 +4204,18 @@ void ControlTemperaturaX(void)
 							//if(TimerPirolisis==0)
 							if(!f_PirolisisON)
 								f_NuevaTemperaturaInferior=0;
-							Histeresis=HISTERESIS;
+							Histeresis=T_off; // aca va T_off
 						}
-					}
+					//}
 				}
 				else
 				{	// En periodo de ON. Elementos calefactores conectados
 					//if (TemperaturaHorno>TemperaturaConsignaHorno-InerciaCalentamiento+Histeresis/8)
 					//if (((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento-SupresionPicoInicial))&&f_NuevaTemperaturaSuperior)||
 					//	((VariacionTemperatura>0)&&!f_NuevaTemperaturaSuperior))//U221-U222-U223-U224
-					if (((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento-SupresionPicoInicial))	&& f_NuevaTemperaturaSuperior)  ||
-						((VariacionTemperatura>0)&&!f_NuevaTemperaturaSuperior))
+					if ((TemperaturaHorno>(TemperaturaConsignaHorno - Histeresis)) && f_NuevaTemperaturaSuperior)
+					//if (((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento-SupresionPicoInicial))	&& f_NuevaTemperaturaSuperior)  ||
+					//	((VariacionTemperatura>0)&&!f_NuevaTemperaturaSuperior))
 					{
 						//if(RetardoDesconexionCalentamiento){f_AumentarRetardoDesconexion=0;RetardoDesconexionCalentamiento--;}//U221-U222-U223-U224
 						//else
@@ -4214,7 +4227,7 @@ void ControlTemperaturaX(void)
 							//if(TimerPirolisis==0)
 							if(!f_PirolisisON)
 								f_NuevaTemperaturaSuperior=0;//ya se ha alcanzado la nueva temperatura de consigna.
-							Histeresis=HISTERESIS;
+							Histeresis=T_on; // Aca va T_on
 							if(!f_PrimerCorte)
 							{
 								f_PrimerCorte=1;

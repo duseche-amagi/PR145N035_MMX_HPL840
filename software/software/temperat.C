@@ -188,13 +188,13 @@ void ResetMedidaTemperaturaX(void)
 
 void MedidaTemperaturaX(void)//Ejecutar cada 1s
 {
-	c=NUMERO_MEDIDAS_HORNO;
+/* 	c=NUMERO_MEDIDAS_HORNO;
 	while(--c)
 	{
 		HistoriaTemperaturaHorno[c]=HistoriaTemperaturaHorno[c-1];
-	}
+	} */
 	HistoriaTemperaturaHorno[0]=LeeTemperaturaHorno();
-    SOLO_MPZZ(TemperaturaPT1000=HistoriaTemperaturaHorno[0];)
+/*     SOLO_MPZZ(TemperaturaPT1000=HistoriaTemperaturaHorno[0];)
 /////////////////////////
 	switch(FuncionCocinado)
 	{
@@ -363,7 +363,7 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 	else if (compensacion<CompensacionTemperatura)
 		CompensacionTemperatura--;
 
-	HistoriaTemperaturaHorno[0]+=CompensacionTemperatura;
+	HistoriaTemperaturaHorno[0]+=CompensacionTemperatura; */
 	TemperaturaHorno=HistoriaTemperaturaHorno[0];
 }
 
