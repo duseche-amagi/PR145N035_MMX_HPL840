@@ -1626,7 +1626,8 @@ if(EstadoReloj!=NuevoEstadoReloj)
 			else if (f_TimerReloj)
 			{
 				NuevoEstadoReloj=EstadoReloj_CAMBIO_T_ON;
-				TimerReloj=0;
+				TimerReloj=30000/BASE_TIEMPOS;
+                                f_TimerReloj = 0;
 			}
 			f_Punto=1;
 			f_PuntoIntermitente=1;
@@ -1637,14 +1638,17 @@ if(EstadoReloj!=NuevoEstadoReloj)
 				DisplayHHMM(HoraActual,HORA_FIJA);
 
 			//if((Teclado==TECLA_OK) && !f_HoraNoValida)
-			if(Teclado==TECLA_OK)
+			if(Teclado==TECLA_OK){
 				NuevoEstadoReloj=EstadoReloj_CAMBIO_T_ON;
+                                TimerReloj=30000/BASE_TIEMPOS;
+                                f_TimerReloj = 0;
+                        }
 
 
 			if ((EstadoReloj!=NuevoEstadoReloj)&&(NuevoEstadoReloj!=EstadoReloj_CAMBIO_HORA)&&(NuevoEstadoReloj!=EstadoReloj_TEST_OCULTO))
 			{
 				//RELE_PRINCIPAL_ON;
-				f_HoraNoValida=0;
+				//f_HoraNoValida=0;
 				IniBeepOK();
 			}
 			break;
@@ -1652,27 +1656,33 @@ if(EstadoReloj!=NuevoEstadoReloj)
 	case EstadoReloj_CAMBIO_T_ON:
 			if (Teclado==TECLA_MAS)
 			{
-                T_on = (T_on > 99) ? -99 : T_on + 1;
+                T_on = (T_on >= 99) ? -99 : T_on + 1;
 				//NuevoEstadoReloj=EstadoReloj_CAMBIO_HORA;
-				TimerReloj=2000/BASE_TIEMPOS;
+				TimerReloj=30000/BASE_TIEMPOS;
 				TimeoutIntermitencia=(500/BASE_TIEMPOS);
 			}
 			else if (Teclado==TECLA_MENOS)
 			{
-                T_on = (T_on < -99) ? 99 : T_on - 1;
+                T_on = (T_on <= -99) ? 99 : T_on - 1;
 				//NuevoEstadoReloj=EstadoReloj_CAMBIO_HORA;
-				TimerReloj=2000/BASE_TIEMPOS;
+				TimerReloj=30000/BASE_TIEMPOS;
 				TimeoutIntermitencia=(500/BASE_TIEMPOS);
 			}
-			else if (f_TimerReloj)
-			{
-				NuevoEstadoReloj=EstadoReloj_CAMBIO_T_OFF;
-				TimerReloj=0;
-			}
+//			else if (f_TimerReloj)
+//			{
+//				//NuevoEstadoReloj=EstadoReloj_CAMBIO_T_OFF;
+//				TimerReloj=0;
+//			}
 			f_Punto=1;
 			f_PuntoIntermitente=1;
             
-            int2BCD(T_on);
+            if (T_on & 0x80){
+              int2BCD(~ T_on + 1);
+            }
+            else{
+              int2BCD(T_on);
+            }
+            
 			//if(f_DisplayIntermitente500ms && (TimeoutIntermitencia==0))
             DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_n);
             if (T_on < 0){
@@ -1691,8 +1701,9 @@ if(EstadoReloj!=NuevoEstadoReloj)
             }
 
 			//if((Teclado==TECLA_OK) && !f_HoraNoValida)
-			if(Teclado==TECLA_OK)
+			if(Teclado==TECLA_OK){
 				NuevoEstadoReloj=EstadoReloj_CAMBIO_T_OFF;
+                        }
 
 
 			if ((EstadoReloj!=NuevoEstadoReloj)&&(NuevoEstadoReloj!=EstadoReloj_CAMBIO_T_ON)&&(NuevoEstadoReloj!=EstadoReloj_TEST_OCULTO))
@@ -1705,30 +1716,35 @@ if(EstadoReloj!=NuevoEstadoReloj)
 	case EstadoReloj_CAMBIO_T_OFF:
 			if (Teclado==TECLA_MAS)
 			{
-                T_off = (T_off > 99) ? -99 : T_off + 1;
+                T_off = (T_off >= 99) ? -99 : T_off + 1;
 				//NuevoEstadoReloj=EstadoReloj_CAMBIO_HORA;
-				TimerReloj=2000/BASE_TIEMPOS;
+				TimerReloj=30000/BASE_TIEMPOS;
 				TimeoutIntermitencia=(500/BASE_TIEMPOS);
 			}
 			else if (Teclado==TECLA_MENOS)
 			{
-                T_off = (T_off < -99) ? 99 : T_off - 1;
+                T_off = (T_off <= -99) ? 99 : T_off - 1;
 				//NuevoEstadoReloj=EstadoReloj_CAMBIO_HORA;
-				TimerReloj=2000/BASE_TIEMPOS;
+				TimerReloj=30000/BASE_TIEMPOS;
 				TimeoutIntermitencia=(500/BASE_TIEMPOS);
 			}
 			else if (f_TimerReloj)
 			{
-				NuevoEstadoReloj=EstadoReloj_NORMAL;
+				//NuevoEstadoReloj=EstadoReloj_NORMAL;
 				TimerReloj=0;
 			}
 			f_Punto=1;
 			f_PuntoIntermitente=1;
             
-            int2BCD(T_off);
+            if (T_off & 0x80){
+              int2BCD(~ T_off + 1);
+            }
+            else{
+              int2BCD(T_off);
+            }
 			//if(f_DisplayIntermitente500ms && (TimeoutIntermitencia==0))
             DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_F);
-            if (T_on < 0){
+            if (T_off < 0){
                 DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION);
             }
             else{
@@ -1744,14 +1760,16 @@ if(EstadoReloj!=NuevoEstadoReloj)
             }
 
 			//if((Teclado==TECLA_OK) && !f_HoraNoValida)
-			if(Teclado==TECLA_OK)
-				NuevoEstadoReloj=EstadoReloj_NORMAL;
+			if(Teclado==TECLA_OK){
+              NuevoEstadoReloj=EstadoReloj_NORMAL;
+            }
 
 
 			if ((EstadoReloj!=NuevoEstadoReloj)&&(NuevoEstadoReloj!=EstadoReloj_CAMBIO_T_OFF)&&(NuevoEstadoReloj!=EstadoReloj_TEST_OCULTO))
 			{
 				//RELE_PRINCIPAL_ON;
 				IniBeepOK();
+                f_HoraNoValida=0;
 			}
 			break;
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////             
@@ -3056,7 +3074,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #ifdef COMPILAR_PIROLISIS
 	// Hace el control de la temperatura y la histeresis
 	#define HISTERESIS	(3*8)
-	static uint8_t Histeresis;//histéreis del control de temperatura en grados*8, se reduce 1ºC cada 8 segundos
+	static int8_t Histeresis;//histéreis del control de temperatura en grados*8, se reduce 1ºC cada 8 segundos
 	static uint16_t TimerInercia;//Para tener en cuenta lo que van a calentar las resistencias después de ser apagadas
 	static uint16_t TimerVariacionTemperatura;
 
@@ -3936,7 +3954,7 @@ void ControlTemperaturaX(void)
 				if (f_Calentando==0)
 				{ // en periodo de OFF, elementos calefactores apagados
 					//if (TemperaturaHorno<TemperaturaConsignaHorno-InerciaCalentamiento-Histeresis/8)
-					if (((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis) && (f_NuevaTemperaturaInferior || TiempoConmutacion==0)))
+					if ((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis))
 					{
 						f_Calentando=1;   // Activa el periodo de ON en la histeresis
 						//si hay una pirolisis en curso se ha de ciclar de manera que salgan picos y valles
@@ -3958,7 +3976,7 @@ void ControlTemperaturaX(void)
 					//	((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento))						&& f_NuevaTemperaturaSuperior &&((FuncionCocinado==TURBO_H600)||(FuncionCocinado==TURBO_HK)NO_MPZZ(||(FuncionCocinado==ECO2_HK))||(FuncionCocinado==ECO1_HK)))||
 					//	((VariacionTemperatura>1)&&!f_NuevaTemperaturaSuperior&&(TemperaturaConsignaHorno<=170))||
 					//	((VariacionTemperatura>2)&&!f_NuevaTemperaturaSuperior&&(TemperaturaConsignaHorno>170 )))
-				    if ((TemperaturaHorno>(TemperaturaConsignaHorno - Histeresis)) && f_NuevaTemperaturaSuperior)
+				    if ((TemperaturaHorno>(TemperaturaConsignaHorno - Histeresis)))
 				 	{
 //				 		if(RetardoDesconexionCalentamiento){RetardoDesconexionCalentamiento--;}
 //						else 
@@ -4301,7 +4319,7 @@ void ControlTemperaturaX(void)
 					{*/
 				        
 						//if (((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8)&&f_NuevaTemperaturaInferior)||((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis/8)&&(VariacionTemperatura<0)&&!f_NuevaTemperaturaInferior))
-						if ((TemperaturaHorno<TemperaturaConsignaHorno-Histeresis) && (f_NuevaTemperaturaInferior))
+						if ((TemperaturaHorno<(TemperaturaConsignaHorno-Histeresis)))
 						{
 							f_Calentando=1;   // Activa el periodo de ON en la histeresis
 							//si hay una pirolisis en curso se ha de ciclar de manera que salgan picos y valles
@@ -4319,7 +4337,7 @@ void ControlTemperaturaX(void)
 					//if (TemperaturaHorno>TemperaturaConsignaHorno-InerciaCalentamiento+Histeresis/8)
 					//if (((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento-SupresionPicoInicial))&&f_NuevaTemperaturaSuperior)||
 					//	((VariacionTemperatura>0)&&!f_NuevaTemperaturaSuperior))//U221-U222-U223-U224
-					if ((TemperaturaHorno>(TemperaturaConsignaHorno - Histeresis)) && f_NuevaTemperaturaSuperior)
+					if ((TemperaturaHorno>(TemperaturaConsignaHorno - Histeresis)))
 					//if (((TemperaturaHorno>(TemperaturaConsignaHorno+(Histeresis/8)-InerciaCalentamiento-SupresionPicoInicial))	&& f_NuevaTemperaturaSuperior)  ||
 					//	((VariacionTemperatura>0)&&!f_NuevaTemperaturaSuperior))
 					{
@@ -4449,8 +4467,8 @@ void ControlTemperaturaX(void)
 
 			TemperaturaPromedioHorno=0;
 			NumeroSumasTemperatura=0;
-			if (Histeresis)
-			Histeresis--;
+			 //if (Histeresis)
+			//Histeresis--;
 		}
 
 		if(++TimerInercia>(4000/BASE_TIEMPOS))
