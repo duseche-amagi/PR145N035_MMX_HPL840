@@ -1625,7 +1625,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 			}
 			else if (f_TimerReloj)
 			{
-				NuevoEstadoReloj=EstadoReloj_NORMAL;
+				NuevoEstadoReloj=EstadoReloj_CAMBIO_T_ON;
 				TimerReloj=0;
 			}
 			f_Punto=1;
@@ -1638,7 +1638,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 
 			//if((Teclado==TECLA_OK) && !f_HoraNoValida)
 			if(Teclado==TECLA_OK)
-				NuevoEstadoReloj=EstadoReloj_NORMAL;
+				NuevoEstadoReloj=EstadoReloj_CAMBIO_T_ON;
 
 
 			if ((EstadoReloj!=NuevoEstadoReloj)&&(NuevoEstadoReloj!=EstadoReloj_CAMBIO_HORA)&&(NuevoEstadoReloj!=EstadoReloj_TEST_OCULTO))
@@ -1649,6 +1649,112 @@ if(EstadoReloj!=NuevoEstadoReloj)
 			}
 			break;
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
+	case EstadoReloj_CAMBIO_T_ON:
+			if (Teclado==TECLA_MAS)
+			{
+                T_on = (T_on > 99) ? -99 : T_on + 1;
+				//NuevoEstadoReloj=EstadoReloj_CAMBIO_HORA;
+				TimerReloj=2000/BASE_TIEMPOS;
+				TimeoutIntermitencia=(500/BASE_TIEMPOS);
+			}
+			else if (Teclado==TECLA_MENOS)
+			{
+                T_on = (T_on < -99) ? 99 : T_on - 1;
+				//NuevoEstadoReloj=EstadoReloj_CAMBIO_HORA;
+				TimerReloj=2000/BASE_TIEMPOS;
+				TimeoutIntermitencia=(500/BASE_TIEMPOS);
+			}
+			else if (f_TimerReloj)
+			{
+				NuevoEstadoReloj=EstadoReloj_CAMBIO_T_OFF;
+				TimerReloj=0;
+			}
+			f_Punto=1;
+			f_PuntoIntermitente=1;
+            
+            int2BCD(T_on);
+			//if(f_DisplayIntermitente500ms && (TimeoutIntermitencia==0))
+            DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_n);
+            if (T_on < 0){
+                DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION);
+            }
+            else{
+                DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
+			}
+            if(TimeoutIntermitencia==0){
+                DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,decenas);
+                DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,unidades);
+            }
+			else if(TimeoutIntermitencia>0){
+				DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,decenas);
+                DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,unidades);
+            }
+
+			//if((Teclado==TECLA_OK) && !f_HoraNoValida)
+			if(Teclado==TECLA_OK)
+				NuevoEstadoReloj=EstadoReloj_CAMBIO_T_OFF;
+
+
+			if ((EstadoReloj!=NuevoEstadoReloj)&&(NuevoEstadoReloj!=EstadoReloj_CAMBIO_T_ON)&&(NuevoEstadoReloj!=EstadoReloj_TEST_OCULTO))
+			{
+				//RELE_PRINCIPAL_ON;
+				IniBeepOK();
+			}
+			break;
+///////////////////////////////////////////////////////////////////////////////////////////////////////////
+	case EstadoReloj_CAMBIO_T_OFF:
+			if (Teclado==TECLA_MAS)
+			{
+                T_off = (T_off > 99) ? -99 : T_off + 1;
+				//NuevoEstadoReloj=EstadoReloj_CAMBIO_HORA;
+				TimerReloj=2000/BASE_TIEMPOS;
+				TimeoutIntermitencia=(500/BASE_TIEMPOS);
+			}
+			else if (Teclado==TECLA_MENOS)
+			{
+                T_off = (T_off < -99) ? 99 : T_off - 1;
+				//NuevoEstadoReloj=EstadoReloj_CAMBIO_HORA;
+				TimerReloj=2000/BASE_TIEMPOS;
+				TimeoutIntermitencia=(500/BASE_TIEMPOS);
+			}
+			else if (f_TimerReloj)
+			{
+				NuevoEstadoReloj=EstadoReloj_NORMAL;
+				TimerReloj=0;
+			}
+			f_Punto=1;
+			f_PuntoIntermitente=1;
+            
+            int2BCD(T_off);
+			//if(f_DisplayIntermitente500ms && (TimeoutIntermitencia==0))
+            DisplayDigito7Segmentos(DISPLAY_HORAS_MILES,CARACTER_F);
+            if (T_on < 0){
+                DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION);
+            }
+            else{
+                DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS,CARACTER_GUION_BAJO);
+			}
+            if(TimeoutIntermitencia==0){
+                DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,decenas);
+                DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,unidades);
+            }
+			else if(TimeoutIntermitencia>0){
+				DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,decenas);
+                DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,unidades);
+            }
+
+			//if((Teclado==TECLA_OK) && !f_HoraNoValida)
+			if(Teclado==TECLA_OK)
+				NuevoEstadoReloj=EstadoReloj_NORMAL;
+
+
+			if ((EstadoReloj!=NuevoEstadoReloj)&&(NuevoEstadoReloj!=EstadoReloj_CAMBIO_T_OFF)&&(NuevoEstadoReloj!=EstadoReloj_TEST_OCULTO))
+			{
+				//RELE_PRINCIPAL_ON;
+				IniBeepOK();
+			}
+			break;
+///////////////////////////////////////////////////////////////////////////////////////////////////////////             
 		case EstadoReloj_NORMAL://Horno en reposo mostrando la hora
                   
 #ifdef COMPILAR_GAS_ETRON
@@ -3061,7 +3167,7 @@ void ECOX(void)//ejecutar cada 1s
 	void ResetControlTemperaturaX(void)
 	{
 		Histeresis=0;
-		T_off = 10;
+		T_off = -10;
 		T_on = 10;
 		TimerInercia=0;
 		TimerVariacionTemperatura=0;

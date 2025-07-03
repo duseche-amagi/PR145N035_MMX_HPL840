@@ -229,7 +229,8 @@ const uint8_t Mapa7Segmentos[NUMERO_CARACTERES_7SEGMENTOS]=
     0x63,   //º 01100011     30
     0x5C,   //o 01011100     31
 	0x10,   //, 00010000     32
-	0x20    //' 00100000     33
+	0x20,   //' 00100000     33
+    0x40,   //' 01000000     34  
 };
 void DisplayDigito7Segmentos(uint8_t display,uint8_t caracter)
 {//Escribe en el mapa de memoria, en el dígito indicado por NumeroDigito, el contenido de Digito7Segmentos

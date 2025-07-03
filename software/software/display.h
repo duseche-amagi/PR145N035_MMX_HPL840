@@ -194,7 +194,8 @@ extern void DisplayDigito7Segmentos(uint8_t display,uint8_t caracter);
 #define CARACTER_o	31
 #define GUION_ECO1	32 //,
 #define GUION_ECO2	33 //'
-#define	NUMERO_CARACTERES_7SEGMENTOS	34
+#define	CARACTER_GUION 34
+#define	NUMERO_CARACTERES_7SEGMENTOS	35
 #define	CARACTER_O	CARACTER_0
 #define	CARACTER_S	CARACTER_5
 #define	CARACTER_I	CARACTER_1
