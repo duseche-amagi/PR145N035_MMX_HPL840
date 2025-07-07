@@ -12,7 +12,8 @@
     defined(COMPILAR_3340602)||defined(COMPILAR_3340603)||defined(COMPILAR_3340604)|| \
     defined(COMPILAR_3340609)||defined(COMPILAR_3340610)||defined(COMPILAR_3340611)|| \
     defined(COMPILAR_3340615)||defined(COMPILAR_33406xx)||defined(COMPILAR_3340616)|| defined(COMPILAR_3340630)|| \
-    defined(COMPILAR_3340626_MPZZ)||defined(COMPILAR_3340646_MPZZ_KAG)||defined(COMPILAR_3340672)\
+    defined(COMPILAR_3340626_MPZZ)||defined(COMPILAR_3340646_MPZZ_KAG)||defined(COMPILAR_3340672)||\
+    defined(COMPILAR_3340673)\
 ))
 //                   Código              Conjunto        Denominación                      Nombre de la Configuración
 //	#define COMPILAR_3340602            //3340602       RELOJ TC_WH_H2L_FR_CH_MMX        // Reloj_H2L_MMX
@@ -207,6 +208,20 @@
 //€€€€€€€€       3340672_RELOJ_TC_WH_HLP_T_FR_CR_FL_MMX       €€€€€€€€€€€
 //€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
 #ifdef COMPILAR_3340672 //3340672_RELOJ_TC_WH_HLP_T_FR_CR_FL_MMX
+
+        #define VERSION_SOFTWARE_MILES		CARACTER_U
+        #define VERSION_SOFTWARE_CENTENAS	CARACTER_0
+        #define VERSION_SOFTWARE_DECENAS	CARACTER_0
+        #define VERSION_SOFTWARE_UNIDADES	CARACTER_1
+
+#define COMPILAR_PIROLISIS
+#define COMPILAR_CHEF
+#endif
+
+//€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+//€€€€€€€€       3340673_RELOJ_TC_WH_HLP_KAG_FL_MMX       €€€€€€€€€€€
+//€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
+#ifdef COMPILAR_3340673 //3340673_RELOJ_TC_WH_HLP_KAG_FL_MMX
 
         #define VERSION_SOFTWARE_MILES		CARACTER_U
         #define VERSION_SOFTWARE_CENTENAS	CARACTER_0
