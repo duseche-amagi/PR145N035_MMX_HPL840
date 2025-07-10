@@ -1,5 +1,5 @@
 #include "chopper.h"
-//#include "conmutador.h"
+#include "control.h"
 
 //_Bool f_Chopp_OFF;
 CHOPPER_t CHOPPER;
@@ -25,6 +25,8 @@ void CHOPPERX()
 #ifdef COMPILAR_HPS
     if(ConmutadorEstado == HORNO_OFF_H600 || ConmutadorEstado ==HORNO_OFF_HK) return;
 #endif
+    if((EstadoEntradas==HORNO_OFF_H600) ||  (EstadoEntradas==HORNO_OFF_HK)) return;
+
     switch(CHOPPER.estado){
         default:
         case CHOP_INI:				//paso de cualquier funci�n a CHOPPER
@@ -40,7 +42,7 @@ void CHOPPERX()
             break;
         case CHOP_PeriodoOFF:	//Apagado durante un tiempo Y
             f_Chopp_OFF = 1; // aca apagar el flag durante todo el periodo!
-            if (++CHOPPER.timer >= CHOPPER.timerY){
+            if (CHOPPER.timer >= CHOPPER.timerY){
                 
                 CHOPPER.timer=0;
                 CHOPPER.estado = CHOP_PeriodoON;

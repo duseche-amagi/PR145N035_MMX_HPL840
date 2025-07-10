@@ -21060,6 +21060,12 @@
       <name>$PROJ_DIR$\..\BloqueoPuerta.h</name>
     </file>
     <file>
+      <name>$PROJ_DIR$\..\chopper.c</name>
+    </file>
+    <file>
+      <name>$PROJ_DIR$\..\chopper.h</name>
+    </file>
+    <file>
       <name>$PROJ_DIR$\..\Cocinado.C</name>
     </file>
     <file>

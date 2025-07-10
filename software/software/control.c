@@ -1088,6 +1088,7 @@ void ControlX(void)
         }     
             
 #ifdef COMPILAR_PIROLISIS
+    if(!((EstadoReloj==EstadoReloj_CAMBIO_CHOPPER_N)||(EstadoReloj==EstadoReloj_CAMBIO_CHOPPER_X)||(EstadoReloj==EstadoReloj_CAMBIO_CHOPPER_Y)))
     if((EstadoEntradas!=NuevoEstadoEntradas) && (!f_HoraNoValida) && !f_AbrirReleBloqueoTeclado && (EstadoPirolisis!=EstadoPirolisis_ESPERA_DESBLOQUEO) && (EstadoReloj!=EstadoReloj_FALLO) SOLO_MPZZ(&& !f_PizzaMasterCooldownON))
 #else
 //#ifdef COMPILAR_GAS_ETRON
@@ -3975,7 +3976,8 @@ void ControlTemperaturaX(void)
             f_AbrirReleBloqueoTeclado                                       ||
             f_FinHydroClean                                                 ||
             f_FinPirolisis                                                  ||
-            f_ECO_OFF                                                       ||            
+            f_ECO_OFF                                                       ||
+            f_Chopp_OFF                                                     ||
             (SegundosRetardoCocinado>0)                                     ||
             (MinutosRetardoCocinado>0))
         {

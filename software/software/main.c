@@ -75,7 +75,7 @@ void main(void)
 #ifdef COMPILAR_GAS_ETRON
 		   		GasX();
 #endif
-                                DisplayX();
+                DisplayX();
 			}
 			TransmisionX();
 #ifdef COMPILAR_PIROLISIS
@@ -93,7 +93,7 @@ void main(void)
 #else
 		   		if (!f_Test)
 #endif
-		   			ProgramacionX();
+                    ProgramacionX();
 		   		Display1sX();
 		   		Control1sX();
 #ifdef COMPILAR_PIROLISIS
@@ -101,7 +101,7 @@ void main(void)
 #endif
 		   		ECOX();
 		   		RelojX();
-                                CHOPPERX();
+                CHOPPERX();
 		   	}
 		}
 	}
