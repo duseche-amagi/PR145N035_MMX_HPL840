@@ -12,5 +12,8 @@ if "%1%"=="33406xx_Reloj_TC-WH-HL-FR-CR-CHEF-MMX" set version=V0.02
 if "%1%"=="3340626_RELOJ_TC_WH_HLP_FR_CR_MPZZ_MMX" set version=V0.36
 if "%1%"=="3340630_RELOJ_TC_WH_HL_GAS_ETRON_MMX" set version=V0.2
 if "%1%"=="3340646_MPZZ_KAG_MMX" set version=V0.5
+if "%1%"=="3340672_RELOJ_TC_WH_HLP_T_FR_CR_FL_MMX" set version=V0.1
+if "%1%"=="3340673_RELOJ_TC_WH_HLP_KAG_FL_MMX" set version=V0.01
+
 
 rem echo version=%version%

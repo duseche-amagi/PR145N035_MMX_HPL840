@@ -3,12 +3,12 @@ COLOR 70
 cls
 echo --------------------------------------
 echo    0 -- Todos
-for %%I in (1 2 3 4 5 6 7 8 9 10 11 12) do Call SetNombre.bat %%I
+for %%I in (1 2 3 4 5 6 7 8 9 10 11 12 13 14) do Call SetNombre.bat %%I
 echo    99 -- Salir
 echo --------------------------------------
 cd.
 set /P seleccion=Elige una opcion: 
-for %%I in (0 1 2 3 4 5 6 7 8 9 10 11 12 99) do if #%seleccion%==#%%I goto run%%I
+for %%I in (0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 99) do if #%seleccion%==#%%I goto run%%I
 goto seleccion
 
 :run0
