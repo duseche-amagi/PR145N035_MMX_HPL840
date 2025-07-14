@@ -20,6 +20,11 @@
 	#include "temperat.h"
 #endif
 
+ uint8_t rele1_state;
+ uint8_t rele2_state;
+ uint8_t rele3_state;
+ uint8_t rele4_state;
+
 void main(void)
 {
     IniMicro();

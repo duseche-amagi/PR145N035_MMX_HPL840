@@ -1,3 +1,6 @@
+#ifndef IODEFINE_H
+#define IODEFINE_H
+
 #define	RELE1_0()	(GPIO_WriteLow(GPIOA,GPIO_PIN_1))			
 #define	hm_0()		(GPIO_WriteLow(GPIOA,GPIO_PIN_2))		
 #define	RELE2_0()	(GPIO_WriteLow(GPIOA,GPIO_PIN_4))			
@@ -137,14 +140,19 @@
 
 #define PUERTO_D	GPIO_ReadInputData(GPIOD)
 
-#define RELE_PRINCIPAL_ON		RELE1_0()
-#define RELE_PRINCIPAL_OFF		RELE1_1()
-#define RELE_CALOR_OFF			RELE3_0()
-#define RELE_CALOR_ON			RELE3_1()
-#define RELE_VENTILADOR_ON		RELE2_1()
-#define RELE_VENTILADOR_OFF		RELE2_0()
-#define RELE_BLOQUEO_PUERTA_ON	RELE4_1()
-#define RELE_BLOQUEO_PUERTA_OFF	RELE4_0()
+extern uint8_t rele1_state;
+extern uint8_t rele2_state;
+extern uint8_t rele3_state;
+extern uint8_t rele4_state;
+
+#define RELE_PRINCIPAL_ON		do{ RELE1_0(); rele1_state=1; }while(0)
+#define RELE_PRINCIPAL_OFF		do{ RELE1_1(); rele1_state=0; }while(0)
+#define RELE_CALOR_OFF			do{ RELE3_0(); rele3_state=0; }while(0)
+#define RELE_CALOR_ON			do{ RELE3_1(); rele3_state=1; }while(0)
+#define RELE_VENTILADOR_ON		do{ RELE2_1(); rele2_state=1; }while(0)
+#define RELE_VENTILADOR_OFF		do{ RELE2_0(); rele2_state=0; }while(0)
+#define RELE_BLOQUEO_PUERTA_ON	do{ RELE4_1(); rele4_state=1; }while(0)
+#define RELE_BLOQUEO_PUERTA_OFF	do{ RELE4_0(); rele4_state=0; }while(0)
 
 #define RELE_VENTILADOR_IS_ON 	((GPIO_ReadOutputData(GPIOA) & B00010000)>>4)
 #define RELE_CALOR_IS_ON 		((GPIO_ReadOutputData(GPIOA) & B00100000)>>5)
@@ -157,15 +165,7 @@
 #define TERMICO	DOOR
 
 
-
-
-
-
-
-
-
-
-
+#endif
 
 
 

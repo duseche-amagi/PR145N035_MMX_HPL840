@@ -651,8 +651,13 @@ void ResetPinesUART(void)
 #ifdef COMPILAR_PIROLISIS
 extern uint16_t DelayConmutador;
 #endif
+uint8_t CaracterIntermitente500ms(uint8_t caracter)
+{
+	if (!f_DisplayIntermitente500ms)caracter=CARACTER_ESPACIO;
+	return caracter;
+}
 
-void PantallaCHOPPER(uint8 Teclado, uint16_t *param, uint8_t paso, uint8_t caracter, uint8_t NuevoEstado)
+void PantallaCHOPPER(uint8 Teclado, int16_t *param, uint8_t paso, uint8_t caracter, uint8_t NuevoEstado)
 {
     uint16_t max = (caracter==CARACTER_P)?99 : 595; //9min:55s
     if(Teclado)
@@ -679,6 +684,9 @@ void PantallaCHOPPER(uint8 Teclado, uint16_t *param, uint8_t paso, uint8_t carac
         NuevoEstadoReloj = NuevoEstado;
         TimerReloj=30000/BASE_TIEMPOS;
         IniBeepOK();
+        if(NuevoEstadoReloj==EstadoReloj_NORMAL){
+            f_HoraNoValida=0;
+        }
     }
 
     DisplayDigito7Segmentos(DISPLAY_HORAS_MILES, caracter);
@@ -690,7 +698,7 @@ void PantallaCHOPPER(uint8 Teclado, uint16_t *param, uint8_t paso, uint8_t carac
     else
     {
         uint8_t c = *param/60;
-        DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS, TimeoutIntermitencia? c: CARACTER_ESPACIO);
+        DisplayDigito7Segmentos(DISPLAY_HORAS_CENTENAS, TimeoutIntermitencia? c:CaracterIntermitente500ms(c));
         int2BCD(*param%60);
         if (f_DisplayIntermitente500ms)
         {
@@ -700,12 +708,12 @@ void PantallaCHOPPER(uint8 Teclado, uint16_t *param, uint8_t paso, uint8_t carac
     }
     
     if(TimeoutIntermitencia==0){
-        DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,decenas);
-        DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,unidades);
+        DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,CaracterIntermitente500ms(decenas));
+        DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,CaracterIntermitente500ms(unidades));
     }
     else {
-        DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,CARACTER_ESPACIO);
-        DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,CARACTER_ESPACIO);
+        DisplayDigito7Segmentos(DISPLAY_HORAS_DECENAS,decenas);
+        DisplayDigito7Segmentos(DISPLAY_HORAS_UNIDADES,unidades);
     }
 }
 
@@ -1688,7 +1696,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 			else if (f_TimerReloj)
 			{
 				NuevoEstadoReloj=EstadoReloj_CAMBIO_CHOPPER_N;
-				TimerReloj=0;
+				TimerReloj=60000/BASE_TIEMPOS;
 			}
 			f_Punto=1;
 			f_PuntoIntermitente=1;
@@ -1700,13 +1708,15 @@ if(EstadoReloj!=NuevoEstadoReloj)
 
 			//if((Teclado==TECLA_OK) && !f_HoraNoValida)
 			if(Teclado==TECLA_OK)
-				NuevoEstadoReloj=EstadoReloj_CAMBIO_CHOPPER_N;
-
+			{
+                NuevoEstadoReloj=EstadoReloj_CAMBIO_CHOPPER_N;
+                TimerReloj=60000/BASE_TIEMPOS;
+            }
 
 			if ((EstadoReloj!=NuevoEstadoReloj)&&(NuevoEstadoReloj!=EstadoReloj_CAMBIO_HORA)&&(NuevoEstadoReloj!=EstadoReloj_TEST_OCULTO))
 			{
 				//RELE_PRINCIPAL_ON;
-				f_HoraNoValida=0;
+				//f_HoraNoValida=0;
 				IniBeepOK();
 			}
 			break;
@@ -3977,7 +3987,7 @@ void ControlTemperaturaX(void)
             f_FinHydroClean                                                 ||
             f_FinPirolisis                                                  ||
             f_ECO_OFF                                                       ||
-            f_Chopp_OFF                                                     ||
+            //f_Chopp_OFF                                                     ||
             (SegundosRetardoCocinado>0)                                     ||
             (MinutosRetardoCocinado>0))
         {
@@ -4028,7 +4038,8 @@ void ControlTemperaturaX(void)
 		}
 		else{f_RetardoCalentamiento=0;TimerRetardoCalentamiento=0;}
 
-		if ((f_Calentando==0) || 
+		if (f_Chopp_OFF ||
+            (f_Calentando==0) || 
             (f_ShowRoom) || 
             (!f_ReleON) ||
             (!f_PuertaCerrada && f_PirolisisON)|| 
@@ -4323,7 +4334,7 @@ void ControlTemperaturaX(void)
             f_FinHydroClean                     ||
             f_FinPirolisis                      ||
             f_ECO_OFF                           ||
-            f_Chopp_OFF                         ||
+            //f_Chopp_OFF                         ||
             (SegundosRetardoCocinado>0)         ||
             (MinutosRetardoCocinado>0))
         {
@@ -4350,7 +4361,8 @@ void ControlTemperaturaX(void)
 	//	else{f_RetardoCalentamiento=0;TimerRetardoCalentamiento=0;}
 
 		//if ((f_Calentando==0) || f_ShowRoom || !f_ReleON || (!f_PuertaCerrada && f_PirolisisON)|| f_Hydro_OFF || f_RetardoCalentamiento){RELE_CALOR_OFF;}
-		if ((f_Calentando==0) || f_ShowRoom || !f_ReleON ||(!f_PuertaCerrada && f_PirolisisON)|| f_Hydro_OFF||((ProgramaPiro==3)&&(TimerPirolisis<(15*60))))
+		if (f_Chopp_OFF
+        || (f_Calentando==0) || f_ShowRoom || !f_ReleON ||(!f_PuertaCerrada && f_PirolisisON)|| f_Hydro_OFF||((ProgramaPiro==3)&&(TimerPirolisis<(15*60))))
 		{RELE_CALOR_OFF;f_PausaTouchCalor=0;}
 		else{RELE_CALOR_ON;f_PausaTouchCalor=1;}
 

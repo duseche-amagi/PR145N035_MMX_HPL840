@@ -21,9 +21,9 @@ typedef enum{
 
 typedef struct{
 	EstadoCHOPPER_t estado;
-    uint16_t timerN; // tiempo de precalentamiento
-    uint16_t timerX; // tiempo de encendido
-    uint16_t timerY; // tiempo de apagado
+    int16_t timerN; // tiempo de precalentamiento
+    int16_t timerX; // tiempo de encendido
+    int16_t timerY; // tiempo de apagado
 	uint16_t timer;  // timer para medir el tiempo transcurrido
     uint8_t Chopp_OFF;
 }CHOPPER_t;
@@ -33,6 +33,6 @@ extern CHOPPER_t CHOPPER;
 void CHOPPERInit(void);
 void CHOPPERX();
 void ResetCHOPPER(void);
-void CHOPPERX_Init(uint16_t timerN, uint16_t timerX, uint16_t timerY);
+void CHOPPERX_Init(int16_t timerN, int16_t timerX, int16_t timerY);
 
 #endif //CHOPER_H

@@ -206,7 +206,7 @@
         </option>
         <option>
           <name>CCListCFile</name>
-          <state>0</state>
+          <state>1</state>
         </option>
         <option>
           <name>CCListCMnemonics</name>
@@ -2549,7 +2549,7 @@
         <option>
           <name>IccOptAllowList</name>
           <version>0</version>
-          <state>111111</state>
+          <state>111011</state>
         </option>
         <option>
           <name>IccGenerateDebugInfo</name>
