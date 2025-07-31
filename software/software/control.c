@@ -19,7 +19,7 @@
 #else
   #include "io.h"
 #endif
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
 #include "micro.h"
 #endif
 
@@ -43,7 +43,7 @@
     #define	EstadoReloj_SABBAT              12
 #endif
 
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
     #define     EstadoReloj_CHEF            13
 #endif
 
@@ -226,7 +226,7 @@ _Bool 	 f_SeleccionON=0;
 uint8_t TiempoConmutacion;
 #endif
 
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
 uint8_t TimerDisplayChef;
 _Bool f_Recetas;
 _Bool f_VisualizacionChef;
@@ -499,7 +499,7 @@ void CambioFuncion(void)
         }
 #endif
 
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
         ResetFuncionECO();
 
         if(NuevoEstadoEntradas==SABBAT_DEFROST_O_CHEF_H600 ||  NuevoEstadoEntradas==SABBAT_DEFROST_O_CHEF_HK)
@@ -607,7 +607,7 @@ void ResetControlX(void)
 #ifdef COMPILAR_SABBAT
     ResetControlTemperaturaSabbat();
 #endif
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
         ResetControlChef();
 #endif
 }
@@ -729,7 +729,7 @@ void ControlX(void)
 #endif
 	if(f_PirolisisON)		{TemperaturaConsignaHorno=485-50;					}
 	else if(f_HydrocleanON)	{TemperaturaConsignaHorno=250;						}
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
         else if(f_chef) {TemperaturaConsignaHorno = (uint16_t)(PuntoTemperaturaChef);}
 #endif
 #ifdef COMPILAR_TEMP_275
@@ -1685,7 +1685,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 					char2BCD(TiempoAviso);
 					DisplayDigito7Segmentos(DISPLAY_CENTENAS,CARACTER_GUION_BAJO);
 					DisplayDigito7Segmentos(DISPLAY_MILES,unidades);
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
                                         if((TiempoAviso>0)&&(SegundosAviso>0)) f_Punto=0;
                                         else {f_Punto=1;f_PuntoIntermitente=1;}
 #else
@@ -1703,7 +1703,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 				if(f_DisplayIntermitente1s)
 					SetLED(LED_AVISADOR);
 				if(
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
                                    (!f_chef)&&
 #endif
                                    f_ProgramacionDuracion)
@@ -1722,11 +1722,11 @@ if(EstadoReloj!=NuevoEstadoReloj)
 				else if(f_ProgramacionDuracion)
 				{
 					if (MinutosTotalCocinado<10)
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
                                         {
 #endif
 						DisplayH_MM(MinutosTotalCocinado,SegundosTotalCocinado);
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
                                                 if ((MinutosTotalCocinado == 0) && (SegundosTotalCocinado == 0))
                                                 {
                                                     f_BeepAviso = 1;
@@ -1741,13 +1741,13 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #endif
 					else
 						DisplayHHMM(MinutosTotalCocinado,HORA_FIJA);
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
                                         if (!f_chef)
                                         {
 #endif
 					if(f_DisplayIntermitente1s)
 						SetLED(LED_DURACION);
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
                                         }
                                         else
                                         {
@@ -1807,11 +1807,11 @@ if(EstadoReloj!=NuevoEstadoReloj)
 					else{DisplayHHMM(TimerContadorTiempoON/60,HORA_FIJA);}
 				}
 				else
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
                 {
 #endif
 					DisplayHHMM(HoraActual,HORA_FIJA);
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
 
                     ClrLED(LED_CHEF);
                 }
@@ -1848,7 +1848,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 
 
 #ifdef COMPILAR_PIROLISIS
-#ifndef COMPILAR_CHEF
+#ifndef COMPILAR_OLD_CHEF
 			if((Teclado==TECLA_OK)&&(TemperaturaConsignaHorno>=50)&&(FuncionCocinado!=HORNO_OFF_H600)&&(FuncionCocinado!=HORNO_OFF_HK)&&
             (FuncionCocinado!=SABBAT_DEFROST_O_CHEF_H600)&&(FuncionCocinado!=SABBAT_DEFROST_O_CHEF_HK) SOLO_MPZZ(&& (FuncionCocinado!=PIZZAMASTER_H600) && (FuncionCocinado!=PIZZAMASTER_HK)))
 			{
@@ -1868,7 +1868,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 			}
 #endif //agregado                
 #endif
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
                 if (f_VisualizacionChef)
                 {
                     f_VisualizacionChef = 0;
@@ -1908,7 +1908,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 					}
 					else
 					{
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
                                                 if(f_chef)
                                                 {
                                                     if(FuncionReloj<3)FuncionReloj+=3;
@@ -1958,7 +1958,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 					}
 					else
 					{
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
                                                 if(f_chef)
                                                 {
                                                     if(FuncionReloj>0)FuncionReloj-=3;
@@ -2078,7 +2078,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 				else
 	  				NuevoEstadoReloj=EstadoReloj_NORMAL;
 			}
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
                         if(f_chef)
                         {
                             SetLED(LED_CHEF);
@@ -2238,7 +2238,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 				SetLED(LED_PIROLISIS);
 #endif
                         if(
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
                            (!f_chef) &&
 #endif
                            f_ProgramacionDuracion)
@@ -2284,7 +2284,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 
 				}
 			}
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
                         if(f_chef)
                         {
                             SetLED(LED_CHEF);
@@ -2623,7 +2623,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 
         break;
         #endif
-        #ifdef COMPILAR_CHEF
+        #ifdef COMPILAR_OLD_CHEF
         case EstadoReloj_CHEF :
 
             f_VisualizacionChef = 1;
@@ -2898,7 +2898,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #ifdef COMPILAR_GAS_ETRON
        &&(FuncionCocinado!=HORNO_OFF_GAS) && (FuncionCocinado!=PRE_GAS)
 #endif
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
        &&(!f_VisualizacionChef)
 #endif
        && !f_FinProgramacionDuracion && !f_FinProgramacionFin){SetLED(LED_CALENTAMIENTO);}
@@ -3191,7 +3191,7 @@ void ControlTemperaturaSabbatX(void)
 }
 #endif
 
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
 void Control1sChefX(void)
 {
     if (f_VisualizacionChef)
@@ -3866,7 +3866,7 @@ void ControlTemperaturaX(void)
 								f_PrimerCorte=1;
 							}
 						}
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
                                                 if((f_chef)&&(PasosChef==3)){f_BeepPrecalentamiento = 1;}
 #endif
 				 	}
@@ -3874,7 +3874,7 @@ void ControlTemperaturaX(void)
 
                     &&(FuncionCocinado!=SABBAT_DEFROST_O_CHEF_H600)&&(FuncionCocinado!=SABBAT_DEFROST_O_CHEF_HK) // No se activa el LED de calentamiento en Sabbat o Defrost
                         //OJO: En cheff no se debe prender??
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
                       ||((f_chef)&&((PasosChef==3)||(f_CocinadoChef)))
 #endif
                     )SetLED(LED_CALENTAMIENTO);
@@ -4453,7 +4453,7 @@ void Control1sX(void)
 #ifdef COMPILAR_SABBAT
     Control1sSabbatX();
 #endif
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
     Control1sChefX();
 #endif    
 #ifdef COMPILAR_PIZZAMASTER
@@ -4496,7 +4496,7 @@ void Control1sX(void)
 		TimerMuestraDemo--;
 	}
 	else{TimerMuestraDemo=0;}
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
         if ((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK)||f_HydrocleanON
             ||(FuncionCocinado==ECO1_H600)||(FuncionCocinado==ECO2_H600)||(FuncionCocinado==ECO1_HK)
               ||(FuncionCocinado==ECO2_HK)||(FuncionCocinado==PIRO_H600)||(FuncionCocinado==PIRO_HK))
