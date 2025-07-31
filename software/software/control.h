@@ -21,6 +21,7 @@ extern _Bool f_ECO_OFF;
 extern _Bool f_FinHydroClean;
 extern uint16_t TimerRefrigeracion;
 extern uint8_t EstadoEntradas;
+extern _Bool f_TimerReloj;
 
 #ifdef COMPILAR_PIROLISIS
 extern uint8_t NuevoEstadoEntradas;
@@ -155,7 +156,7 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
 #endif
     extern void CambioFuncion(void);
 
-#ifdef COMPILAR_CHEF
+#ifdef COMPILAR_OLD_CHEF
     extern uint8_t TimerDisplayChef;
     extern void Control1sChefX(void);
     extern void ResetControlChef(void);

@@ -12,3 +12,5 @@ extern uint32_t LSIMeasurment(void);
 #define BeepIsON()	((BEEP->CSR) & BEEP_CSR_BEEPEN)
 
 #define CLRWDT()	IWDG_ReloadCounter()
+
+extern uint16_t TimerReloj;

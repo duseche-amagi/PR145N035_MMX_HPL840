@@ -38,6 +38,7 @@
         #define VERSION_SOFTWARE_DECENAS	CARACTER_1
         #define VERSION_SOFTWARE_UNIDADES	CARACTER_9
 
+#define COMPILAR_CHEF
 #endif
 
 //€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€

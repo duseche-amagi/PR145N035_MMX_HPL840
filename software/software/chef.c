@@ -9,12 +9,9 @@
 #include "micro.h"
 #include "mat.h"
 #include "chef.h"
+#include "io.h" 
 
 #ifdef COMPILAR_CHEF
-
-#ifdef COMPILAR_HS
-static _Bool f_PrimerCorte =0;
-#endif
 
 __tiny _Bool f_Puerta;
 uint8_t ProgramaChef;
@@ -24,7 +21,7 @@ uint8_t  IndiceChef;
 uint16_t PesoChef;
 uint16_t TemperaturaChef;
 uint16_t TiempoChef;
-SOLO_HPS(extern __tiny _Bool f_PrimerCorte;)
+extern _Bool f_PrimerCorte;
 static uint8_t Cavidad;
 
 const uint8_t PesoRoast[11] =
@@ -418,9 +415,9 @@ void ResetControlChef(void)
     EstadoChef = CHEF_OFF;
     TiempoChef = 0;
 #if defined(COMPILAR_TEST_COMPROBADOR)  //TODO: ¿Se debe hacer?
-	f_EncenderArcos = 0;
+	//f_EncenderArcos = 0; //Comentado con propósito de compilación (se usa realmente?)
 #endif
-#ifdef COMPILAR_HPS    
+#ifdef COMPILAR_PIROLISIS    
     f_Puerta = f_PuertaCerrada;
 #endif    
     FinBeepAviso();
@@ -469,7 +466,7 @@ void ValidacionesChef(uint8_t* teclado)
                 {
                     CalculaTiempoChef();
                     EstadoChef = CHEF_COCINANDO;
-                    RepeticionesBeepPrecalentamiento=0;
+                    //RepeticionesBeepPrecalentamiento=0;  //TODO DESCOMENTAR 
                 }
                 break;
             case CHEF_VOLTEAR:
@@ -487,7 +484,7 @@ void ValidacionesChef(uint8_t* teclado)
         IniBeepCorto();
     }
 
-#ifdef COMPILAR_HPS
+#ifdef COMPILAR_PIROLISIS
     if (f_PuertaCerrada && (!f_Puerta))
     {
         if (EstadoChef == CHEF_VOLTEAR){ 
@@ -505,7 +502,7 @@ void ValidacionesChef(uint8_t* teclado)
     {
         f_PrimerCorte=1;
         TimerReloj = (120000/BASE_TIEMPOS);  
-        RepeticionesBeepPrecalentamiento=5;
+        //RepeticionesBeepPrecalentamiento=5; //TODO DESCOMENTAR        
     }
 #endif
 
@@ -648,8 +645,9 @@ void PrecalentamientoChef(void)
     
     if (f_PrimerCorte)
     {
-        if (TimerReloj % (30000/BASE_TIEMPOS) == 0) //VR
-            RepeticionesBeepPrecalentamiento=5;
+      if (TimerReloj % (30000/BASE_TIEMPOS) == 0){ //VR
+            //RepeticionesBeepPrecalentamiento=5; //TODO DESCOMENTAR 
+      }
     }
 }
 
