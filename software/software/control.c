@@ -22,6 +22,9 @@
 #ifdef COMPILAR_OLD_CHEF
 #include "micro.h"
 #endif
+#ifdef COMPILAR_CHEF
+#include "chef.h"
+#endif
 
 
 #define EstadoReloj_RESET					0
@@ -43,7 +46,7 @@
     #define	EstadoReloj_SABBAT              12
 #endif
 
-#ifdef COMPILAR_OLD_CHEF
+#if defined(COMPILAR_OLD_CHEF) || defined(COMPILAR_CHEF)
     #define     EstadoReloj_CHEF            13
 #endif
 
@@ -607,10 +610,19 @@ void ResetControlX(void)
 #ifdef COMPILAR_SABBAT
     ResetControlTemperaturaSabbat();
 #endif
-#ifdef COMPILAR_OLD_CHEF
+#if defined(COMPILAR_OLD_CHEF) || defined(COMPILAR_CHEF)
         ResetControlChef();
 #endif
 }
+
+#ifdef COMPILAR_CHEF
+void GoToChef()
+{
+    NuevoEstadoReloj = EstadoReloj_CHEF;
+}
+#endif
+
+
 void GrabarDatoEEPROM(uint32_t direccion,word2bytes dato)
 {
 	FLASH_Unlock(FLASH_MEMTYPE_DATA);
@@ -980,6 +992,9 @@ void ControlX(void)
 			ResetProgramacionX();
 			//ResetFuncionECO(); // Si se hace esto y se mantiene el encoder en ECO, la función ECO deja de hacer cortes.
             SOLO_MPZZ(TimerContadorECO=f_PrimerCicloECOTerminado=0;) // Esto hace que arranque por el primer ciclo de nuevo
+#ifdef COMPILAR_CHEF
+            if(EstadoChef==CHEF_FIN) EstadoChef=CHEF_STANDBY;
+#endif
 			Teclado=TECLA_LIBRE;
 		}
 #ifdef COMPILAR_PIROLISIS
@@ -1023,7 +1038,10 @@ void ControlX(void)
             TimerEsperaPantalla = SCREEN_TIMEUOT;
           }
         }     
-            
+#ifdef COMPILAR_CHEF
+    if(f_ReleOFFChef)
+        f_ReleON=0;
+#endif            
 #ifdef COMPILAR_PIROLISIS
     if((EstadoEntradas!=NuevoEstadoEntradas) && (!f_HoraNoValida) && !f_AbrirReleBloqueoTeclado && (EstadoPirolisis!=EstadoPirolisis_ESPERA_DESBLOQUEO) && (EstadoReloj!=EstadoReloj_FALLO) SOLO_MPZZ(&& !f_PizzaMasterCooldownON))
 #else
@@ -1081,6 +1099,12 @@ void ControlX(void)
 #if (!defined(COMPILAR_GAS) && !defined(COMPILAR_GAS_ETRON))
 				if(NuevoEstadoEntradas==HYDROCLEAN_HK)//HYDROCLEAN HK
 				{
+                  
+#ifdef COMPILAR_CHEF
+                if((EstadoChef == CHEF_COCINANDO)||(EstadoChef == CHEF_VOLTEAR)) ResetProgramacionX();
+                ResetControlChef();
+#endif
+                
 #ifdef COMPILAR_PIZZAMASTER
     ResetLampX();
 #endif
@@ -1119,6 +1143,12 @@ void ControlX(void)
 				}
 				else if(NuevoEstadoEntradas==HYDROCLEAN_H600)//HYDROCLEAN H600
 				{
+                  
+#ifdef COMPILAR_CHEF
+                if((EstadoChef == CHEF_COCINANDO)||(EstadoChef == CHEF_VOLTEAR)) ResetProgramacionX();
+                ResetControlChef();
+#endif
+                
 #ifdef COMPILAR_PIZZAMASTER
                     ResetLampX();
 #endif
@@ -1234,6 +1264,12 @@ void ControlX(void)
 					if(f_TermicoON)
 					{
 #endif
+                      
+#ifdef COMPILAR_CHEF
+                    if((EstadoChef == CHEF_COCINANDO)||(EstadoChef == CHEF_VOLTEAR)) ResetProgramacionX();
+                    ResetControlChef();
+#endif
+                      
 #ifdef COMPILAR_PIZZAMASTER
 					IniEco(NIVEL_ECO2);
 #else
