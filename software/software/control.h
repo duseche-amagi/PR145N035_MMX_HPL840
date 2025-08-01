@@ -22,6 +22,7 @@ extern _Bool f_FinHydroClean;
 extern uint16_t TimerRefrigeracion;
 extern uint8_t EstadoEntradas;
 extern _Bool f_TimerReloj;
+extern uint16_t TimerReloj;
 
 #ifdef COMPILAR_PIROLISIS
 extern uint8_t NuevoEstadoEntradas;

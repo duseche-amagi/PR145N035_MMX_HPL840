@@ -12,6 +12,11 @@
 #include "beep.h"
 #include "mat.h"
 
+#ifdef COMPILAR_CHEF
+#include "chef.h"
+extern void GoToChef();
+#endif
+
 //Flags de función activa
 _Bool f_ProgramacionDuracion;	
 _Bool f_ProgramacionFin;
@@ -93,9 +98,17 @@ void ProgramacionX(void)
 	f_ReleON=1;	//Estado por defecto del relé ON
 #ifdef COMPILAR_PIROLISIS 				
 	if(f_FinProgramacionDuracion||f_FinProgramacionFin||f_HoraNoValida||f_AbrirReleBloqueoTeclado||f_ECO_OFF||f_Hydro_OFF||
-	f_FinHydroClean||f_FinPirolisis)
+	f_FinHydroClean||f_FinPirolisis
+    #ifdef COMPILAR_CHEF
+        || (f_ReleOFFChef)
+    #endif
+    )
 #else
-	if(f_FinProgramacionDuracion||f_FinProgramacionFin||f_HoraNoValida||f_AbrirReleBloqueoTeclado||f_Hydro_OFF||f_FinHydroClean)
+	if(f_FinProgramacionDuracion||f_FinProgramacionFin||f_HoraNoValida||f_AbrirReleBloqueoTeclado||f_Hydro_OFF||f_FinHydroClean
+    #ifdef COMPILAR_CHEF
+        || (f_ReleOFFChef)
+    #endif   
+    )
 #endif
 		
 		f_ReleON=0;//Si ha terminado de cocinar o no ha sido puesto en hora o está en modo showroom 
@@ -135,8 +148,27 @@ void ProgramacionX(void)
 					f_FinProgramacionFin=1;
 				f_ProgramacionDuracion=0;
 				f_ProgramacionFin=0;
+            #ifdef COMPILAR_CHEF
+                if(f_chef){
+                    EstadoChef = CHEF_FIN;
+                    GoToChef();
+                }
+            #endif
 			}	
 		}
+        #ifdef COMPILAR_CHEF
+        if (f_chef && PorcentajeTurn)
+        {
+            if ( (MinutosTotalCocinado*60+SegundosTotalCocinado) < PorcentajeTurn)
+            {
+                PorcentajeTurn = 0;
+                TimerReloj = (300000/BASE_TIEMPOS);
+                EstadoChef = CHEF_VOLTEAR;
+                IniBeepAviso();
+                GoToChef();
+            }
+        }
+        #endif
 	}
 	CalculaDuracionCocinado();		
 }
