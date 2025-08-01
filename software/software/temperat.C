@@ -198,6 +198,9 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 /////////////////////////
 	switch(FuncionCocinado)
 	{
+        #ifdef COMPILAR_CHEF
+        case CHEF_H600:
+        #endif
 		case ESTATICO_H600:
 		case HYDROCLEAN_H600:
 			c=sizeof(Compensacion_EstaticoH600);
@@ -237,6 +240,9 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 			while((c>0)&&(HistoriaTemperaturaHorno[0]<Temperatura_PiroH600[c-1]));
 			TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;	
 		break;
+#ifdef COMPILAR_CHEF
+        case CHEF_HK:
+#endif
 		case ESTATICO_HK:
 		case HYDROCLEAN_HK:
 			c=sizeof(Compensacion_EstaticoHK);
@@ -245,7 +251,7 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 			TimeoutCompensacion=TIMEOUT_COMPENSACION_APAGADO;
 		break;
 
-		case TURBO_HK:        
+		case TURBO_HK: 
 #ifndef  COMPILAR_SABBAT
         case SABBAT_DEFROST_O_CHEF_HK:
 #endif           
