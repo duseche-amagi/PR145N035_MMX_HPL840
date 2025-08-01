@@ -76,6 +76,10 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
 #define	PIRO_HK 	                B00000000   //pin 2,3,4,5
 //#define	ECO2_HK			            B10000000   //todo: cambiar
 
+#ifdef COMPILAR_CHEF
+    #define CHEF_H600               B01101000
+    #define CHEF_HK                 B00101000
+#endif
 
 //#define PIZZAMASTER                 (PUERTO_D & B01000100)
 
@@ -114,7 +118,12 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
 	#define	HYDROCLEAN_HK 	            B00001100
 	#define	ECO1_HK			            B00001000
 	#define	ECO2_HK			            B00000100
-	#define	PIRO_HK 		            B00000000               
+	#define	PIRO_HK 		            B00000000  
+
+    #ifdef COMPILAR_CHEF
+        #define CHEF_H600               B01101000
+        #define CHEF_HK                 B00101000
+    #endif
 #else
 	#define	HORNO_OFF_HK	            B01101100
 	#define	HYDROCLEAN_HK	            B01101000
