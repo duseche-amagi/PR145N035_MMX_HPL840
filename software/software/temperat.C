@@ -210,7 +210,7 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 		break;
 		case TURBO_H600:
 #ifndef  COMPILAR_SABBAT
-        case SABBAT_DEFROST_O_CHEF_H600:
+//        case SABBAT_DEFROST_O_CHEF_H600:
 #endif        
         
 //#if (!defined(COMPILAR_HLB820)&&!defined(COMPILAR_SINTURBO)&&!defined(COMPILAR_PIZZAMASTER))
@@ -253,7 +253,7 @@ void MedidaTemperaturaX(void)//Ejecutar cada 1s
 
 		case TURBO_HK: 
 #ifndef  COMPILAR_SABBAT
-        case SABBAT_DEFROST_O_CHEF_HK:
+        //case SABBAT_DEFROST_O_CHEF_HK:
 #endif           
 #ifndef COMPILAR_PIZZAMASTER    //NO ES PIZZAMASTER        
   #if (!defined(COMPILAR_HLB820)&&!defined(COMPILAR_SINTURBO))

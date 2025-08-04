@@ -1,4 +1,5 @@
 //////////////////////control.h////////////////////////
+#include "iodefine.h"
 extern void ResetControlX(void);
 extern void ControlX(void);
 extern void Control1sX(void);
@@ -54,6 +55,11 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
 //0101 -- ESTATICO_HK
 //0110 -- LIBRE --> SABBAT HK   //AMAGI/imarquez 
 //0111 -- OFF
+
+#ifdef COMPILAR_CHEF
+    #define CHEF_H600               B01101000
+    #define CHEF_HK                 B00101000
+#endif
 
 #ifdef COMPILAR_PIZZAMASTER        //x24x53xx
 #define	HORNO_OFF_H600				B01101100 //PIN 2345 o SEL 0123: 0111

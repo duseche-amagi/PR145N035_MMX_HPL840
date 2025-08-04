@@ -508,8 +508,12 @@ void CambioFuncion(void)
 
 #if defined(COMPILAR_OLD_CHEF) || defined(COMPILAR_CHEF)
         ResetFuncionECO();
-
+#ifdef COMPILAR_OLD_CHEF
         if(NuevoEstadoEntradas==SABBAT_DEFROST_O_CHEF_H600 ||  NuevoEstadoEntradas==SABBAT_DEFROST_O_CHEF_HK)
+#endif          
+#ifdef COMPILAR_CHEF
+        if(NuevoEstadoEntradas==CHEF_H600 ||  NuevoEstadoEntradas==CHEF_HK)          
+#endif          
         {
             ResetProgramacionX();
             EstadoEntradas=NuevoEstadoEntradas;
@@ -1785,12 +1789,14 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #if defined(COMPILAR_OLD_CHEF) || defined(COMPILAR_CHEF)
                                                 if ((MinutosTotalCocinado == 0) && (SegundosTotalCocinado == 0))
                                                 {
+#ifdef COMPILAR_OLD_CHEF                                                  
                                                     f_BeepAviso = 1;
                                                     f_Recetas = 1;
                                                     PasosChef = 5;
                                                     f_CocinadoChef = 0;
                                                     if (FuncionCocinado==TURBO_H600) NuevoEstadoEntradas=SABBAT_DEFROST_O_CHEF_H600;
                                                     else if (FuncionCocinado==TURBO_HK) NuevoEstadoEntradas=SABBAT_DEFROST_O_CHEF_HK;
+#endif                                              
                                                     CambioFuncion();
                                                 }
                                         }
