@@ -487,6 +487,10 @@ void CambioFuncion(void)
 		TemperaturaConsignaHornoAnterior=TemperaturaConsignaHorno=LeeTemperaturaConsigna();
 #endif
 
+#ifdef COMPILAR_CHEF
+        if((EstadoChef == CHEF_COCINANDO)||(EstadoChef == CHEF_VOLTEAR)) ResetProgramacionX();
+        ResetControlChef();
+#endif
 		EstadoReloj=NuevoEstadoReloj=EstadoReloj_NORMAL;
 		f_VisualizacionTiempoON=1;
 
@@ -502,7 +506,7 @@ void CambioFuncion(void)
         }
 #endif
 
-#ifdef COMPILAR_OLD_CHEF
+#if defined(COMPILAR_OLD_CHEF) || defined(COMPILAR_CHEF)
         ResetFuncionECO();
 
         if(NuevoEstadoEntradas==SABBAT_DEFROST_O_CHEF_H600 ||  NuevoEstadoEntradas==SABBAT_DEFROST_O_CHEF_HK)
@@ -1288,6 +1292,11 @@ void ControlX(void)
 					if(f_TermicoON)
 					{
 #endif
+                      
+#ifdef COMPILAR_CHEF
+                    if((EstadoChef == CHEF_COCINANDO)||(EstadoChef == CHEF_VOLTEAR)) ResetProgramacionX();
+                    ResetControlChef();
+#endif                     
 					IniEco(NIVEL_ECO2);
 #ifndef COMPILAR_PIROLISIS
 					EstadoEntradas=NuevoEstadoEntradas;
@@ -1301,6 +1310,10 @@ void ControlX(void)
 #ifndef COMPILAR_PIROLISIS
 					if(f_TermicoON)
 					{
+#ifdef COMPILAR_CHEF
+                    if((EstadoChef == CHEF_COCINANDO)||(EstadoChef == CHEF_VOLTEAR)) ResetProgramacionX();
+                    ResetControlChef();
+#endif                      
 #endif
 					IniEco(NIVEL_ECO1);
 #ifndef COMPILAR_PIROLISIS
@@ -1315,6 +1328,10 @@ void ControlX(void)
 #ifndef COMPILAR_PIROLISIS
 					if(f_TermicoON)
 					{
+#ifdef COMPILAR_CHEF
+                    if((EstadoChef == CHEF_COCINANDO)||(EstadoChef == CHEF_VOLTEAR)) ResetProgramacionX();
+                    ResetControlChef();
+#endif                      
 #endif
 					IniEco(NIVEL_ECO2);
 #ifndef COMPILAR_PIROLISIS
@@ -1739,7 +1756,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 				if(f_DisplayIntermitente1s)
 					SetLED(LED_AVISADOR);
 				if(
-#ifdef COMPILAR_OLD_CHEF
+#if defined(COMPILAR_OLD_CHEF) || defined(COMPILAR_CHEF)
                                    (!f_chef)&&
 #endif
                                    f_ProgramacionDuracion)
@@ -1752,6 +1769,9 @@ if(EstadoReloj!=NuevoEstadoReloj)
 				if(f_ProgramacionFin && f_ProgramacionDuracion && ((MinutosRetardoCocinado>0) || (SegundosRetardoCocinado>0)))//si hay hora fin seleccionada se muestra la hora hasta que empiece el cocinado
 				{					 																						//una vez empezado el cocinado se muestra la duracion restante
 					 DisplayHHMM(HoraActual,HORA_FIJA);
+#ifdef COMPILAR_CHEF
+                    if(!f_chef)
+#endif                     
 					 SetLED(LED_DURACION);
 					 SetLED(LED_HORA_FIN);
 				}
@@ -1762,7 +1782,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
                                         {
 #endif
 						DisplayH_MM(MinutosTotalCocinado,SegundosTotalCocinado);
-#ifdef COMPILAR_OLD_CHEF
+#if defined(COMPILAR_OLD_CHEF) || defined(COMPILAR_CHEF)
                                                 if ((MinutosTotalCocinado == 0) && (SegundosTotalCocinado == 0))
                                                 {
                                                     f_BeepAviso = 1;
@@ -1777,7 +1797,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #endif
 					else
 						DisplayHHMM(MinutosTotalCocinado,HORA_FIJA);
-#ifdef COMPILAR_OLD_CHEF
+#if defined(COMPILAR_OLD_CHEF) || defined(COMPILAR_CHEF)
                                         if (!f_chef)
                                         {
 #endif
@@ -1935,6 +1955,13 @@ if(EstadoReloj!=NuevoEstadoReloj)
 				if(f_HydrocleanON || f_FinHydroClean){FuncionReloj=FUNCION_AVISADOR;}
 #endif
 				else
+#ifdef COMPILAR_CHEF
+                    if ((FuncionCocinado == CHEF_H600) || (FuncionCocinado == CHEF_HK))
+                    {
+                        FuncionReloj = FUNCION_AVISADOR;
+                    }
+                    else
+#endif
 				{
 #ifdef COMPILAR_PIROLISIS
 					if((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK))
@@ -1985,6 +2012,13 @@ if(EstadoReloj!=NuevoEstadoReloj)
 				if(f_HydrocleanON || f_FinHydroClean){FuncionReloj=FUNCION_AVISADOR;}
 #endif
 				else
+#ifdef COMPILAR_CHEF
+                if ((FuncionCocinado == CHEF_H600) || (FuncionCocinado == CHEF_HK))
+                {
+                    FuncionReloj = FUNCION_AVISADOR;
+                }
+                else
+#endif                  
 				{
 #ifdef COMPILAR_PIROLISIS
 					if((FuncionCocinado==HORNO_OFF_H600)||(FuncionCocinado==HORNO_OFF_HK))
@@ -2544,6 +2578,51 @@ if(EstadoReloj!=NuevoEstadoReloj)
 			}
 		break;
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////NEW CHEF////
+#ifdef COMPILAR_CHEF
+    case EstadoReloj_CHEF:
+        FuncionReloj = 0;
+        switch (EstadoChef)
+        {
+        case CHEF_INI:
+            DisplayChef();
+            break;
+        case CHEF_RECETA:
+            SeleccionarProgramaChef(Teclado);
+            break;
+        case CHEF_PESO:
+            SeleccionarPesoChef(Teclado);
+            break;
+        case CHEF_TEMPERATURA:
+            SeleccionarTemperaturaChef(Teclado);
+            break;
+        case CHEF_PRECALENTANDO:
+            PrecalentamientoChef();
+            break;
+        case CHEF_COCINANDO:
+            EstadoReloj=NuevoEstadoReloj=EstadoReloj_NORMAL;
+            break;
+        case CHEF_VOLTEAR:
+//            if(f_DisplayIntermitente1s)
+//                SetLED(LED_DURACION);
+            NotificacionVolteo();
+            break;
+        case CHEF_FIN:
+            FinCocinadoChef();
+            break;
+        case CHEF_STANDBY:
+            StandbyChef();
+            break;
+        case CHEF_OFF:
+            break;
+        default:
+            IniChef((EstadoEntradas==CHEF_HK));
+            break;
+        }
+        ValidacionesChef(&Teclado);
+        break;
+#endif        
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////        
 ////TEST OCULTO/////
 		case EstadoReloj_TEST_OCULTO:
 			switch(EstadoTestOculto)
