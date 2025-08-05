@@ -750,7 +750,10 @@ void ControlX(void)
 	if(f_PirolisisON)		{TemperaturaConsignaHorno=485-50;					}
 	else if(f_HydrocleanON)	{TemperaturaConsignaHorno=250;						}
 #ifdef COMPILAR_OLD_CHEF
-        else if(f_chef) {TemperaturaConsignaHorno = (uint16_t)(PuntoTemperaturaChef);}
+    else if(f_chef) {TemperaturaConsignaHorno = (uint16_t)(PuntoTemperaturaChef);}
+#endif      
+#ifdef COMPILAR_CHEF
+    else if(f_chef) {TemperaturaConsignaHorno = (uint16_t)(TemperaturaChef);}
 #endif
 #ifdef COMPILAR_TEMP_275
     else {
@@ -1742,7 +1745,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 					char2BCD(TiempoAviso);
 					DisplayDigito7Segmentos(DISPLAY_CENTENAS,CARACTER_GUION_BAJO);
 					DisplayDigito7Segmentos(DISPLAY_MILES,unidades);
-#ifdef COMPILAR_OLD_CHEF
+#if defined(COMPILAR_OLD_CHEF) || defined(COMPILAR_CHEF)
                                         if((TiempoAviso>0)&&(SegundosAviso>0)) f_Punto=0;
                                         else {f_Punto=1;f_PuntoIntermitente=1;}
 #else
