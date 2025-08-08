@@ -1788,7 +1788,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 				else if(f_ProgramacionDuracion)
 				{
 					if (MinutosTotalCocinado<10)
-#ifdef COMPILAR_OLD_CHEF
+#if defined(COMPILAR_OLD_CHEF) || defined(COMPILAR_CHEF)
                                         {
 #endif
 						DisplayH_MM(MinutosTotalCocinado,SegundosTotalCocinado);
@@ -1815,8 +1815,10 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #endif
 					if(f_DisplayIntermitente1s)
 						SetLED(LED_DURACION);
-#ifdef COMPILAR_OLD_CHEF
+#if defined(COMPILAR_OLD_CHEF) || defined(COMPILAR_CHEF)
                                         }
+#endif
+#ifdef COMPILAR_OLD_CHEF
                                         else
                                         {
                                             if (TablaRecetas[ProgramaPeso].Turn)
