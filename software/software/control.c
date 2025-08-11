@@ -517,9 +517,9 @@ void CambioFuncion(void)
         {
             ResetProgramacionX();
             EstadoEntradas=NuevoEstadoEntradas;
-#ifdef COMPILAR_CHEF
-            IniChef((EstadoEntradas==CHEF_H600 || EstadoEntradas==CHEF_HK ));
-#endif             
+//#ifdef COMPILAR_CHEF
+//            IniChef((EstadoEntradas==CHEF_H600 || EstadoEntradas==CHEF_HK ));
+//#endif             
             NuevoEstadoReloj=EstadoReloj_CHEF;
         }
 #endif
@@ -1222,6 +1222,14 @@ void ControlX(void)
 					ResetFuncionECO();
 					CambioFuncion();
 				}
+                else if ((NuevoEstadoEntradas==CHEF_H600 || NuevoEstadoEntradas==CHEF_HK ))
+                {
+                    ResetFuncionECO();
+                    CambioFuncion();
+                    EstadoEntradas = NuevoEstadoEntradas;
+                    IniChef((EstadoEntradas==CHEF_H600 || EstadoEntradas==CHEF_HK ));
+                    NuevoEstadoReloj = EstadoReloj_CHEF;
+                }
 				else if((NuevoEstadoEntradas==TURBO_HK)||
                  (NuevoEstadoEntradas==SABBAT_DEFROST_O_CHEF_HK))//TURBO HK
 				{
@@ -1802,8 +1810,9 @@ if(EstadoReloj!=NuevoEstadoReloj)
                                                     f_CocinadoChef = 0;
                                                     if (FuncionCocinado==TURBO_H600) NuevoEstadoEntradas=SABBAT_DEFROST_O_CHEF_H600;
                                                     else if (FuncionCocinado==TURBO_HK) NuevoEstadoEntradas=SABBAT_DEFROST_O_CHEF_HK;
-#endif                                              
                                                     CambioFuncion();
+#endif                                              
+                                                    
                                                 }
                                         }
 #endif

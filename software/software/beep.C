@@ -65,8 +65,12 @@ static uint16_t  NumeroBeeps;
 static uint8_t TimeoutBeep;
 static uint8_t EstadoBeepHydro;
 
+uint8_t RepeticionesBeepPrecalentamiento;
+
 void ResetBeepX(void)
 {
+    RepeticionesBeepPrecalentamiento=0;
+    
 	TiempoON=0;
 	TiempoOFF=0;
 	NumeroBeeps=0;
@@ -150,6 +154,12 @@ void BeepX(void)
 		TiempoOFF=TIEMPO_OFF_BEEP_TEST_OCULTO;
 		NumeroBeeps=NUMERO_BEEPS_TEST_OCULTO;
 	}
+        else if(RepeticionesBeepPrecalentamiento)
+    {
+        RepeticionesBeepPrecalentamiento--;
+        TimeoutBeep = (600/BASE_TIEMPOS);
+        f_BeepPrecalentamiento=1;
+    }
 	if(f_BeepHydro)
 	{
 		switch(EstadoBeepHydro)

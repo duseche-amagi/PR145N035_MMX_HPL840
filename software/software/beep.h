@@ -46,4 +46,6 @@ extern _Bool f_BeepHydro;
 #define IniBeepTestOculto()			f_BeepTestOculto=(1)
 #define FinBeepAviso()				ResetBeepX()
 
+extern uint8_t RepeticionesBeepPrecalentamiento;
+
 
