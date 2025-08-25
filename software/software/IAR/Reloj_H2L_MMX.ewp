@@ -1608,7 +1608,7 @@
         <debug>0</debug>
         <option>
           <name>GenDeviceSelectMenu</name>
-          <state>STM8S105S4	STM8S105S4</state>
+          <state>STM8S105S6	STM8S105S6</state>
         </option>
         <option>
           <name>GenCodeModel</name>
@@ -2202,7 +2202,7 @@
         </option>
         <option>
           <name>IlinkIcfFile</name>
-          <state>$PROJ_DIR$\stm8s105s4_sin_bootloader.icf</state>
+          <state>$PROJ_DIR$\stm8s105s6_sin_bootloader.icf</state>
         </option>
         <option>
           <name>IlinkIcfFileSlave</name>

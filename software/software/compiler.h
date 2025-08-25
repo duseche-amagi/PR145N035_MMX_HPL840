@@ -4,7 +4,6 @@
 
 #define COMPILAR_TEST_COMPROBADOR
 
-
 //€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
 //€€€€€€€€      SELECCIONAR UNO DE ESTOS HORNOS, EL RESTO DEJARLOS COMENTADOS       €€€€€€€€€€€€€
 //€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
@@ -35,8 +34,8 @@
 
         #define VERSION_SOFTWARE_MILES		CARACTER_U
         #define VERSION_SOFTWARE_CENTENAS	CARACTER_0
-        #define VERSION_SOFTWARE_DECENAS	CARACTER_1
-        #define VERSION_SOFTWARE_UNIDADES	CARACTER_9
+        #define VERSION_SOFTWARE_DECENAS	CARACTER_2
+        #define VERSION_SOFTWARE_UNIDADES	CARACTER_0
 
 #define COMPILAR_CHEF
 #endif
@@ -49,7 +48,7 @@
 		#define VERSION_SOFTWARE_MILES		CARACTER_U
 		#define VERSION_SOFTWARE_CENTENAS	CARACTER_0
 		#define VERSION_SOFTWARE_DECENAS	CARACTER_2
-		#define VERSION_SOFTWARE_UNIDADES	CARACTER_2
+		#define VERSION_SOFTWARE_UNIDADES	CARACTER_3
 
 #define COMPILAR_PIROLISIS
 #define COMPILAR_CHEF

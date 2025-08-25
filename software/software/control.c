@@ -1209,8 +1209,17 @@ void ControlX(void)
 	//				IniBeepHydro();
 	//			}
             
-      
-            
+#ifdef COMPILAR_CHEF            
+                else if ((NuevoEstadoEntradas==CHEF_H600 || NuevoEstadoEntradas==CHEF_HK ))
+                {
+                    ResetFuncionECO();
+                    CambioFuncion();
+                    EstadoEntradas = NuevoEstadoEntradas;
+                    IniChef((EstadoEntradas==CHEF_H600 || EstadoEntradas==CHEF_HK ));
+                    NuevoEstadoReloj = EstadoReloj_CHEF;
+                }
+#endif       
+         
 #ifdef COMPILAR_PIROLISIS
 				else if(NuevoEstadoEntradas==ESTATICO_HK)//ESTATICO HK
 				{
@@ -1222,6 +1231,7 @@ void ControlX(void)
 					ResetFuncionECO();
 					CambioFuncion();
 				}
+#ifdef COMPILAR_CHEF            
                 else if ((NuevoEstadoEntradas==CHEF_H600 || NuevoEstadoEntradas==CHEF_HK ))
                 {
                     ResetFuncionECO();
@@ -1230,6 +1240,7 @@ void ControlX(void)
                     IniChef((EstadoEntradas==CHEF_H600 || EstadoEntradas==CHEF_HK ));
                     NuevoEstadoReloj = EstadoReloj_CHEF;
                 }
+#endif            
 				else if((NuevoEstadoEntradas==TURBO_HK)||
                  (NuevoEstadoEntradas==SABBAT_DEFROST_O_CHEF_HK))//TURBO HK
 				{
@@ -1359,6 +1370,8 @@ void ControlX(void)
 #endif
 				}
 #endif
+            
+            
 #ifdef COMPILAR_PIROLISIS
 				else if(NuevoEstadoEntradas==PIRO_HK)//PIRO HK
 				{

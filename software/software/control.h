@@ -56,11 +56,6 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
 //0110 -- LIBRE --> SABBAT HK   //AMAGI/imarquez 
 //0111 -- OFF
 
-#ifdef COMPILAR_CHEF
-    #define CHEF_H600               B01101000
-    #define CHEF_HK                 B00101000
-#endif
-
 #ifdef COMPILAR_PIZZAMASTER        //x24x53xx
 #define	HORNO_OFF_H600				B01101100 //PIN 2345 o SEL 0123: 0111
 #define	ESTATICO_H600				B01100100 //PIN 2345 o SEL 0123: 0110
@@ -82,11 +77,6 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
 #define	PIRO_HK 	                B00000000   //pin 2,3,4,5
 //#define	ECO2_HK			            B10000000   //todo: cambiar
 
-#ifdef COMPILAR_CHEF
-    #define CHEF_H600               B01101000
-    #define CHEF_HK                 B00101000
-#endif
-
 //#define PIZZAMASTER                 (PUERTO_D & B01000100)
 
 #else
@@ -106,8 +96,11 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
 #ifdef COMPILAR_PIROLISIS
 // BITS DE SELECCIÓN                    BX43X21XX 
 	#define	HORNO_OFF_H600 	            B01101100
-
+//#ifdef COMPILAR_CHEF
+    #define CHEF_H600                        B01101000
+//#else
     #define	SABBAT_DEFROST_O_CHEF_H600       B01101000
+//#endif
 
 	#define	ESTATICO_H600 	            B01100100
 	#define	TURBO_H600 		            B01100000
@@ -116,8 +109,11 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
 	#define	ECO2_H600		            B01000100
 	#define	PIRO_H600 		            B01000000
 	#define	HORNO_OFF_HK 	            B00101100
-
-	#define	SABBAT_DEFROST_O_CHEF_HK 		B00101000
+//#ifdef COMPILAR_CHEF
+    #define CHEF_HK                     B00101000
+//#else
+	#define	SABBAT_DEFROST_O_CHEF_HK 	B00101000
+//#endif
 
 	#define	ESTATICO_HK 	            B00100100
 	#define	TURBO_HK 		            B00100000
@@ -126,11 +122,7 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
 	#define	ECO2_HK			            B00000100
 	#define	PIRO_HK 		            B00000000  
 
-    #ifdef COMPILAR_CHEF
-        #define CHEF_H600               B01101000
-        #define CHEF_HK                 B00101000
-    #endif
-#else
+#else   //ifdef PIROLISIS
 	#define	HORNO_OFF_HK	            B01101100
 	#define	HYDROCLEAN_HK	            B01101000
 	#define	ECO1_HK			            B00100000
@@ -139,6 +131,10 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
 	#define	HYDROCLEAN_H600	            B11101000
 	#define	ECO1_H600		            B10100000
 	#define	ECO2_H600		            B10000000
+#ifdef COMPILAR_CHEF
+    #define CHEF_H600                   B11101000
+    #define CHEF_HK                     B10101000
+#endif 
 #endif
 #else
     #define HORNO_OFF_H600              B01101100
