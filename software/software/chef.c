@@ -681,7 +681,11 @@ void NotificacionVolteo(void)
     DisplayDigito7Segmentos(DISPLAY_CENTENAS,CARACTER_u);
     DisplayDigito7Segmentos(DISPLAY_DECENAS, CARACTER_r);
     DisplayDigito7Segmentos(DISPLAY_UNIDADES,CARACTER_n);
+#ifdef COMPILAR_OLD_CHEF
     SetLED(LED_CALENTAMIENTO);
+#else
+    SetLED(LED_CHEF);
+#endif    
     ClrLED(DISPLAY_HORAS_DP1);
     ClrLED(DISPLAY_HORAS_DP2);
 }

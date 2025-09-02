@@ -118,7 +118,8 @@
 #endif
 
 #ifdef COMPILAR_CHEF
-    #define LED_CHEF          LED_ico6
+    #define LED_CHEF          LED_ico4
+    #define LED_TEMP_CHEF     LED_ico6      
     #define LED_PESO          LED_ico9
 #endif
 

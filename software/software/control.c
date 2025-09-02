@@ -1969,6 +1969,9 @@ if(EstadoReloj!=NuevoEstadoReloj)
                 }
                 if (f_chef) {SetLED(LED_CHEF); f_CocinadoChef = 1;}
 #endif
+#ifdef COMPILAR_CHEF                
+                if (f_chef) {SetLED(LED_CHEF); SetLED(LED_CALENTAMIENTO);}
+#endif                
                 }             
 	break;
  
@@ -2184,7 +2187,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 				else
 	  				NuevoEstadoReloj=EstadoReloj_NORMAL;
 			}
-#ifdef COMPILAR_OLD_CHEF
+#if (defined (COMPILAR_OLD_CHEF) || defined (COMPILAR_CHEF))
                         if(f_chef)
                         {
                             SetLED(LED_CHEF);
@@ -2390,7 +2393,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 
 				}
 			}
-#ifdef COMPILAR_OLD_CHEF
+#if (defined (COMPILAR_OLD_CHEF) || defined (COMPILAR_CHEF))
                         if(f_chef)
                         {
                             SetLED(LED_CHEF);
@@ -2621,18 +2624,26 @@ if(EstadoReloj!=NuevoEstadoReloj)
         switch (EstadoChef)
         {
         case CHEF_INI:
+            SetLED(LED_CHEF);
             DisplayChef();
             break;
         case CHEF_RECETA:
+            SetLED(LED_CHEF);
             SeleccionarProgramaChef(Teclado);
             break;
         case CHEF_PESO:
+            SetLED(LED_CHEF);
+            SetLED(LED_PESO);
             SeleccionarPesoChef(Teclado);
             break;
         case CHEF_TEMPERATURA:
+            SetLED(LED_CHEF);
+            SetLED(LED_TEMP_CHEF);
             SeleccionarTemperaturaChef(Teclado);
             break;
         case CHEF_PRECALENTANDO:
+            SetLED(LED_CHEF);
+            SetLED(LED_CALENTAMIENTO);
             PrecalentamientoChef();
             break;
         case CHEF_COCINANDO:
@@ -2644,6 +2655,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
             NotificacionVolteo();
             break;
         case CHEF_FIN:
+            SetLED(LED_CHEF);
             FinCocinadoChef();
             break;
         case CHEF_STANDBY:
@@ -4147,6 +4159,9 @@ void ControlTemperaturaX(void)
 #ifdef COMPILAR_PIROLISIS                    
                 && !(f_PirolisisON && (!BloqueoPuerta.Cerrado || !TimerPirolisis))	//y no está esperando que se bloquee la puerta y seleccione la duración en una pirolisis
                 && !f_FinPirolisis 													//y no está esperando que pasen el conmutador de piro a 0
+#ifdef COMPILAR_CHEF                                                            //y en función Chef NO se encuentra fuera de precalentado, cocinando o volteo
+            && (!f_ReleOFFChef)
+#endif                           
                 && !BloqueoPuerta.Fallo                                             //y no ha habido un fallo del circuito de bloqueo
 #endif
 #ifdef COMPILAR_PIZZAMASTER
