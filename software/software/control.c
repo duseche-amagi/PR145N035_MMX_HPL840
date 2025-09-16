@@ -517,9 +517,6 @@ void CambioFuncion(void)
         {
             ResetProgramacionX();
             EstadoEntradas=NuevoEstadoEntradas;
-//#ifdef COMPILAR_CHEF
-//            IniChef((EstadoEntradas==CHEF_H600 || EstadoEntradas==CHEF_HK ));
-//#endif             
             NuevoEstadoReloj=EstadoReloj_CHEF;
         }
 #endif

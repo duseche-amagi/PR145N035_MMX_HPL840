@@ -77,6 +77,7 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
 #define	PIRO_HK 	                B00000000   //pin 2,3,4,5
 //#define	ECO2_HK			            B10000000   //todo: cambiar
 
+
 //#define PIZZAMASTER                 (PUERTO_D & B01000100)
 
 #else
