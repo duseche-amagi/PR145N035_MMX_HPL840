@@ -21075,6 +21075,12 @@
       <name>$PROJ_DIR$\..\display.c</name>
     </file>
     <file>
+      <name>$PROJ_DIR$\..\filtro.c</name>
+    </file>
+    <file>
+      <name>$PROJ_DIR$\..\filtro.h</name>
+    </file>
+    <file>
       <name>$PROJ_DIR$\..\hora.c</name>
     </file>
     <file>
@@ -21091,6 +21097,12 @@
     </file>
     <file>
       <name>$PROJ_DIR$\..\micro.c</name>
+    </file>
+    <file>
+      <name>$PROJ_DIR$\..\potenciometro.c</name>
+    </file>
+    <file>
+      <name>$PROJ_DIR$\..\potenciometro.h</name>
     </file>
     <file>
       <name>$PROJ_DIR$\..\SCI.c</name>

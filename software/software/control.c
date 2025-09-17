@@ -767,8 +767,17 @@ void ControlX(void)
         else
             TemperaturaConsignaHorno = lecturaTemp;
     }
-#else
-    else    {TemperaturaConsignaHorno=LeeTemperaturaConsigna();    }
+#else 
+    else    
+    {
+        TemperaturaConsignaHorno=LeeTemperaturaConsigna();    
+#ifdef COMPILAR_T300
+        if((NuevoEstadoEntradas!=ESTATICO_H600)&&(NuevoEstadoEntradas!=ESTATICO_HK)&&
+           (NuevoEstadoEntradas!=HORNO_OFF_H600)&&(NuevoEstadoEntradas!=HORNO_OFF_HK)) // Invierto la condición para que ECO trabaje a 275
+            if(TemperaturaConsignaHorno>275) TemperaturaConsignaHorno=275;
+#endif    
+    }
+
 #endif
 
 
@@ -2988,6 +2997,10 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #ifdef COMPILAR_TEMP_275
 		if(TemperaturaConsignaHorno>275){int2BCD(275);						}
 #else
+#ifdef COMPILAR_T300
+		if(TemperaturaConsignaHorno>300){int2BCD(300);						}
+		else							{int2BCD(TemperaturaConsignaHorno);	}
+#endif
 		if(TemperaturaConsignaHorno>250){int2BCD(250);						}
 #endif
 		else							{int2BCD(TemperaturaConsignaHorno);	}
@@ -3030,7 +3043,8 @@ if(EstadoReloj!=NuevoEstadoReloj)
 		centenas=VERSION_SOFTWARE_CENTENAS;
 		decenas=VERSION_SOFTWARE_DECENAS;
 		unidades=VERSION_SOFTWARE_UNIDADES;
-	} 
+	}
+#ifndef COMPILAR_T300    
     else if(f_VisualizacionECO) 
 	{
 		miles=CARACTER_E;
@@ -3039,7 +3053,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 		if   (NivelECO==NIVEL_ECO1)	{unidades=GUION_ECO1;}
 		else {unidades=GUION_ECO2;}
 	}
-    
+#endif    
 	if(TimerVisualizacion)
 	{
 		ClrLED(DISPLAY_HORAS_DP1);

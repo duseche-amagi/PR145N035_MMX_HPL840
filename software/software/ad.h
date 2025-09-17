@@ -2,6 +2,7 @@
 #ifndef AD_H
 	#define AD_H
 
+#define ADC1_INDEX_POTENCIOMETRO	5 //todo
 	#define ADC1_CHANNEL_TOUCH		7
 	#define ADC_GetBufferRight(n)	(*((&(ADC1->DB0RH))+n*2))*256+(*((&(ADC1->DB0RL))+n*2))
 	#ifdef COMPILAR_PIROLISIS

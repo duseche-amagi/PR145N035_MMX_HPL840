@@ -38,6 +38,7 @@
         #define VERSION_SOFTWARE_UNIDADES	CARACTER_0
 
 #define COMPILAR_CHEF
+#define COMPILAR_T300
 #endif
 
 //€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
@@ -52,6 +53,7 @@
 
 #define COMPILAR_PIROLISIS
 #define COMPILAR_CHEF
+#define COMPILAR_T300
 //#undef COMPILAR_TEST_COMPROBADOR
 #endif
 
