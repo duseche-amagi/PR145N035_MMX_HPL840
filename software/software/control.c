@@ -767,17 +767,24 @@ void ControlX(void)
         else
             TemperaturaConsignaHorno = lecturaTemp;
     }
-#else 
+#elif defined(COMPILAR_T300)
     else    
     {
         TemperaturaConsignaHorno=LeeTemperaturaConsigna();    
-#ifdef COMPILAR_T300
         if((NuevoEstadoEntradas!=ESTATICO_H600)&&(NuevoEstadoEntradas!=ESTATICO_HK)&&
            (NuevoEstadoEntradas!=HORNO_OFF_H600)&&(NuevoEstadoEntradas!=HORNO_OFF_HK)) // Invierto la condición para que ECO trabaje a 275
             if(TemperaturaConsignaHorno>275) TemperaturaConsignaHorno=275;
-#endif    
     }
-
+#else
+	else
+        {
+          uint8_t lecturaTemp = LeeTemperaturaConsigna();
+        
+          if ((FuncionCocinado != ESTATICO_HK) && (lecturaTemp > 250))
+            TemperaturaConsignaHorno = 250;
+          else
+            TemperaturaConsignaHorno = lecturaTemp;
+        }
 #endif
 
 
@@ -1225,7 +1232,7 @@ void ControlX(void)
                     NuevoEstadoReloj = EstadoReloj_CHEF;
                 }
 #endif       
-         
+            
 #ifdef COMPILAR_PIROLISIS
 				else if(NuevoEstadoEntradas==ESTATICO_HK)//ESTATICO HK
 				{
@@ -3043,7 +3050,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 		centenas=VERSION_SOFTWARE_CENTENAS;
 		decenas=VERSION_SOFTWARE_DECENAS;
 		unidades=VERSION_SOFTWARE_UNIDADES;
-	}
+	} 
 #ifndef COMPILAR_T300    
     else if(f_VisualizacionECO) 
 	{

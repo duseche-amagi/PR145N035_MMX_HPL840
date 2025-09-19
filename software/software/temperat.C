@@ -419,6 +419,7 @@ uint16_t LeeTemperaturaConsigna(void)
 //const uint16_t TramosSondaConsigna[42]={300,314,328,342,356,370,384,398,412,426,440,454,468,482,496,510,524,538,552,566,580,594,608,622,636,650,664,678,692,706,720,734,748,762,776,790,804,818,832,846,860,874};
 const uint16_t TramosSondaConsigna[42]={153,173,193,214,234,254,274,295,315,335,356,376,396,417,437,457,478,498,518,538,559,579,599,620,640,660,681,701,721,742,762,782,802,823,843,863,884,904,924-8,945-16,965-24,985-32};
 
+
 uint16_t ValorADCConsigna;
 uint16_t RepeticionValor;
 uint16_t RepeticionValorAnterior;
@@ -437,7 +438,7 @@ uint8_t LeeTemperaturaConsigna(void)
 	if(i>7)
 	{
 		ValorADCConsigna=0;
-		for(c=0;c<(45+2);c++)
+		for(c=0;c<42;c++)
 		{
 			if(RepeticionValor>=TramosSondaConsigna[c]){ValorADCConsigna=c;}
 		}
