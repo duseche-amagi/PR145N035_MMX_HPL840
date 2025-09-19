@@ -815,7 +815,15 @@ void ControlX(void)
             TemperaturaConsignaHorno = lecturaTemp;
     }
 #else
-    else    {TemperaturaConsignaHorno=LeeTemperaturaConsigna();    }
+	else
+        {
+          uint8_t lecturaTemp = LeeTemperaturaConsigna();
+        
+          if ((FuncionCocinado != ESTATICO_HK) && (lecturaTemp > 250))
+            TemperaturaConsignaHorno = 250;
+          else
+            TemperaturaConsignaHorno = lecturaTemp;
+        }
 #endif
 
 
