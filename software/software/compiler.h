@@ -38,7 +38,6 @@
         #define VERSION_SOFTWARE_UNIDADES	CARACTER_0
 
 #define COMPILAR_CHEF
-#define COMPILAR_T300
 #endif
 
 //€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€

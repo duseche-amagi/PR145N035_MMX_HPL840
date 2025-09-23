@@ -18,6 +18,9 @@
 #ifdef COMPILAR_PIROLISIS
 	#include "temperat.h"
 #endif
+#ifdef COMPILAR_T300
+    #include "potenciometro.h"
+#endif
 
 void main(void)
 {
@@ -50,6 +53,9 @@ void main(void)
 			f_20ms=0;
 			//FlashX();
 			//IniTestX();
+#ifdef COMPILAR_T300
+            PotenciometroX();
+#endif            
 			TecladoX();
 			BeepX();
 			TouchX();

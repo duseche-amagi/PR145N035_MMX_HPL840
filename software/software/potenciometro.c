@@ -2,6 +2,7 @@
 #include "ad.h"
 #include "filtro.h"
 #include "potenciometro.h"
+#include "touch.h"
 
 #if 0//Con potenciómetro de 4K7 270º:
 #define ADC_MIN	(  19+3)//medido expetimentalmente cuando el potenciómetro está a un lado
@@ -61,7 +62,14 @@ Filtro_t FiltroPotenciometro={
 
 void PotenciometroX(void)
 {
-	FiltroPotenciometro.medida=/*Media1CicloADC*/(ADC1_INDEX_POTENCIOMETRO); //todo: revisar 
+//	uint32_t suma = 0;
+//    for(uint8_t c = 0; c < MEDIDAS_POTENCIOMETRO; c++) {
+//        suma += TemperaturaConsigna_ADC[c];
+//    }
+//    uint16_t promedio = suma / MEDIDAS_POTENCIOMETRO;
+//    
+//    FiltroPotenciometro.medida = promedio; 
+    FiltroPotenciometro.medida = ValorInstantaneo[3];   
 	uint16_t mf=FiltroPotenciometro.medida_filtrada;
 	if (mf!=Filtro(&FiltroPotenciometro)){
 		uint32_t i=0;

@@ -491,6 +491,14 @@ void CambioFuncion(void)
         if((EstadoChef == CHEF_COCINANDO)||(EstadoChef == CHEF_VOLTEAR)) ResetProgramacionX();
         ResetControlChef();
 #endif
+
+#ifdef COMPILAR_T300  
+        TemperaturaConsignaHorno=LeeTemperaturaConsigna();     
+        if((NuevoEstadoEntradas!=ESTATICO_H600)&&(NuevoEstadoEntradas!=ESTATICO_HK)&&
+           (NuevoEstadoEntradas!=HORNO_OFF_H600)&&(NuevoEstadoEntradas!=HORNO_OFF_HK)) // Invierto la condición para que ECO trabaje a 275
+            if(TemperaturaConsignaHorno>275) TemperaturaConsignaHorno=275;
+#endif
+            
 		EstadoReloj=NuevoEstadoReloj=EstadoReloj_NORMAL;
 		f_VisualizacionTiempoON=1;
 
@@ -3003,15 +3011,13 @@ if(EstadoReloj!=NuevoEstadoReloj)
 	{
 #ifdef COMPILAR_TEMP_275
 		if(TemperaturaConsignaHorno>275){int2BCD(275);						}
-#else
-#ifdef COMPILAR_T300
+#elif defined(COMPILAR_T300)
 		if(TemperaturaConsignaHorno>300){int2BCD(300);						}
 		else							{int2BCD(TemperaturaConsignaHorno);	}
-#endif
-		if(TemperaturaConsignaHorno>250){int2BCD(250);						}
-#endif
+#else
+		if(TemperaturaConsignaHorno>250){int2BCD(250);						}        
 		else							{int2BCD(TemperaturaConsignaHorno);	}
-        
+#endif       
 		if(centenas==0){miles=CARACTER_ESPACIO;}
 		else{miles=centenas;}
 		centenas=decenas;
@@ -3051,7 +3057,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 		decenas=VERSION_SOFTWARE_DECENAS;
 		unidades=VERSION_SOFTWARE_UNIDADES;
 	} 
-#ifndef COMPILAR_T300    
+//#ifndef COMPILAR_T300    
     else if(f_VisualizacionECO) 
 	{
 		miles=CARACTER_E;
@@ -3060,7 +3066,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
 		if   (NivelECO==NIVEL_ECO1)	{unidades=GUION_ECO1;}
 		else {unidades=GUION_ECO2;}
 	}
-#endif    
+//#endif    
 	if(TimerVisualizacion)
 	{
 		ClrLED(DISPLAY_HORAS_DP1);

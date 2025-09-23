@@ -6,6 +6,9 @@
 #include "iodefine.h"
 #include "ad.h"
 #include "control.h"
+#ifdef COMPILAR_T300
+#include "potenciometro.h"
+#endif
 
 //--------------------Variables de la medida de temperatura del horno---------------------------------
 //La temperatura se calcula con ecuaciones lineales por tramos de la forma:
@@ -423,7 +426,7 @@ const uint16_t TramosSondaConsigna[42]={153,173,193,214,234,254,274,295,315,335,
 uint16_t ValorADCConsigna;
 uint16_t RepeticionValor;
 uint16_t RepeticionValorAnterior;
-
+#ifndef COMPILAR_T300
 uint8_t LeeTemperaturaConsigna(void)
 {
 	uint16_t i=0;
@@ -448,6 +451,39 @@ uint8_t LeeTemperaturaConsigna(void)
 	else{i=((ValorADCConsigna-1)*5)+50;}
 	return i;
 }
+#else
+uint16_t LeeTemperaturaConsigna(void)
+{
+	uint16_t t=((PotenciometroConsigna+3)/5)*5;
+	if(t<50)t=50;
+	return t;
+}
+//uint16_t LeeTemperaturaConsigna(void)
+//{
+//	uint16_t i=0;
+//	uint16_t c;
+//
+//	for(c=0;c<MEDIDAS_POTENCIOMETRO;c++){i+=TemperaturaConsigna_ADC[c];}
+//	RepeticionValor=i/MEDIDAS_POTENCIOMETRO;
+//
+//	if(RepeticionValor>=RepeticionValorAnterior){i=RepeticionValor-RepeticionValorAnterior;}
+//	else{i=RepeticionValorAnterior-RepeticionValor;}
+//	
+//	if(i>7)
+//	{
+//		ValorADCConsigna=0;
+//		for(c=0;c<(47);c++)
+//		{
+//			if(RepeticionValor>=TramosSondaConsigna[c]){ValorADCConsigna=c;}
+//		}
+//                RepeticionValorAnterior=RepeticionValor;
+//	}
+//        if(ValorADCConsigna==0){i=20;}
+//	else{i=((ValorADCConsigna-1)*5)+50;}
+//	return i;
+//}
+#endif
+
 #endif
 
 #endif

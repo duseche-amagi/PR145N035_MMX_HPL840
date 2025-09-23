@@ -7,7 +7,11 @@
 #ifdef COMPILAR_TEMP_275
 	extern uint16_t LeeTemperaturaConsigna(void);
 #else
+#ifdef COMPILAR_T300
+    extern uint16_t LeeTemperaturaConsigna(void);
+#else   
 	extern uint8_t LeeTemperaturaConsigna(void);
+#endif    
 #endif
 	extern int16_t VariacionTemperatura;
 	extern uint16_t TemperaturaMinMedida;
