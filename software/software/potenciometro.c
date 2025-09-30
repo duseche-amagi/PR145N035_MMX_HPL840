@@ -10,12 +10,14 @@
 #define TEMPERATURA_MAXIMA	235
 #define TEMPERATURA_MINIMA	15
 #elif 1//Con potenciómetro de 10K 270º:
-#define ADC_MIN	(  10+3)//medido expetimentalmente cuando el potenciómetro está a un lado
-#define ADC_MAX	(1012-3)//medido expetimentalmente cuando el potenciómetro está a un lado
     #ifdef COMPILAR_T300
+        #define ADC_MIN	( 10+3) //medido expetimentalmente cuando el potenciómetro está a un lado
+        #define ADC_MAX	(992-3) //medido expetimentalmente cuando el potenciómetro está a un lado
         #define TEMPERATURA_MAXIMA	300
-        #define TEMPERATURA_MINIMA	15
+        #define TEMPERATURA_MINIMA	5
     #else
+        #define ADC_MIN	(  10+3)//medido expetimentalmente cuando el potenciómetro está a un lado
+        #define ADC_MAX	(1012-3)//medido expetimentalmente cuando el potenciómetro está a un lado
         #define TEMPERATURA_MAXIMA	250
         #define TEMPERATURA_MINIMA	15
     #endif
@@ -62,14 +64,7 @@ Filtro_t FiltroPotenciometro={
 
 void PotenciometroX(void)
 {
-//	uint32_t suma = 0;
-//    for(uint8_t c = 0; c < MEDIDAS_POTENCIOMETRO; c++) {
-//        suma += TemperaturaConsigna_ADC[c];
-//    }
-//    uint16_t promedio = suma / MEDIDAS_POTENCIOMETRO;
-//    
-//    FiltroPotenciometro.medida = promedio; 
-    FiltroPotenciometro.medida = ValorInstantaneo[3];   
+    FiltroPotenciometro.medida = TemperaturaConsigna_ADC[0];
 	uint16_t mf=FiltroPotenciometro.medida_filtrada;
 	if (mf!=Filtro(&FiltroPotenciometro)){
 		uint32_t i=0;

@@ -1236,7 +1236,7 @@ void ControlX(void)
                     ResetFuncionECO();
                     CambioFuncion();
                     EstadoEntradas = NuevoEstadoEntradas;
-                    IniChef((EstadoEntradas==CHEF_H600 || EstadoEntradas==CHEF_HK ));
+                    IniChef((EstadoEntradas==CHEF_HK));
                     NuevoEstadoReloj = EstadoReloj_CHEF;
                 }
 #endif       
@@ -1258,7 +1258,7 @@ void ControlX(void)
                     ResetFuncionECO();
                     CambioFuncion();
                     EstadoEntradas = NuevoEstadoEntradas;
-                    IniChef((EstadoEntradas==CHEF_H600 || EstadoEntradas==CHEF_HK ));
+                    IniChef((EstadoEntradas==CHEF_HK));
                     NuevoEstadoReloj = EstadoReloj_CHEF;
                 }
 #endif            
@@ -4081,7 +4081,10 @@ void ControlTemperaturaX(void)
             f_AbrirReleBloqueoTeclado                                       ||
             f_FinHydroClean                                                 ||
             f_FinPirolisis                                                  ||
-            f_ECO_OFF                                                       ||            
+            f_ECO_OFF                                                       ||
+#ifdef COMPILAR_CHEF
+            f_ReleOFFChef                                                   ||
+#endif
             (SegundosRetardoCocinado>0)                                     ||
             (MinutosRetardoCocinado>0))
         {
@@ -4137,6 +4140,9 @@ void ControlTemperaturaX(void)
             (!f_ReleON) ||
             (!f_PuertaCerrada && f_PirolisisON)|| 
             (f_Hydro_OFF)||
+#ifdef COMPILAR_CHEF
+            f_ReleOFFChef ||
+#endif
             ((ProgramaPiro==3)&&(TimerPirolisis<(15*60)))
             SOLO_MPZZ(|| (f_ModoECO_ON && f_ECO_OFF))
             SOLO_MPZZ(|| f_PizzamasterPreInicio) 
@@ -4184,7 +4190,7 @@ void ControlTemperaturaX(void)
                 && !(f_PirolisisON && (!BloqueoPuerta.Cerrado || !TimerPirolisis))	//y no está esperando que se bloquee la puerta y seleccione la duración en una pirolisis
                 && !f_FinPirolisis 													//y no está esperando que pasen el conmutador de piro a 0
 #ifdef COMPILAR_CHEF                                                            //y en función Chef NO se encuentra fuera de precalentado, cocinando o volteo
-            && (!f_ReleOFFChef)
+            && (!f_RefrigOFFChef)
 #endif                           
                 && !BloqueoPuerta.Fallo                                             //y no ha habido un fallo del circuito de bloqueo
 #endif

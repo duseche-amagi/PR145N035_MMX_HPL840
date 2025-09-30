@@ -466,7 +466,7 @@ void ValidacionesChef(uint8_t* teclado)
                 {
                     CalculaTiempoChef();
                     EstadoChef = CHEF_COCINANDO;
-                    RepeticionesBeepPrecalentamiento=0;  //TODO DESCOMENTAR 
+                    RepeticionesBeepPrecalentamiento=0;
                 }
                 break;
             case CHEF_VOLTEAR:
@@ -502,7 +502,7 @@ void ValidacionesChef(uint8_t* teclado)
     {
         f_PrimerCorte=1;
         TimerReloj = (120000/BASE_TIEMPOS);  
-        RepeticionesBeepPrecalentamiento=5; //TODO DESCOMENTAR        
+        RepeticionesBeepPrecalentamiento=5;
     }
 #endif
 
@@ -565,7 +565,7 @@ void SeleccionarPesoChef(uint8_t tecla)
 
 void SeleccionarTemperaturaChef(uint8_t tecla)
 {
-#ifdef COMPILAR_HS
+#ifndef COMPILAR_PIROLISIS
     if (f_DisplayIntermitente1s) {
         DisplayDigito7Segmentos(DISPLAY_MILES, CARACTER_S);
         DisplayDigito7Segmentos(DISPLAY_CENTENAS, CARACTER_E);
@@ -645,9 +645,8 @@ void PrecalentamientoChef(void)
     
     if (f_PrimerCorte)
     {
-        if (TimerReloj % (30000/BASE_TIEMPOS) == 0){ //VR
-            RepeticionesBeepPrecalentamiento=5; //TODO DESCOMENTAR 
-        }
+        if (TimerReloj % (30000/BASE_TIEMPOS) == 0) //VR
+            RepeticionesBeepPrecalentamiento=5;
     }
 }
 

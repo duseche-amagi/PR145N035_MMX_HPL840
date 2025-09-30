@@ -57,5 +57,6 @@ extern void IniChef(uint8_t cavidad);
 #define f_chef          (EstadoChef!=0)
 #define f_ReleOFFChef   (f_chef && ((EstadoChef<CHEF_PRECALENTANDO)||(EstadoChef>CHEF_COCINANDO)))
 
+#define f_RefrigOFFChef (f_chef && (EstadoChef<CHEF_PRECALENTANDO))
 
 #endif  
