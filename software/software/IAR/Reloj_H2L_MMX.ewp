@@ -21069,6 +21069,12 @@
       <name>$PROJ_DIR$\..\Cocinado.C</name>
     </file>
     <file>
+      <name>$PROJ_DIR$\..\conmutador.c</name>
+    </file>
+    <file>
+      <name>$PROJ_DIR$\..\conmutador.h</name>
+    </file>
+    <file>
       <name>$PROJ_DIR$\..\control.c</name>
     </file>
     <file>

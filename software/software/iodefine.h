@@ -1,3 +1,9 @@
+#include "compiler.h"
+#include "conmutador.h"
+
+#ifndef IODEFINE_H
+#define IODEFINE_H
+
 #define	RELE1_0()	(GPIO_WriteLow(GPIOA,GPIO_PIN_1))			
 #define	hm_0()		(GPIO_WriteLow(GPIOA,GPIO_PIN_2))		
 #define	RELE2_0()	(GPIO_WriteLow(GPIOA,GPIO_PIN_4))			
@@ -88,12 +94,16 @@
 #define	dm		(GPIO_ReadInputPin(GPIOC,GPIO_PIN_6))				
 #define	em		(GPIO_ReadInputPin(GPIOC,GPIO_PIN_7))				
 #define	DOOR	(GPIO_ReadInputPin(GPIOD,GPIO_PIN_0))					
-#define	SWIM	(GPIO_ReadInputPin(GPIOD,GPIO_PIN_1))					
-#define	SEL0	(GPIO_ReadInputPin(GPIOD,GPIO_PIN_2))					
-#define	SEL1	(GPIO_ReadInputPin(GPIOD,GPIO_PIN_3))					
-#define	ZUM		(GPIO_ReadInputPin(GPIOD,GPIO_PIN_4))				
-#define	SEL2	(GPIO_ReadInputPin(GPIOD,GPIO_PIN_5))					
-#define	SEL3	(GPIO_ReadInputPin(GPIOD,GPIO_PIN_6))					
+#define	SWIM	(GPIO_ReadInputPin(GPIOD,GPIO_PIN_1))	
+#define	ZUM		(GPIO_ReadInputPin(GPIOD,GPIO_PIN_4))
+
+#ifndef COMPILAR_SIN_SENAL_CONMUTADOR
+    #define	SEL0	(GPIO_ReadInputPin(GPIOD,GPIO_PIN_2))					
+    #define	SEL1	(GPIO_ReadInputPin(GPIOD,GPIO_PIN_3))					
+    #define	SEL2	(GPIO_ReadInputPin(GPIOD,GPIO_PIN_5))					
+    #define	SEL3	(GPIO_ReadInputPin(GPIOD,GPIO_PIN_6))
+#endif
+
 #define	SYNC50	(GPIO_ReadInputPin(GPIOD,GPIO_PIN_7))					
 #define	km		(GPIO_ReadInputPin(GPIOE,GPIO_PIN_0))				
 #define	jm		(GPIO_ReadInputPin(GPIOE,GPIO_PIN_1))				
@@ -156,24 +166,30 @@
 
 #define TERMICO	DOOR
 
+#ifdef COMPILAR_SIN_SENAL_CONMUTADOR
+#define SEL0_Pin			GPIO_PIN_2
+#define SEL0_GPIO_Port		GPIOD
+#define SEL1_Pin			GPIO_PIN_3
+#define SEL1_GPIO_Port		GPIOD
+#define SEL2_Pin			GPIO_PIN_5
+#define SEL2_GPIO_Port		GPIOD
+#define SEL3_Pin			GPIO_PIN_6
+#define SEL3_GPIO_Port		GPIOD
 
+#define	GPIO_PORT_SEL0		SEL0_GPIO_Port
+#define	GPIO_PORT_SEL1		SEL1_GPIO_Port
+#define	GPIO_PORT_SEL2		SEL2_GPIO_Port
+#define	GPIO_PORT_SEL3		SEL3_GPIO_Port
+#define	GPIO_PIN_SEL0		SEL0_Pin
+#define	GPIO_PIN_SEL1		SEL1_Pin
+#define GPIO_PIN_SEL2		SEL2_Pin
+#define	GPIO_PIN_SEL3		SEL3_Pin
+#define SEL0				((GPIO_PORT_SEL0->IDR & GPIO_PIN_SEL0)?0:Sel0)
+#define SEL1				((GPIO_PORT_SEL1->IDR & GPIO_PIN_SEL1)?0:Sel1)
+#define SEL2				((GPIO_PORT_SEL2->IDR & GPIO_PIN_SEL2)?0:Sel2)
+#define SEL3				((GPIO_PORT_SEL3->IDR & GPIO_PIN_SEL3)?0:Sel3)
+#define SEL0_SEL1_SEL2_SEL3	(SEL0|SEL1|SEL2|SEL3)
+#endif
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#endif
 

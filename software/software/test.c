@@ -14,7 +14,9 @@
 	#include "beep.h"
 	#include "mat.h"
 #endif
-
+#ifdef COMPILAR_SIN_SENAL_CONMUTADOR
+    #include "iodefine.h"
+#endif
 
 #ifdef COMPILAR_TEST_MANUAL
 	#define TEST_RELES_OK 		B11111110
@@ -251,14 +253,24 @@
 			break;
 			case COMANDO_SEL0:
 				DatoEnvio=COMANDO_SEL0;
+#ifdef COMPILAR_SIN_SENAL_CONMUTADOR
+				if(SEL0)ParametroEnvio_1=1;
+				else ParametroEnvio_1=0;
+#else
 				if(SEL0==4)ParametroEnvio_1=1;
 				else ParametroEnvio_1=0;
+#endif
 
 			break;
 			case COMANDO_SEL1:
 				DatoEnvio=COMANDO_SEL1;
+#ifdef COMPILAR_SIN_SENAL_CONMUTADOR
+				if(SEL1)ParametroEnvio_1=1;
+				else ParametroEnvio_1=0;
+#else
 				if(SEL1==8)ParametroEnvio_1=1;
 				else ParametroEnvio_1=0;
+#endif
 			break;
 			case COMANDO_RELES:
 				if(Parametro_1 & CTEBITSET0)RELE_PRINCIPAL_ON		;else RELE_PRINCIPAL_OFF;

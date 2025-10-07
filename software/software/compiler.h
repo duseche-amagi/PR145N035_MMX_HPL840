@@ -14,8 +14,8 @@
     defined(COMPILAR_3340626_MPZZ) || defined(COMPILAR_3340646_MPZZ_KAG) \
 ))
 //                   Código              Conjunto        Denominación                      Nombre de la Configuración
-//	#define COMPILAR_3340602            //3340602       RELOJ TC_WH_H2L_FR_CH_MMX        // Reloj_H2L_MMX
-	#define COMPILAR_3340603            //3340603       RELOJ TC_WH_HP2L 830_840MMX      // Reloj_H2L_MMX_Piro
+	#define COMPILAR_3340602            //3340602       RELOJ TC_WH_H2L_FR_CH_MMX        // Reloj_H2L_MMX
+//	#define COMPILAR_3340603            //3340603       RELOJ TC_WH_HP2L 830_840MMX      // Reloj_H2L_MMX_Piro
 //	#define COMPILAR_3340604            //3340604       RELOJ TC-WH-KAG-MMX              // Reloj_H2L_MMX_B3
 //	#define COMPILAR_3340609            //3340609       RELOJ TC HL ETNA FR CR MMX       // Reloj_ETNA_HL_840
 //	#define COMPILAR_3340610            //3340610       RELOJ TC HLP ETNA FR CR MMX      // Reloj_ETNA_HPL_840
@@ -32,10 +32,10 @@
 //€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€
 #ifdef COMPILAR_3340602 //3340602      RELOJ TC_WH_H2L_FR_CH_MMX
 
-        #define VERSION_SOFTWARE_MILES		CARACTER_U
+        #define VERSION_SOFTWARE_MILES		CARACTER_t
         #define VERSION_SOFTWARE_CENTENAS	CARACTER_0
         #define VERSION_SOFTWARE_DECENAS	CARACTER_2
-        #define VERSION_SOFTWARE_UNIDADES	CARACTER_0
+        #define VERSION_SOFTWARE_UNIDADES	CARACTER_1
 
 #define COMPILAR_CHEF
 #endif
@@ -205,6 +205,12 @@
 
 #endif
 
+#ifdef COMPILAR_PIROLISIS
+    #define COMPILAR_HPL
+#else
+    #define COMPILAR_HL
+    #define COMPILAR_SIN_SENAL_CONMUTADOR
+#endif
 
 
 #ifdef COMPILAR_SABBAT

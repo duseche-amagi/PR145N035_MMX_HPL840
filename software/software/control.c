@@ -26,6 +26,9 @@
 #include "chef.h"
 #endif
 
+#ifdef COMPILAR_SIN_SENAL_CONMUTADOR
+    #include "conmutador.h"
+#endif
 
 #define EstadoReloj_RESET					0
 #define EstadoReloj_CAMBIO_HORA				1
@@ -890,42 +893,53 @@ void ControlX(void)
 
 	f_TimerReloj=0;
 
-#if (defined(COMPILAR_GAS)/*||defined(COMPILAR_PIZZAMASTER)*/)    
-        NuevoEstadoEntradas=ConmutadorFuncionesFiltrado();
-#else
-#ifdef COMPILAR_PIROLISIS        
-    static uint8_t EstadoEntradasAnterior=0;
-#endif    
-	//EstadoReloj=NuevoEstadoReloj;
-    NuevoEstadoEntradas=(PUERTO_D & B01101100);
-    
-#endif
-
-#ifndef COMPILAR_PIROLISIS
-#if (!defined(COMPILAR_GAS) && !defined(COMPILAR_GAS_ETRON))
-	if(ENTRADA_SELECCION_CAVIDAD)
+#ifdef COMPILAR_SIN_SENAL_CONMUTADOR
+    NuevoEstadoEntradas=ConmutadorX();
+    if(f_HoraNoValida)
     {
-        NuevoEstadoEntradas+=B10000000;
+        NuevoEstadoEntradas=HORNO_OFF;
+    }
+#else
 
-    }	//si está CON puente la entrada es cero y la cavidad es HK.
-																	//si esta SIN puente la entrada es uno y la cavidad es H600.
-	//Cuando está seleccionada alguna función de cocinado, excepto Hydroclean, la señal PIN2-SEL3-PD6 se pone a cero. Si está en función hydroclean o apagado
-	//se pone a uno. Lo que hacemos aqui es ver si el horno está apagado y se cambia el estado de las entradas para indicar al resto de las funciones que el
-	//horno está apagado
-	if((SEL3==1)&&(NuevoEstadoEntradas!=HYDROCLEAN_H600)&&(NuevoEstadoEntradas!=HYDROCLEAN_HK))
-	{
-		if(ENTRADA_SELECCION_CAVIDAD)NuevoEstadoEntradas=HORNO_OFF_H600;
-		else						 NuevoEstadoEntradas=HORNO_OFF_HK;
-	}
+    #if (defined(COMPILAR_GAS)/*||defined(COMPILAR_PIZZAMASTER)*/)    
+            NuevoEstadoEntradas=ConmutadorFuncionesFiltrado();
+    #else
+    #ifdef COMPILAR_PIROLISIS        
+        static uint8_t EstadoEntradasAnterior=0;
+    #endif    
+        //EstadoReloj=NuevoEstadoReloj;
+        NuevoEstadoEntradas=(PUERTO_D & B01101100);
+        
+    #endif
+
+    #ifndef COMPILAR_PIROLISIS
+        #if (!defined(COMPILAR_GAS) && !defined(COMPILAR_GAS_ETRON))
+            if(ENTRADA_SELECCION_CAVIDAD)
+            {
+                NuevoEstadoEntradas+=B10000000;
+
+            }	//si está CON puente la entrada es cero y la cavidad es HK.
+                                                                            //si esta SIN puente la entrada es uno y la cavidad es H600.
+            //Cuando está seleccionada alguna función de cocinado, excepto Hydroclean, la señal PIN2-SEL3-PD6 se pone a cero. Si está en función hydroclean o apagado
+            //se pone a uno. Lo que hacemos aqui es ver si el horno está apagado y se cambia el estado de las entradas para indicar al resto de las funciones que el
+            //horno está apagado
+            if((SEL3==1)&&(NuevoEstadoEntradas!=HYDROCLEAN_H600)&&(NuevoEstadoEntradas!=HYDROCLEAN_HK))
+            {
+                if(ENTRADA_SELECCION_CAVIDAD)NuevoEstadoEntradas=HORNO_OFF_H600;
+                else						 NuevoEstadoEntradas=HORNO_OFF_HK;
+            }
+        #endif
+
+        if(f_HoraNoValida)
+        {
+            if(ENTRADA_SELECCION_CAVIDAD)EstadoEntradas=NuevoEstadoEntradas=HORNO_OFF_H600;
+            else						 EstadoEntradas=NuevoEstadoEntradas=HORNO_OFF_HK;
+
+        }
+    #endif
+
 #endif
 
-	if(f_HoraNoValida)
-	{
-		if(ENTRADA_SELECCION_CAVIDAD)EstadoEntradas=NuevoEstadoEntradas=HORNO_OFF_H600;
-		else						 EstadoEntradas=NuevoEstadoEntradas=HORNO_OFF_HK;
-
-	}
-#endif
 #ifdef COMPILAR_SABBAT
     if( (EstadoEntradas==SABBAT_DEFROST_O_CHEF_HK || EstadoEntradas== SABBAT_DEFROST_O_CHEF_H600) &&  EstadoEntradas!= NuevoEstadoEntradas)
         TemperaturaConsignaHornoAnterior=TemperaturaConsignaHorno=LeeTemperaturaConsigna();

@@ -4,6 +4,8 @@
 #include "potenciometro.h"
 #include "touch.h"
 
+#ifdef COMPILAR_HPL
+
 #if 0//Con potenciómetro de 4K7 270º:
 #define ADC_MIN	(  19+3)//medido expetimentalmente cuando el potenciómetro está a un lado
 #define ADC_MAX	(1003-3)//medido expetimentalmente cuando el potenciómetro está a un lado
@@ -84,4 +86,6 @@ void PotenciometroX(void)
 	}
 	if (PotenciometroTimeout)PotenciometroTimeout--;
 }
+#endif
+
 #endif

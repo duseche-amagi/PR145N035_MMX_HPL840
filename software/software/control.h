@@ -36,7 +36,7 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
 
 #define FuncionCocinado EstadoEntradas
 
-
+#ifndef COMPILAR_SIN_SENAL_CONMUTADOR
 
 ////////////////////////////////
 //1000 -- PIRO_H600
@@ -146,6 +146,8 @@ extern uint16_t TimerForzarDesbloqueoPuerta;
 
 #endif //else de GAS_ETRON
 #endif  //else por ifdef COMPILAR_PIZZAMASTER
+#endif
+
 #endif
 
 #ifdef  COMPILAR_SABBAT
