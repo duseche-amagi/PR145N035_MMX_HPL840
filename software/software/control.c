@@ -1338,7 +1338,7 @@ void ControlX(void)
                     ResetControlChef();
 #endif
                       
-#ifdef COMPILAR_PIZZAMASTER
+#if defined(COMPILAR_PIZZAMASTER)||defined(COMPILAR_HL)
 					IniEco(NIVEL_ECO2);
 #else
 					IniEco(NIVEL_ECO1);
@@ -2005,7 +2005,7 @@ if(EstadoReloj!=NuevoEstadoReloj)
                 if (f_chef) {SetLED(LED_CHEF); f_CocinadoChef = 1;}
 #endif
 #ifdef COMPILAR_CHEF                
-                if (f_chef) {SetLED(LED_CHEF); SetLED(LED_CALENTAMIENTO);}
+                if (f_chef) {SetLED(LED_CHEF);}
 #endif                
                 }             
 	break;
@@ -3104,7 +3104,9 @@ if(EstadoReloj!=NuevoEstadoReloj)
 #endif
        && !f_FinProgramacionDuracion && !f_FinProgramacionFin){SetLED(LED_CALENTAMIENTO);}
     
-       if(((f_ReleRefrigeracionON || (TimerTestRefrigeracion>0))&& !f_ShowRoom && !f_AbrirReleBloqueoTeclado)||(TimerRefrigeracion>0)){RELE_VENTILADOR_ON; f_PausaTouchRefrigeracion=1;}
+       if(((f_ReleRefrigeracionON || (TimerTestRefrigeracion>0))
+            && !f_ShowRoom && !f_AbrirReleBloqueoTeclado)||(TimerRefrigeracion>0))
+       {RELE_VENTILADOR_ON; f_PausaTouchRefrigeracion=1;}
        else {RELE_VENTILADOR_OFF;f_PausaTouchRefrigeracion=0;}
     
 #ifdef COMPILAR_GAS_ETRON
@@ -4072,9 +4074,10 @@ void ControlTemperaturaX(void)
 #endif
 				 	}
                     if((!f_HydrocleanON)&&(!f_PirolisisON)
-
+#ifndef COMPILAR_CHEF
                     &&(FuncionCocinado!=SABBAT_DEFROST_O_CHEF_H600)&&(FuncionCocinado!=SABBAT_DEFROST_O_CHEF_HK) // No se activa el LED de calentamiento en Sabbat o Defrost
                         //OJO: En cheff no se debe prender??
+#endif
 #ifdef COMPILAR_OLD_CHEF
                       ||((f_chef)&&((PasosChef==3)||(f_CocinadoChef)))
 #endif
@@ -4730,6 +4733,9 @@ void Control1sX(void)
                     &&(FuncionCocinado!=HORNO_OFF_GAS)&&(FuncionCocinado==ESTATICO_H600)
 #endif
                       ) && !f_HoraNoValida && !f_AbrirReleBloqueoTeclado && !f_HydrocleanON
+#ifdef COMPILAR_CHEF //y en función Chef NO se encuentra configurando la receta
+            && (!f_RefrigOFFChef)
+#endif
 		&& (MinutosRetardoCocinado==0) && (SegundosRetardoCocinado==0))
 #endif
 	{
@@ -4883,6 +4889,7 @@ void Control1sX(void)
     if(TimerForzarDesbloqueoPuerta)
         TimerForzarDesbloqueoPuerta--;    
 #endif
+
 	//HYDROCLEAN
 	if((f_HydrocleanON==1) && (TimerRefrigeracion==0))
 		f_ReleRefrigeracionON=0;

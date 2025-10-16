@@ -54,16 +54,13 @@ typedef enum{
     HORNO_OFF_HK	            = HORNO_OFF,
     HORNO_OFF_H600              = HORNO_OFF,
 
-
     HYDROCLEAN_HK               = SEL_45CM_FUNCION_HYDROCLEAN   ,
     ECO1_HK			            = SEL_45CM_FUNCION_ECO,
     CHEF_HK                     = SEL_45CM_FUNCION_CHEF         ,
 
     HYDROCLEAN_H600             = SEL_60CM_FUNCION_HYDROCLEAN   ,
     ECO1_H600		            = SEL_60CM_FUNCION_ECO          ,
-
     CHEF_H600                   = SEL_60CM_FUNCION_CHEF         ,
-
 
     ESTATICO_H600               = Sel3,
 
